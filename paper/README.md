@@ -6,7 +6,8 @@
   Sections marked TODO are to be ported from `scripts/build_workshop_battery.py`.
 
 Build with `latexmk -pdf main.tex` on a machine with TeX Live (`acmart` is part of it). It compiles
-cleanly as of 2026-11-27 (11 pages, no undefined references; BibTeX warns about missing pages/publishers);
+cleanly as of 2026-11-29 (14 pages, no undefined references; BibTeX warns 64 times about missing pages/publishers;
+needs texlive-fonts-extra for the Libertine fonts);
 the compiled draft is `sigmetrics/main.pdf`. Vector figures: `scripts/build_workshop_battery.py --figures-only`,
-`scripts/{storage_competition,idle,abatement,attribution}_experiments.py --plot-only`.
+`scripts/{storage_competition,idle,abatement,attribution,provenance,patience}_experiments.py --plot-only`.
 Regenerate the bibliography with `python scripts/build_bib.py`.

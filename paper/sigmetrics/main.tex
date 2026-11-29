@@ -93,6 +93,9 @@ on Electricity Maps traces for 123 grid zones over three years~\cite{maps2022hou
   exactly between the users' flexibility and the operator's headroom (\S\ref{sec:attribution}).
   At realistic headroom capacity produces most of the saving, so per-job carbon claims overstate
   what the jobs' flexibility did.
+\item Who waits: by Little's law the users' delay is the battery's mean charge, and by Abel
+  summation each job-hour earns only the signal's hourly drop (\S\ref{sec:patience}). Optimal
+  schedules spend half the slack at any cap; half that delay keeps 92\% of the saving.
 \end{itemize}
 
 \textbf{Four boundaries.} A battery that is free to use is not free to build or to keep. The
@@ -186,7 +189,7 @@ headroom (median, IQR).}
 \end{minipage}
 \end{figure}
 
-\section{Fleets: Saturation and Herding}
+\subsection{Fleets: Saturation and Herding}
 \label{sec:fleets}
 The truly free resource for flexible load is curtailed renewable energy, and it is finite. On
 CAISO 2021--2024, with curtailed energy free and a constant gas margin otherwise, the saving per
@@ -295,6 +298,53 @@ emissions). Savings should be reported with the $\rho$ to a second signal. Unlik
 market-based gap~\cite{maji2024the}, which comes from contracts, this one is inside the
 location-based family.
 % Numbers: results/provenance_*.csv (F36); tests/test_provenance.py; scripts/provenance_experiments.py.
+
+\section{The Price of Patience}
+\label{sec:patience}
+Users grant slack; what they pay is delay. That delay is the known price of carbon-aware
+scheduling~\cite{wiesner2021lets,hanafy2024going}, but evaluations report the slack granted, not
+the delay the optimal schedule imposes or what its last hours buy. The battery of
+Theorem~\ref{thm:battery} answers both, through two identities.
+\begin{proposition}[Delay is charge; waiting earns the down-ramp]\label{prop:patience}
+Let $a_t$ be flexible arrivals and $B_t$ the backlog of Theorem~\ref{thm:battery}, $B_0=B_T=0$.
+\begin{enumerate}
+\item (Little~\cite{little1961a}) Under any service order the mean delay per unit of flexible work is
+  $D=\sum_t B_t/\sum_t a_t$: the users' delay is the battery's mean charge over $\varphi$.
+\item (Abel) The saving against running on arrival is
+  $S=\frac1T\sum_t B_t\,(c_t-c_{t+1})\le\frac1T\sum_t B_t\,(c_t-c_{t+1})^+$.
+\item A waiting cost $w$ per unit of work per hour is equivalent to scheduling on the tilted
+  signal $c_t+wt$; work is held only across stretches where the signal falls faster than $w$.
+\item On a sine day with daily water-filling, $D=12(1-q)$\,h and the price of patience
+  $S/(\varphi D)=A\,\sinc(\pi q)/(12(1-q))$ lies in $[A/12,\,A/3\pi]$.
+\end{enumerate}
+\end{proposition}
+\emph{Evidence.} Exact LP with a least-delay tie-break (123 zones, 2020--22, $\varphi=0.5$,
+24\,h slack). The cap does not shorten the wait. Optimal schedules impose a median 11.8\,h of mean
+delay at $+20\%$ and at $+42\%$, and 12.0\,h uncapped, twice the sine law's 5.5\,h. Across slacks
+the same \emph{half-slack law} holds: 1.5, 3.0, 5.9 and 11.8\,h at 3, 6, 12 and 24\,h, and 67--90\,h at
+168\,h. It is exact for an exchangeable signal, whose window minimum is uniformly placed (a shuffled
+signal gives 12.0\,h). Once the clock-like part of the signal is harvested, the schedule keeps
+holding work to chase hour-to-hour noise, which pays little. The frontier is sharply concave
+(Figure~\ref{fig:patience}): \emph{half the delay keeps 92\% of the saving} at $+42\%$ (10th
+percentile 0.87, the same in each year; an $\varepsilon$-constraint LP gives 93\%), and a waiting
+cost of 1\,g/kWh per hour keeps 92\% for 40\% of the delay. The price of patience is a median
+2.3\,g/kWh per job-hour at $+42\%$ ($0.048A$; uncapped $0.085A\approx A/12$) and tracks the daily
+swing $A$ (Spearman 0.97).
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_patience.pdf}
+\caption{Left: carbon-delay frontier traced by a waiting cost $w$ (g/kWh per hour), median zone,
+2022. Right: price of patience against the daily swing, $+42\%$ headroom, with the sine bounds of
+Proposition~\ref{prop:patience}.}
+\label{fig:patience}
+\end{figure}
+The design consequence comes from mechanism design: \emph{price delay, do not cap it}. At equal
+mean delay, a waiting cost beats a hard deadline in all 120 zones. Deadlines of 3, 6 and 12\,h keep
+45, 70 and 88\% of the 24\,h optimum, and the priced schedule with the same mean delay keeps 61, 80
+and 94\%. A deadline forbids the long waits that pay and permits the flat waits that do not; a
+price does the opposite. Carbon-aware schedulers should expose a waiting price (a tilt of the
+forecast), and carbon reports should state mean delay beside grams saved.
+% Numbers: results/patience_*.csv (F37); tests/test_patience.py; scripts/patience_experiments.py.
 
 \section{Two Batteries on One Grid}
 \label{sec:twobatteries}
@@ -493,7 +543,8 @@ what a kilowatt of capacity is worth. Its boundaries are as sharp as its core
 (Table~\ref{tab:boundaries}): the battery is the \emph{when} knob, not the \emph{how fast}; grid
 storage competes it away; it needs capacity that sleeps; it is never worth building; most of
 its output is the operator's capacity; and its size depends on the methodology of the signal
-far more than its timing does. The practical reading is that carbon-aware shifting is a
+far more than its timing does; and its users pay in delay, half their slack, of which the
+second half buys almost nothing. The practical reading is that carbon-aware shifting is a
 by-product of capacity a facility already owns, to be used and reported honestly, not bought.
 \begin{table}[t]
 \caption{The battery and its boundaries: one rule each.}
@@ -509,6 +560,7 @@ Hardware (\S\ref{sec:idle}) & pays iff $p_0<v/(v+\bar c)$ & shift onto capacity 
 Money (\S\ref{sec:mac}) & MAC $=\kappa/(8.76\cdot10^{-3}v)$ & use the battery, never buy it \\
 Attribution (\S\ref{sec:attribution}) & $S=\varphi\partial_\varphi S+h\partial_hS$ & credit the capacity \\
 Signal (\S\ref{sec:signal}) & kept $=\rho$, confirmed $=\beta$ & report $\rho$ to a second signal \\
+Users (\S\ref{sec:patience}) & $D=\sum B_t/\sum a_t$, $S=\frac1T\sum B_t\Delta^-c_t$ & price delay, don't cap it \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -637,4 +689,21 @@ assumptions; an affine relabelling $B=a+bA$ gives $\rho=1$, $\beta=b$. \hfill$\s
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}   % generated by scripts/build_bib.py
+
+\begin{proof}[Proof of Proposition~\ref{prop:patience}]
+(1) A unit of work arriving at the start of hour $j$ and served in hour $k$ is counted in $B_t$ for
+$t=j,\dots,k-1$, i.e.\ $k-j$ times, so $\sum_tB_t$ is the total waiting under any order of service.
+(2) The facility draws $a_t-(B_t-B_{t-1})$, so emissions fall by
+$\sum_tc_t(B_t-B_{t-1})=\sum_tB_t(c_t-c_{t+1})$ by summation by parts with $B_0=B_T=0$; dropping the
+negative terms and using $B_t\ge0$ gives the bound. (3) $w\sum_tB_t=w\sum_t(A_t-Y_t)$, and
+$\sum_tY_t(c_t-c_{t+1})-w\sum_tY_t=\sum_tY_t(c'_t-c'_{t+1})$ for $c'_t=c_t+wt$; $\sum_tA_t$ is fixed.
+(4) With $c_t=\bar c-A\cos(2\pi t/24)$, water-filling serves at rate $\varphi+h$ in the $24q$ hours
+around the minimum. The backlog then rises at rate $\varphi$ for $24(1-q)$ hours to
+$24\varphi(1-q)$ and falls back to zero, a triangle with mean $12\varphi(1-q)$, so
+$D=12(1-q)$. With $S=\varphi A\sinc(\pi q)$ (Proposition~\ref{prop:sinc}) the price is
+$A\sinc(\pi q)/(12(1-q))$. Its limit is $A/12$ as $q\to0$ and as $q\to1$ (there
+$\sin\pi q\approx\pi(1-q)$). The ratio is symmetric under $q\mapsto1-q$ and maximal at $q=\tfrac12$,
+where it equals $A/3\pi$.
+\end{proof}
+
 \end{document}

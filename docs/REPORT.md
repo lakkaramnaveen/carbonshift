@@ -655,6 +655,39 @@ Every carbon-aware number, including every number above, is measured on one carb
 
 **Why it matters.** The quantity the scheduler acts on (the ranking of hours) is robust to methodology; the quantity sustainability reports publish (grams saved) is not, and its error (a quarter of BAs off by 1.5x) exceeds the cost of realistic forecast error (F11, 0.8-2.9% of emissions). A carbon-aware result should be reported with ρ to a second signal. This is a different gap from The Green Mirage's location- vs market-based one (Maji et al., e-Energy'24): it sits inside the location-based family. Caveats: US only, 2022; both averages use lifecycle factors, so the measured gap is flow tracing and data processing, not the emission-factor choice.
 
+## 5p. The price of patience: who bears the delay
+
+Every carbon-aware result reports the slack users grant. None reports the delay the optimal schedule actually imposes on them, or what the last hours of it buy. Users are the one party whose cost was not yet counted (F28: other consumers; F31: future emitters; F35: the operator's capacity).
+
+**Two identities** (`src/carbonshift/patience.py`). Let B_t be the virtual battery's charge (F22): flexible work that has arrived but not been served by the end of hour t.
+- *Little's law.* Under any service order, total waiting is Σ_t B_t job-hours, so the mean delay is **D = Σ B_t / Σ a_t**. The users' delay *is* the battery's mean state of charge divided by φ. It depends on the power schedule alone, not on the queue discipline.
+- *Abel summation.* With B = 0 at both ends, the saving is **S = T⁻¹ Σ_t B_t (c_t − c_{t+1})**. Each job-hour of waiting earns the signal's hourly drop, the way inventory earns a price change, so S ≤ T⁻¹ Σ_t B_t (c_t − c_{t+1})⁺.
+- *A waiting cost is a tilted signal.* Adding w·Σ B_t to the objective is the same as scheduling on c_t + w·t: impatience is a grid that gets dirtier by w every hour. Work waits only while the grid falls faster than w.
+- *Sine day.* D = 12(1 − q) h and S/(φD) = A sinc(πq)/(12(1 − q)), which lies between A/12 (both limits) and A/3π (q = ½).
+
+**Evidence** (exact LP with least-delay tie-break, 123 zones × 2020-22, φ = 0.5, 24 h slack; `scripts/patience_experiments.py`):
+
+| | +20% | +42% | uncapped |
+|---|---|---|---|
+| mean delay, median (h) | 11.8 | 11.8 | 12.0 |
+| price of patience, g/kWh per job-hour | 1.6 | 2.3 | 4.0 |
+| price / daily swing A | 0.034 | 0.048 | 0.085 |
+| saving kept at half the delay | 0.93 | 0.92 | 0.85 |
+| share of delay needed for 90% of the saving | 0.42 | 0.44 | 0.58 |
+| w = 1 g/kWh/h: saving kept / delay kept | 0.87 / 0.27 | 0.92 / 0.40 | 0.97 / 0.74 |
+
+- **The half-slack law.** Whatever the cap, optimal schedules make work wait a median **half the slack**: 1.5, 3.0, 5.9 and 11.8 h at 3, 6, 12 and 24 h slack (+42%), and 67-90 h at 168 h (10 zones). That is twice the sine law's 5.5 h. The law is exact for an exchangeable signal, where the window's minimum is uniformly placed: a shuffled signal gives 12.0 h. The cap does not shorten the wait. Once the clock-like part of the signal has been harvested, the schedule keeps holding work to chase hour-to-hour noise.
+- **The second half of the wait buys 7-8%.** Half the delay keeps 92% of the saving (10th percentile 0.87; 0.92-0.93 in each of 2020, 2021 and 2022). An ε-constraint LP (minimum carbon subject to mean delay ≤ D/2), an independent route, gives 93%.
+- **Price delay, don't cap it.** At equal mean delay, a waiting cost beats a hard deadline **in 120 of 120 zones**: deadlines of 3, 6 and 12 h keep 45, 70 and 88% of the 24 h optimum, and the priced schedule with the same mean delay keeps 61, 80 and 94%. A deadline forbids the long, steep waits that pay and allows the flat ones that do not; a price does the reverse.
+- **What sets the price.** Across zones it tracks the daily swing A (Spearman 0.97) better than the mean hourly descent (0.95) or the std (0.89). On real grids it is about half the sine law's value, again because half the wait is spent on noise.
+- **US BAs.** On the average signal: 11.7 h, 2.1 g/kWh/h, and half the delay keeps 94%. On the marginal signal (season × hour MEF bins): 5.9 h. There, the solver's default optimum imposes 36% more delay than needed at identical carbon, because piecewise-constant MEFs create ties. On the zones the tie-break is worth only 0.3%.
+
+**Checks.** Little's law equals explicit FIFO cohort tracking, and the Abel sum equals the LP saving, with zero gap in all 1,368 cases. The ε-constraint frontier agrees with the weighted-sum frontier. The sine closed forms and the tilted-signal equivalence are unit-tested (`tests/test_patience.py`). Caveats: fluid work, one slack and one flexible share. Delay is valued in grams, not dollars: 2.3 g per kWh-job-hour is about $0.0004 per kW-hour of waiting at $190/t.
+
+**Why it matters.** Slack is what users offer; delay is what they pay, and optimal schedulers spend half the slack whatever the facility allows. The last half of that wait is nearly worthless. Carbon-aware schedulers should carry an explicit waiting price (a tilt of the signal) instead of, or alongside, a deadline. Sustainability reports should state the mean delay next to the grams.
+
+![Carbon-delay frontier and price of patience](../figures/patience_frontier.png)
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

@@ -44,6 +44,8 @@ EXTRA = [
     "R. J. Aumann, L. S. Shapley. Values of Non-Atomic Games. Princeton University Press, 1974.",
     # F36 (which signal? the correlation law)
     "J. A. de Chalendar, J. Taggart, S. M. Benson. Tracking Emissions in the US Electricity System. Proceedings of the National Academy of Sciences 116(51), 25497-25502, 2019.",
+    "J. D. C. Little. A Proof for the Queuing Formula L = lambda W (Little's law). Operations Research 9(3), 383-387, 1961.",
+    "W. A. Hanafy, Q. Liang, N. Bashir, D. Irwin, P. Shenoy. Going Green for Less Green: Optimizing the Cost of Reducing Cloud Carbon Emissions. ASPLOS, 2024.",
     "J. E. Smith, R. L. Winkler. The Optimizer's Curse: Skepticism and Postdecision Surprise in Decision Analysis. Management Science 52(3), 311-322, 2006.",
 ]
 
