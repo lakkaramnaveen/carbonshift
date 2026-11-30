@@ -688,6 +688,32 @@ Every carbon-aware result reports the slack users grant. None reports the delay 
 
 ![Carbon-delay frontier and price of patience](../figures/patience_frontier.png)
 
+## 5q. The signal is an ordering: how many bits does a scheduler need?
+
+Carbon signals are sold, forecast and disputed in grams (F36), and forecasts are scored by MAPE. The decision needs much less, and something different.
+
+**Theorem (ordinal invariance).** For any slack, cap and arrivals, the schedules that serve all work on time form the base polytope of a polymatroid (max-flow rank of a bipartite transportation network). Edmonds' greedy, visiting hours in increasing carbon, is optimal, so every strictly increasing transform of the signal gives the same schedule. Quantising a monotone code into 2^b bands only creates ties: capped, a tie at the boundary band costs (φ+h) g m²/12 per day (m hours per band, slope g), so loss falls as **4^-b**; uncapped, the decision is the single cleanest hour, an extreme, so loss falls only as **2^-b**.
+
+**Evidence** (120 zones with a varying signal, 2022, φ = 0.5, 24 h rolling slack, random tie-break, scored on the true signal; `scripts/ordinal_experiments.py`). Share of the optimum kept, median zone:
+
+| code | bits | +20% | +42% | uncapped |
+|---|---|---|---|---|
+| log c, c³, rank(c) | exact | 1.000 | 1.000 | 1.000 |
+| fixed gram bands | 1 / 3 / 5 | 0.54 / 0.93 / 0.99 | 0.52 / 0.94 / 0.99 | 0.42 / 0.85 / 0.97 |
+| 30-day percentile | 1 / 3 / 5 | 0.58 / 0.94 / 0.99 | 0.58 / 0.95 / 0.99 | 0.47 / 0.85 / 0.96 |
+| ±24 h percentile | 1 / 3 / 5 | 0.56 / 0.85 / 0.86 | 0.82 / 0.91 / 0.92 | 0.53 / 0.90 / 0.96 |
+| rank within the day | 1 / 3 / exact | 0.51 / 0.75 / 0.76 | 0.76 / 0.82 / 0.83 | 0.47 / 0.84 / 0.91 |
+| gram forecast, 10% iid error | full | 0.81 | 0.81 | 0.75 |
+
+- **Day-relative codes plateau.** The within-day rank keeps 83% at +42% (76% at +20%, worst FI 62%) however fine it is. Its ceiling equals the daily-block optimum over the rolling optimum, computed independently from order statistics (median gap 0.002): a code re-scaled each day erases exactly the work that should move from a calm day to a windy one.
+- **But at one bit they win** (76-82% vs 52% for one fixed threshold, which leaves whole days on one side). The families cross between two and three bits.
+- **Order beats grams.** Two bits of exact order keep as much as a full-precision gram forecast with 10% hourly error; three fixed bands beat that forecast in 84% of zones.
+- Stable: 2020 and 2021 agree to two decimals. Closed-form day-rank loss vs Monte Carlo tie-breaks: max gap 0.004.
+
+**Why it matters.** A public control signal can be a few bits per hour (one bit relative to the day; three or more fixed in grams, never re-scaled daily); forecasts should be scored on order across the slack window (LiteCast, arXiv:2511.06187, made the empirical case for ranking); and the contested quantity, the grams, is needed only for the claim, so decision and report can use different signals without loss.
+
+![bits](../figures/ordinal_bits.png)
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

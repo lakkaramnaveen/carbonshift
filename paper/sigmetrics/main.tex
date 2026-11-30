@@ -89,6 +89,9 @@ on Electricity Maps traces for 123 grid zones over three years~\cite{maps2022hou
 \item The correlation law (\S\ref{sec:signal}): a schedule optimised on one carbon signal keeps
   $\rho$ of another signal's optimum, $\rho$ the correlation of their daily shapes
   ($R^2=0.93$ over 264 pairs). Methodology changes the reported saving far more than the schedule.
+\item Ordinal invariance (\S\ref{sec:ordinal}): the optimum depends on the signal only through the
+  order of hours (a polymatroid greedy), so 3 bits of fixed gram bands keep 94\% of the saving and
+  5 bits 99.4\%, while day-relative codes plateau at 83\% however fine they are.
 \item Who produced the saving: because $S$ is homogeneous and concave, Euler's theorem splits it
   exactly between the users' flexibility and the operator's headroom (\S\ref{sec:attribution}).
   At realistic headroom capacity produces most of the saving, so per-job carbon claims overstate
@@ -298,6 +301,59 @@ emissions). Savings should be reported with the $\rho$ to a second signal. Unlik
 market-based gap~\cite{maji2024the}, which comes from contracts, this one is inside the
 location-based family.
 % Numbers: results/provenance_*.csv (F36); tests/test_provenance.py; scripts/provenance_experiments.py.
+
+\section{The Signal Is an Ordering}
+\label{sec:ordinal}
+Section~\ref{sec:signal} showed that methodologies agree on \emph{when} and disagree on
+\emph{how much}. The decision needs only the first, exactly.
+\begin{theorem}[Ordinal invariance]\label{thm:ordinal}
+For any slack $s$, cap $1+h$ and arrivals, the set of hourly service vectors $y$ that serve all
+work on time is the base polytope of a polymatroid. Hence the minimum-carbon schedule is found by
+visiting hours in increasing $c_t$ and serving each as much as feasibility allows (Edmonds'
+greedy~\cite{edmonds1970submodular}), and for every strictly increasing $g$ the schedule
+optimal for $g(c)$ is optimal for $c$. A carbon signal enters the decision only through the order
+of the hours.
+\end{theorem}
+The theorem extends the affine lemma behind the swing law (F15) and the deadline-scheduling
+polymatroids of~\cite{shakhlevich2005preemptive} to the capped carbon problem; LiteCast~\cite{joseph2025litecast}
+made the empirical observation that forecasts should rank, not fit, hours. Its sharper
+consequence is about \emph{which} order. A code is safe if it is monotone in the signal over all
+hours that share work; quantising such a code into $2^b$ bands only creates ties, and on a
+locally linear signal a tie costs $(\varphi+h)\,g\,m^2/12$ per day ($m$ hours per band, slope $g$),
+so the loss falls as $4^{-b}$. The intuitive \emph{relative} codes (rank within the day, the
+``greenest $k$ hours of today'', a percentile in a $\pm24$\,h window) are not monotone across
+days. Their loss does not vanish with resolution.
+
+\emph{Evidence.} 120 zones with a varying signal, 2022 (2020 and 2021 identical to two decimals),
+$\varphi=0.5$, 24\,h rolling slack, random tie-breaks, every schedule scored on the true signal
+(Figure~\ref{fig:ordinal}). The LP on $\log c$, $c^3$ and $\mathrm{rank}(c)$ saves exactly the
+optimum in every zone. Fixed gram bands, set once a year, keep 52, 81, 94, 98 and 99.4\% of the
+$+42\%$ optimum at 1--5 bits (loss ratios 2.5, 3.0, 3.0, 3.4 per bit, tending to 4). Trailing
+relative indices that drift slowly (a 30-day percentile, a 14-day min--max index) behave almost the
+same, 95\% at 3 bits. The within-day rank \emph{plateaus at 83\%} ($+20\%$: 76\%) however many bits
+it has, and its ceiling is the ratio of the daily-block optimum to the rolling one (median gap 0.002, largest 0.02),
+computed independently from order statistics: a day-relative code forfeits exactly the work that
+should move between a windy and a calm day. The $\pm24$\,h percentile plateaus at 92\% (86\%). At one bit the order reverses: a
+day-relative flag keeps 76\% and the window flag 82\%, against 52\% for a single fixed threshold,
+which leaves whole days above or below it. The two families cross between two and three bits. A
+full-precision gram forecast with 10\% independent hourly error keeps 81\%, less than two bits of
+exact order. Uncapped, the work goes to the single cleanest hour of each window. That is an extreme, not an
+interior boundary, so a tie costs the band's width rather than its square: the loss only halves per
+bit (3 bits keep 85\%, 5 bits 97\%), and every code needs more bits. On daily blocks a closed-form expectation of the day-rank code's loss
+agrees with Monte Carlo tie-breaks to 0.004.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_ordinal.pdf}
+\caption{Share of the optimal saving lost by a scheduler that sees only a $b$-bit code of the
+signal (median of 120 zones, 2022, 24\,h slack). Monotone codes fall towards the band-width laws;
+relative codes stop improving. Dotted: $4^{-b}$ (capped) and $2^{-b}$ (uncapped). Dashed: a gram forecast with 10\% hourly error.}
+\label{fig:ordinal}
+\end{figure}
+Three consequences follow. A public signal for control can be a few bits per hour: one bit should
+be relative to the day, three or more should be fixed in grams, not re-scaled each day. Forecasts should be scored on order across the
+slack window, not on MAPE. And the contested quantity, the grams, is needed only for the claim; the
+decision and the report can use different signals without loss.
+% Numbers: results/ordinal_*.csv (F38); tests/test_ordinal.py; scripts/ordinal_experiments.py.
 
 \section{The Price of Patience}
 \label{sec:patience}
@@ -543,7 +599,8 @@ what a kilowatt of capacity is worth. Its boundaries are as sharp as its core
 (Table~\ref{tab:boundaries}): the battery is the \emph{when} knob, not the \emph{how fast}; grid
 storage competes it away; it needs capacity that sleeps; it is never worth building; most of
 its output is the operator's capacity; and its size depends on the methodology of the signal
-far more than its timing does; and its users pay in delay, half their slack, of which the
+far more than its timing does; its decision needs only a few bits of order, provided they are
+not re-scaled each day; and its users pay in delay, half their slack, of which the
 second half buys almost nothing. The practical reading is that carbon-aware shifting is a
 by-product of capacity a facility already owns, to be used and reported honestly, not bought.
 \begin{table}[t]
@@ -560,6 +617,7 @@ Hardware (\S\ref{sec:idle}) & pays iff $p_0<v/(v+\bar c)$ & shift onto capacity 
 Money (\S\ref{sec:mac}) & MAC $=\kappa/(8.76\cdot10^{-3}v)$ & use the battery, never buy it \\
 Attribution (\S\ref{sec:attribution}) & $S=\varphi\partial_\varphi S+h\partial_hS$ & credit the capacity \\
 Signal (\S\ref{sec:signal}) & kept $=\rho$, confirmed $=\beta$ & report $\rho$ to a second signal \\
+Code (\S\ref{sec:ordinal}) & order only; ties cost $\propto4^{-b}$ & fixed gram bands, not daily ranks \\
 Users (\S\ref{sec:patience}) & $D=\sum B_t/\sum a_t$, $S=\frac1T\sum B_t\Delta^-c_t$ & price delay, don't cap it \\
 \bottomrule
 \end{tabular}
@@ -704,6 +762,26 @@ $D=12(1-q)$. With $S=\varphi A\sinc(\pi q)$ (Proposition~\ref{prop:sinc}) the pr
 $A\sinc(\pi q)/(12(1-q))$. Its limit is $A/12$ as $q\to0$ and as $q\to1$ (there
 $\sin\pi q\approx\pi(1-q)$). The ratio is symmetric under $q\mapsto1-q$ and maximal at $q=\tfrac12$,
 where it equals $A/3\pi$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ordinal}]
+Build a network with a source, one node per arrival hour $i$ (supply $a_i$), one node per service
+hour $t$ joined to every $i$ with $i\le t\le i+s$, and arcs $t\to$ sink of capacity $r_t$ (the cap
+minus the inflexible load). For a set $U$ of service hours let $f(U)$ be the maximum flow when only
+the arcs of $U$ to the sink are open. $f$ is normalised, monotone and submodular (the rank function
+induced from a modular function through a bipartite graph is a polymatroid rank, by Rado's theorem
+in McDiarmid's form), and a vector $y\ge0$ is the service of some feasible flow iff
+$y(U)\le f(U)$ for all $U$. A schedule serves all work iff $y$ also satisfies $y(\text{all})=\sum_ia_i$,
+which is $f(\text{all})$ when the instance is feasible, so the schedules are the base polytope of
+$f$. Edmonds' theorem~\cite{edmonds1970submodular}: for a linear objective $\min\sum_tc_ty_t$ over
+a polymatroid base, ordering hours $c_{t_1}\le c_{t_2}\le\dots$ and setting
+$y_{t_k}=f(\{t_1..t_k\})-f(\{t_1..t_{k-1}\})$ is optimal. That vector depends only on the order.
+A strictly increasing $g$ preserves the order, so the greedy vector, and with it an optimum, is
+the same for $g(c)$ and $c$; its value is optimal for both. With ties (a quantised code), any order
+consistent with the code is greedy-optimal for the code, and the loss on $c$ comes only from
+orders inside a tie class. On a band of $m$ consecutive ranks of a signal with slope $g$ per rank,
+spending $u=(\varphi+h)j$ in the band at its mean instead of its $j$ cleanest hours costs
+$(\varphi+h)g\,j(m-j)/2$, whose average over $j\in[0,m]$ is $(\varphi+h)g\,m^2/12$.
 \end{proof}
 
 \end{document}

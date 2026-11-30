@@ -46,6 +46,10 @@ EXTRA = [
     "J. A. de Chalendar, J. Taggart, S. M. Benson. Tracking Emissions in the US Electricity System. Proceedings of the National Academy of Sciences 116(51), 25497-25502, 2019.",
     "J. D. C. Little. A Proof for the Queuing Formula L = lambda W (Little's law). Operations Research 9(3), 383-387, 1961.",
     "W. A. Hanafy, Q. Liang, N. Bashir, D. Irwin, P. Shenoy. Going Green for Less Green: Optimizing the Cost of Reducing Cloud Carbon Emissions. ASPLOS, 2024.",
+    # F38 (the carbon signal is an ordering)
+    "J. Edmonds. Submodular Functions, Matroids, and Certain Polyhedra. Combinatorial Structures and Their Applications, 69-87, 1970.",
+    "N. V. Shakhlevich, V. A. Strusevich. Pre-emptive Scheduling Problems with Controllable Processing Times. Journal of Scheduling 8(3), 233-253, 2005.",
+    "M. Joseph, T. Savadi, A. Souza. LiteCast: A Lightweight Forecaster for Carbon Optimizations. arXiv:2511.06187, 2025.",
     "J. E. Smith, R. L. Winkler. The Optimizer's Curse: Skepticism and Postdecision Surprise in Decision Analysis. Management Science 52(3), 311-322, 2006.",
 ]
 
