@@ -714,6 +714,33 @@ Carbon signals are sold, forecast and disputed in grams (F36), and forecasts are
 
 ![bits](../figures/ordinal_bits.png)
 
+## 5r. Forecast quality is not forecast value: most forecast error is in the level
+
+Carbon forecasters are ranked by MAPE. A scheduler with a day of slack never uses the forecast's level.
+
+**Decomposition (exact).** Split a day-ahead error e_t = f_t - c_t into the day's level error ē_d and the shape error e_t - ē_d. They are orthogonal within each day, so MSE = mean(ē_d²) + mean((e_t - ē_d)²). By ordinal invariance (F38) a per-day constant cannot change a within-day decision, so the level part costs nothing; by the correlation law (F36, forecast as signal A, truth as B) the share kept is ≈ ρ, the correlation of within-day shapes. This is Murphy's (1993) *quality vs value* distinction made exact.
+
+**Evidence** (120 zones, six day-ahead forecasters issued at 00:00 UTC from past data only, trained on 2020, scored on 2021-22, φ = 0.5, daily blocks; `scripts/forecast_value_experiments.py`). Medians:
+
+| forecaster | MAPE | level share of MSE | ρ | kept, +42% | kept, uncapped |
+|---|---|---|---|---|---|
+| yesterday (persist24) | 9.1% | 0.48 | 0.59 | 0.61 | 0.59 |
+| last week (persist168) | 13.3% | 0.70 | 0.56 | 0.58 | 0.55 |
+| 28-day hour-of-day mean (a clock) | 12.2% | 0.74 | 0.70 | **0.73** | 0.70 |
+| least squares on the above (MSE-trained) | **8.5%** | 0.52 | 0.67 | 0.71 | 0.68 |
+| same inputs fitted to within-day deviations | 8.5% | 0.60 | 0.71 | 0.72 | 0.70 |
+| that shape forecast with level 0 | **100%** | 0.99 | 0.71 | 0.72 | 0.70 |
+
+- **48-74% of squared error is level error**, which never changes a schedule.
+- **The clock beats the fitted model**: worse MAPE in 98% of zones, more value in 67%. The lowest-MAPE forecaster is the most valuable in only 29% of zones.
+- **A 100%-MAPE forecast keeps exactly what its 8.5%-MAPE twin keeps** (level invariance, exact to machine precision).
+- **The value law**: kept = 0.93 ρ + 0.08 (R² 0.95, Spearman 0.98); Spearman with MAPE -0.56, with RMSE -0.32.
+- Second split (train 2021, score 2022): every median within 0.03. Independent check with the rolling 24 h-slack LP on 24 zones: clock 0.60 ≈ least squares 0.61 > yesterday 0.49 > last week 0.41; but there the level-free forecast (0.59) beats the levelled one (0.55), because work crosses midnight and the level jump between consecutive forecasts matters: level invariance is a within-window property.
+
+**Why it matters.** Most of what forecast papers improve when they lower MAPE is the level, which the scheduler never uses. Forecasts for carbon-aware scheduling should be trained on and scored by shape (ρ, or a within-slack concordance as LiteCast proposes), and a free hour-of-day clock is the baseline to beat. Prior work: LiteCast (arXiv:2511.06187) argues for ranking over MAPE; a Nordic zone study (arXiv:2608.29717) reports a concordance index; decision-focused forecasting for data centres (PES GM 2026). New here: the exact level/shape split of real forecasters' error, exact level invariance, and the closed-form value law kept ≈ ρ across 120 zones.
+
+![forecast value](../figures/forecast_value.png)
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

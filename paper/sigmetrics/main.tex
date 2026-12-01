@@ -246,7 +246,15 @@ same capacity whose standby load (\S\ref{sec:idle}) and price (\S\ref{sec:mac}) 
 theory, so the part of the saving that capacity produces is also the part that costs.
 % Numbers: results/attribution_*.csv (F35); tests/test_attribution.py; scripts/attribution_experiments.py.
 
-\section{Which Signal? The Correlation Law}
+\section{The Signal: Shape, Order and Level}
+\label{sec:signalall}
+A carbon signal carries three things: a level (how many grams), a within-day shape (which hours
+are cleaner, by how much) and an order (which hours are cleaner). This section shows that the
+decision uses only the order, that the share of a saving that transfers between signals is a
+correlation of shapes, and that the level, which methodologies dispute and forecasts are scored
+on, is needed only for the claim.
+
+\subsection{Which Signal? The Correlation Law}
 \label{sec:signal}
 Every number so far is measured on one carbon signal. It is not a measurement but a
 methodology: for the same US grid-hour, a production-based average (the balancing authority's own
@@ -302,7 +310,7 @@ market-based gap~\cite{maji2024the}, which comes from contracts, this one is ins
 location-based family.
 % Numbers: results/provenance_*.csv (F36); tests/test_provenance.py; scripts/provenance_experiments.py.
 
-\section{The Signal Is an Ordering}
+\subsection{The Signal Is an Ordering}
 \label{sec:ordinal}
 Section~\ref{sec:signal} showed that methodologies agree on \emph{when} and disagree on
 \emph{how much}. The decision needs only the first, exactly.
@@ -354,6 +362,50 @@ be relative to the day, three or more should be fixed in grams, not re-scaled ea
 slack window, not on MAPE. And the contested quantity, the grams, is needed only for the claim; the
 decision and the report can use different signals without loss.
 % Numbers: results/ordinal_*.csv (F38); tests/test_ordinal.py; scripts/ordinal_experiments.py.
+
+\subsection{Forecasts: Quality Is Not Value}
+\label{sec:forecast}
+A scheduler acts on a forecast, and forecasters are ranked by MAPE or RMSE~\cite{maji2022carboncast}.
+Murphy's distinction between a forecast's \emph{quality} (agreement with the outcome) and its
+\emph{value} (the benefit to a decision maker)~\cite{murphy1993what} is exact here. Split a
+day-ahead error $e_t=f_t-c_t$ into the day's level error $\bar e_d$ and a shape error
+$e_t-\bar e_d$. They are orthogonal within each day, so
+$\mathrm{MSE}=\overline{\bar e_d^{\,2}}+\overline{(e_t-\bar e_d)^2}$ exactly, and by
+Theorem~\ref{thm:ordinal} a per-day constant cannot change any within-day decision: the level
+part of the error costs nothing, however large. By Proposition~\ref{prop:rho} with $A$ the
+forecast and $B$ the truth, the share kept is close to $\rho$, the correlation of the forecast's
+and the truth's within-day shapes. Value is a correlation of shapes; MAPE is an error of levels.
+
+\emph{Evidence.} 120 zones with a varying signal, six day-ahead forecasters issued at midnight
+from past data only (yesterday; last week; the 28-day hour-of-day mean, a clock; a least-squares
+model on those three and the last observed hour, fitted to minimise squared error; the same
+inputs fitted to the within-day \emph{deviations}, a decision-focused
+objective~\cite{elmachtoub2022smart}; and that shape forecast with its level set to zero),
+trained on 2020 and scored on 2021--22 ($\varphi=0.5$, daily blocks, $+42\%$). Between 48\% and
+74\% of each forecaster's squared error is level error (medians). The accurate least-squares
+model has the lowest MAPE (8.5\%) and keeps 71\%; the clock has 12.2\% MAPE, worse in 98\% of
+zones, yet keeps 73\% and beats it in two zones of three. The lowest-MAPE forecaster is the most
+valuable in only 29\% of zones. The shape forecast keeps 72\% at 8.5\% MAPE; with its level
+removed its MAPE is 100\% and it keeps exactly the same 72\%. Across zones and forecasters the
+kept share follows $0.93\rho+0.08$ ($R^2=0.95$, Spearman 0.98), while its Spearman correlation
+with MAPE is $-0.56$ and with RMSE $-0.32$. Training on 2021 and scoring 2022 changes no number
+by more than 0.03. A rolling 24\,h-slack LP (24 zones), where work may cross midnight and the
+level jump between consecutive day-ahead forecasts therefore matters, still ranks the clock (0.60)
+with the least-squares model (0.61) and far above persistence (0.49), but the level-free shape
+forecast (0.59) there beats the levelled one (0.55): level invariance is a within-window
+property.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_forecast_value.pdf}
+\caption{Share of the perfect-forecast saving kept by five day-ahead forecasters in 120 zones
+(2021--22, $+42\%$ headroom). Left: against MAPE. Right: against the within-day shape
+correlation $\rho$; dashed: kept $=\rho$.}
+\label{fig:forecast}
+\end{figure}
+Carbon forecasting should report $\rho$ (or a within-slack concordance~\cite{joseph2025litecast})
+next to MAPE: most of what MAPE measures is the level, which the decision never uses, and a free
+clock is a better scheduling forecast than a fitted model in most zones.
+% Numbers: results/forecast_value_*.csv (F39); tests/test_forecast_value.py; scripts/forecast_value_experiments.py.
 
 \section{The Price of Patience}
 \label{sec:patience}
@@ -590,6 +642,12 @@ schedule transfers between the two average methodologies ($\rho\approx0.9$) but 
 magnitude does not; the comparison is US-only (2022), and both averages use lifecycle factors,
 so the gap measured is flow tracing plus data processing, not the choice of emission factor.
 
+\textbf{Forecasters.} Section~\ref{sec:forecast} uses simple forecasters built from the signal
+alone (no weather or load inputs), so its point is the ranking of metrics, not of products; a
+state-of-the-art forecaster (CarbonCast, a foundation model) would raise $\rho$, and the law
+predicts by how much. Level invariance is exact for decisions inside a day; with rolling windows
+the level jump at each forecast issue time matters.
+
 \section{Conclusion}
 \label{sec:conclusion}
 A power-capped flexible workload is a lossless battery with energy $s\varphi$, discharge power
@@ -618,6 +676,7 @@ Money (\S\ref{sec:mac}) & MAC $=\kappa/(8.76\cdot10^{-3}v)$ & use the battery, n
 Attribution (\S\ref{sec:attribution}) & $S=\varphi\partial_\varphi S+h\partial_hS$ & credit the capacity \\
 Signal (\S\ref{sec:signal}) & kept $=\rho$, confirmed $=\beta$ & report $\rho$ to a second signal \\
 Code (\S\ref{sec:ordinal}) & order only; ties cost $\propto4^{-b}$ & fixed gram bands, not daily ranks \\
+Forecast (\S\ref{sec:forecast}) & MSE $=$ level $+$ shape; kept $\approx\rho$ & score shape, not MAPE \\
 Users (\S\ref{sec:patience}) & $D=\sum B_t/\sum a_t$, $S=\frac1T\sum B_t\Delta^-c_t$ & price delay, don't cap it \\
 \bottomrule
 \end{tabular}

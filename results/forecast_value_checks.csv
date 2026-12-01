@@ -1,0 +1,35 @@
+split,check,value
+2020->2021-22,"spearman(kept_1.42, mape)",-0.5635653346452649
+2020->2021-22,"spearman(kept_1.42, rmse)",-0.31582615361371835
+2020->2021-22,"spearman(kept_1.42, concordance)",0.9643658147133065
+2020->2021-22,"spearman(kept_1.42, rho)",0.9809559177349902
+2020->2021-22,kept_1.42 = a*rho + b: a,0.9328423748839818
+2020->2021-22,kept_1.42 = a*rho + b: b,0.07641597553633903
+2020->2021-22,R2(kept_1.42 ~ rho),0.9454886988168938
+2020->2021-22,median |kept_1.42 - rho|,0.03098265030015873
+2020->2021-22,share of zones where lowest-MAPE forecaster is most valuable,0.2916666666666667
+2020->2021-22,share of zones clim28 kept > ridge kept,0.6666666666666666
+2020->2021-22,share of zones clim28 MAPE > ridge MAPE,0.9833333333333333
+2020->2021-22,share of zones shape kept > ridge kept,0.8333333333333334
+2020->2021-22,max |kept(shape) - kept(shape_nolevel)| (level invariance),0.0
+2020->2021-22,max |level_mse + shape_mse - mse| (decomposition),1.1641532182693481e-10
+2021->2022,"spearman(kept_1.42, mape)",-0.5396535664943847
+2021->2022,"spearman(kept_1.42, rmse)",-0.26208592744387477
+2021->2022,"spearman(kept_1.42, concordance)",0.9725245730227264
+2021->2022,"spearman(kept_1.42, rho)",0.9829615477633894
+2021->2022,kept_1.42 = a*rho + b: a,0.9215155209966768
+2021->2022,kept_1.42 = a*rho + b: b,0.08367470850765442
+2021->2022,R2(kept_1.42 ~ rho),0.9527322983257738
+2021->2022,median |kept_1.42 - rho|,0.030602618912681623
+2021->2022,share of zones where lowest-MAPE forecaster is most valuable,0.2916666666666667
+2021->2022,share of zones clim28 kept > ridge kept,0.65
+2021->2022,share of zones clim28 MAPE > ridge MAPE,0.975
+2021->2022,share of zones shape kept > ridge kept,0.775
+2021->2022,max |kept(shape) - kept(shape_nolevel)| (level invariance),0.0
+2021->2022,max |level_mse + shape_mse - mse| (decomposition),2.3283064365386963e-10
+2020->2021-22,"LP rolling-window median kept, clim28 (24 zones)",0.6008759387997271
+2020->2021-22,"LP rolling-window median kept, persist168 (24 zones)",0.41202450746258884
+2020->2021-22,"LP rolling-window median kept, persist24 (24 zones)",0.4898330686888777
+2020->2021-22,"LP rolling-window median kept, ridge (24 zones)",0.6099320645355609
+2020->2021-22,"LP rolling-window median kept, shape (24 zones)",0.5523216600195111
+2020->2021-22,"LP rolling-window median kept, shape_nolevel (24 zones)",0.589941820711696
