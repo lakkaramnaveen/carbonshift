@@ -50,6 +50,9 @@ EXTRA = [
     "J. Edmonds. Submodular Functions, Matroids, and Certain Polyhedra. Combinatorial Structures and Their Applications, 69-87, 1970.",
     "N. V. Shakhlevich, V. A. Strusevich. Pre-emptive Scheduling Problems with Controllable Processing Times. Journal of Scheduling 8(3), 233-253, 2005.",
     "M. Joseph, T. Savadi, A. Souza. LiteCast: A Lightweight Forecaster for Carbon Optimizations. arXiv:2511.06187, 2025.",
+    # F40 (the counterfactual battery: storage investment responds)
+    "C. R. Knittel, J. R. L. Senga, S. Wang. Flexible Data Centers and the Grid: Lower Costs, Higher Emissions? NBER Working Paper 34065, 2025.",
+    "P. Gagnon, W. Cole. Planning for the Evolution of the Electric Grid with a Long-Run Marginal Emission Rate. iScience 25(3), 103915, 2022.",
     # F39 (forecast quality is not forecast value)
     "A. H. Murphy. What Is a Good Forecast? An Essay on the Nature of Goodness in Weather Forecasting. Weather and Forecasting 8(2), 281-293, 1993.",
     "A. N. Elmachtoub, P. Grigas. Smart Predict-then-Optimize. Management Science 68(1), 9-26, 2022.",

@@ -101,8 +101,8 @@ on Electricity Maps traces for 123 grid zones over three years~\cite{maps2022hou
   schedules spend half the slack at any cap; half that delay keeps 92\% of the saving.
 \end{itemize}
 
-\textbf{Four boundaries.} A battery that is free to use is not free to build or to keep. The
-theory comes with four limits, one per section, each with a closed form and a one-line rule:
+\textbf{Five boundaries.} A battery that is free to use is not free to build or to keep. The
+theory comes with five limits, each with a closed form and a one-line rule:
 \begin{itemize}
 \item \emph{Knob} (\S\ref{sec:knob}): convex knobs (DVFS, GPU power limits) are not batteries;
   their saving is a power-mean gap, second order in the signal's variation
@@ -110,6 +110,9 @@ theory comes with four limits, one per section, each with a closed form and a on
   \emph{when}, not \emph{how fast}.
 \item \emph{Grid} (\S\ref{sec:twobatteries}): where grid storage is unconstrained, no-arbitrage
   leaves shifting only the round-trip loss $(1-\eta)$ of today's value.
+\item \emph{Investment} (\S\ref{sec:counterfactual}): where storage is built for profit, the
+  virtual battery crowds out real ones; the long-run carbon saving is about half the short-run one
+  (CAISO median 51--63\%), and the rest is storage nobody builds.
 \item \emph{Hardware} (\S\ref{sec:idle}): spare servers that stay on draw idle power; always-on
   capacity built for shifting raises emissions in 98\% of zones. Shift only onto capacity that sleeps.
 \item \emph{Money} (\S\ref{sec:mac}): headroom built for shifting abates at a median \$3{,}558/t,
@@ -407,7 +410,126 @@ next to MAPE: most of what MAPE measures is the level, which the decision never 
 clock is a better scheduling forecast than a fitted model in most zones.
 % Numbers: results/forecast_value_*.csv (F39); tests/test_forecast_value.py; scripts/forecast_value_experiments.py.
 
-\section{The Price of Patience}
+\section{Two Batteries on One Grid}
+\label{sec:twobatteries}
+Theorem~\ref{thm:battery} has a consequence for grids that already have batteries: there
+are then two batteries competing for the same clean surplus. Let the grid's storage fleet have
+round-trip efficiency $\eta<1$ and be dispatched to minimise emissions, and let $m_t$ be the
+marginal emission rate (the dual of the energy balance in hour $t$).
+\begin{theorem}[No-arbitrage]\label{thm:noarb}
+If in an optimal dispatch the storage fleet charges in hour $a$ and discharges in hour $b$
+(after $a$, the same cycle), and neither its power limits in $a$ and $b$ nor its energy limit
+between them binds, then $m_a=\eta\,m_b$. Moving one unit of flexible load from $b$ to $a$
+then changes emissions by $-(1-\eta)\,m_b$ to first order.
+\end{theorem}
+Thus on a storage-rich grid the carbon value of shifting is the grid battery's round-trip loss,
+not the hourly swing. The flexible workload is a \emph{lossless} battery
+(Theorem~\ref{thm:battery}), so it still beats the grid's battery by exactly $1-\eta$, but its
+value has moved from carbon to avoided storage.
+
+\emph{Evidence (CAISO).} We add emission-minimising storage ($\eta=0.85$) on top of the
+fleet already behind the observed curtailment, re-optimised in both the flat and the shifted
+case ($\varphi=0.5$, cap $1/0.70$, 24\,h slack). California's 2025 battery build alone
+(+4.7\,GW / 16.5\,GWh) leaves 41\% (0.1\,GW fleet) and 45\% (1\,GW fleet) of the 2024
+saving, and 24--47\% over 2021--2024. With unlimited storage the saving kept is
+$(1-\eta)+0.035$ or less for $\eta\in[0.7,1]$ (Figure~\ref{fig:twobatteries}). A
+timing-free greedy estimate that needs no LP agrees within 5\% in 2024.
+Prior work notes that storage and other flexibility cannibalise each
+other~\cite{prol2021the}, that storage can raise emissions~\cite{hittinger2015bulk}, and that
+demand response shrinks a data centre's battery~\cite{acun2023carbon}; we state the identity
+for carbon-aware computing and measure it on a real grid.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_storage_competition.pdf}
+\caption{Left: real saving of carbon-aware shifting kept as extra grid storage is added
+(CAISO, $\eta=0.85$). Right: with unlimited storage the saving kept tracks $1-\eta$
+(Theorem~\ref{thm:noarb}).}
+\label{fig:twobatteries}
+\end{figure}
+% Numbers: results/storage_competition_*.csv (F32); tests/test_storage_competition.py.
+
+\subsection{The Counterfactual Battery}
+\label{sec:counterfactual}
+Theorem~\ref{thm:noarb} holds the grid's storage fixed. In the long run it is not: storage is
+built while the next unit pays. If the flexible workload is a battery, the right counterfactual
+for its saving is not a grid without it but a grid that built the storage it makes
+unnecessary. Let $\mathrm{gas}_f(K)$ and $\mathrm{gas}_s(K)$ be a year's fossil output with $K$
+MWh of extra storage and a flat or a carbon-aware fleet, and let storage enter freely until its
+last MWh displaces $N^*$ MWh of fossil output a year (its annualised cost over the value of a
+displaced MWh, in full cycles). Free entry minimises $W(K)=\mathrm{gas}(K)+N^*K$ at $K^*_f$,
+$K^*_s$. The short-run saving is $\mathrm{SR}=\mathrm{gas}_f(K^*_f)-\mathrm{gas}_s(K^*_f)$ and
+the long-run saving is $\mathrm{LR}=\mathrm{gas}_f(K^*_f)-\mathrm{gas}_s(K^*_s)$.
+\begin{proposition}[Crowding out]\label{prop:crowd}
+With $\Delta K=K^*_f-K^*_s$ the storage not built,
+\[ \mathrm{LR}=\bigl[W_f(K^*_f)-W_s(K^*_s)\bigr]-N^*\Delta K\ \ge\ \mathrm{SR}-N^*\Delta K, \]
+with equality to first order (envelope theorem). If the flexible workload were a perfect
+substitute for $B$ MWh of grid storage ($\mathrm{gas}_s(K)=\mathrm{gas}_f(K+B)$) and
+$K^*_f\ge B$, then $\Delta K=B$ and $\mathrm{LR}=0$: all of its value would be storage nobody
+builds, and none of it carbon.
+\end{proposition}
+The identity follows from the definitions and $W_s(K^*_s)\le W_s(K^*_f)$; the perfect-substitute
+case from the translation of $W$. So the long-run carbon saving of shifting measures how
+\emph{imperfect} a substitute for grid storage the virtual battery is.
+
+\emph{Evidence (CAISO 2021--24, the model of Theorem~\ref{thm:noarb}).} Fleets of 0.1 and
+1\,GW ($\varphi=0.5$, cap $1/0.70$, 24\,h slack), 4\,h storage with $\eta=0.85$,
+$N^*\in\{10,20,40,60\}$ (free-entry builds of 0.5--36\,GWh, the range of California's 2025
+additions), exact daily LPs on a 50--250\,MWh grid of $K$. Excluding the two corner cases where no
+storage enters and six at the grid top, the long-run saving is a median \textbf{63\%} of the
+short-run saving for the 0.1\,GW fleet and \textbf{51\%} for the 1\,GW fleet (range 39--78\%;
+Figure~\ref{fig:crowding}). Each MW of fleet crowds out a median 4.5 and 3.0\,MWh of storage,
+the exchange rate of Figure~\ref{fig:exchange} measured from the investment side. The
+crowded-out batteries' embodied carbon (LFP, 54--69\,kg/kWh over 15 years) returns only part of
+the gap: long-run operational plus avoided embodied carbon is 72--75\% of the short-run claim.
+With lossless grid storage ($\eta=1$) the virtual battery loses its one advantage and keeps a
+median 34--38\%, negative in 3 of 30 cases. The identity gap is a median 3.6\% of SR (never
+negative), and a timing-free greedy model with no LP gives medians of 44--52\% (Spearman with the
+LP 0.61--0.78).
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_crowding.pdf}
+\caption{Left: long-run over short-run saving under free entry of grid storage (CAISO
+2021--24, median and range over years). Right: 1\,GW fleet, short-run saving, long-run
+operational saving and the embodied carbon of the storage not built.}
+\label{fig:crowding}
+\end{figure}
+Capacity-expansion studies find that data-centre flexibility crowds out battery
+investment~\cite{knittel2025flexible}, and long-run marginal emission rates are known to differ
+from short-run ones~\cite{gagnon2022planning}. Proposition~\ref{prop:crowd} turns the crowding
+into an accounting rule: a carbon-aware scheduler on a grid where storage is built for profit
+should claim about half of its short-run saving, and report the rest as storage avoided. Where
+storage is procured by mandate (fixed GW targets), there is no crowding and
+Theorem~\ref{thm:noarb} applies instead.
+% Numbers: results/crowding_*.csv (F40); tests/test_crowding.py; scripts/crowding_experiments.py.
+
+\section{Boundaries: Knob, Users, Hardware and Money}
+\label{sec:boundaries}
+The battery of Theorem~\ref{thm:battery} is free to use but not free to build, keep or wait for.
+This section collects four limits that bound it from outside the grid, one subsection each, each
+with a closed form and a one-line rule (Table~\ref{tab:boundaries}): the knob it is (deferral, not
+speed), the delay its users pay, the standby power of the spare capacity it needs, and its price in
+money. Long evidence paragraphs give the headline numbers; the per-zone tables are in the
+repository's results files named in each subsection.
+
+\subsection{Knob: Not Every Knob Is a Battery}
+\label{sec:knob}
+\begin{theorem}[Power-mean law]\label{thm:powermean}
+Let a day's work $W=n$ be run at speeds $s_t\ge0$, $\sum_t s_t=n$, with power $s_t^{\alpha}$
+($\alpha>1$) and carbon $\sum_t c_t s_t^\alpha$, $c_t>0$. The optimum is
+$s_t\propto c_t^{-1/(\alpha-1)}$ and the saving against constant speed is
+\[ 1-\frac{\Mp_p(c)}{\Mp_1(c)},\qquad p=-\frac{1}{\alpha-1}, \]
+where $\Mp_p(c)=(\frac1n\sum_t c_t^p)^{1/p}$. To second order in the coefficient of variation,
+the saving is $\frac{\chi}{2}\mathrm{CV}^2$ with $\chi=\alpha/(\alpha-1)$; as $\alpha\to1$ it tends
+to $1-\min_t c_t/\Mp_1(c)$, the deferral optimum.
+\end{theorem}
+Carbon-aware speed scaling (DVFS, GPU power limits) is therefore a Harberger triangle: its
+saving is second order in the signal's variation, while deferral's is first order. On 123 zones
+(2020--22, 24\,h windows, $\varphi=1$) speed scaling with $\alpha=3$ saves a median 0.79\% uncapped
+against 14.6\% for deferral, and the two savings scale as $\mathrm{CV}^{1.99}$ and $\mathrm{CV}^{1.06}$.
+The carbon knob is \emph{when}, not \emph{how fast}.
+% Numbers: results/smoothknob_*.csv (F29); tests/test_smoothknob.py.
+
+\subsection{Users: The Price of Patience}
 \label{sec:patience}
 Users grant slack; what they pay is delay. That delay is the known price of carbon-aware
 scheduling~\cite{wiesner2021lets,hanafy2024going}, but evaluations report the slack granted, not
@@ -454,45 +576,7 @@ price does the opposite. Carbon-aware schedulers should expose a waiting price (
 forecast), and carbon reports should state mean delay beside grams saved.
 % Numbers: results/patience_*.csv (F37); tests/test_patience.py; scripts/patience_experiments.py.
 
-\section{Two Batteries on One Grid}
-\label{sec:twobatteries}
-Theorem~\ref{thm:battery} has a consequence for grids that already have batteries: there
-are then two batteries competing for the same clean surplus. Let the grid's storage fleet have
-round-trip efficiency $\eta<1$ and be dispatched to minimise emissions, and let $m_t$ be the
-marginal emission rate (the dual of the energy balance in hour $t$).
-\begin{theorem}[No-arbitrage]\label{thm:noarb}
-If in an optimal dispatch the storage fleet charges in hour $a$ and discharges in hour $b$
-(after $a$, the same cycle), and neither its power limits in $a$ and $b$ nor its energy limit
-between them binds, then $m_a=\eta\,m_b$. Moving one unit of flexible load from $b$ to $a$
-then changes emissions by $-(1-\eta)\,m_b$ to first order.
-\end{theorem}
-Thus on a storage-rich grid the carbon value of shifting is the grid battery's round-trip loss,
-not the hourly swing. The flexible workload is a \emph{lossless} battery
-(Theorem~\ref{thm:battery}), so it still beats the grid's battery by exactly $1-\eta$, but its
-value has moved from carbon to avoided storage.
-
-\emph{Evidence (CAISO).} We add emission-minimising storage ($\eta=0.85$) on top of the
-fleet already behind the observed curtailment, re-optimised in both the flat and the shifted
-case ($\varphi=0.5$, cap $1/0.70$, 24\,h slack). California's 2025 battery build alone
-(+4.7\,GW / 16.5\,GWh) leaves 41\% (0.1\,GW fleet) and 45\% (1\,GW fleet) of the 2024
-saving, and 24--47\% over 2021--2024. With unlimited storage the saving kept is
-$(1-\eta)+0.035$ or less for $\eta\in[0.7,1]$ (Figure~\ref{fig:twobatteries}). A
-timing-free greedy estimate that needs no LP agrees within 5\% in 2024.
-Prior work notes that storage and other flexibility cannibalise each
-other~\cite{prol2021the}, that storage can raise emissions~\cite{hittinger2015bulk}, and that
-demand response shrinks a data centre's battery~\cite{acun2023carbon}; we state the identity
-for carbon-aware computing and measure it on a real grid.
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{fig_storage_competition.pdf}
-\caption{Left: real saving of carbon-aware shifting kept as extra grid storage is added
-(CAISO, $\eta=0.85$). Right: with unlimited storage the saving kept tracks $1-\eta$
-(Theorem~\ref{thm:noarb}).}
-\label{fig:twobatteries}
-\end{figure}
-% Numbers: results/storage_competition_*.csv (F32); tests/test_storage_competition.py.
-
-\section{The Battery Has a Standby Load}
+\subsection{Hardware: The Battery Has a Standby Load}
 \label{sec:idle}
 Theorem~\ref{thm:battery} prices headroom as if servers were energy proportional. They are not:
 an idle x86 server draws a fraction $p_0$ of its full-load power (the SPECpower mean is reported
@@ -534,9 +618,9 @@ break-even, are new here. Shifting needs the spare capacity to sleep when it is 
 absorbing work. Otherwise power management is the larger lever.
 % Numbers: results/idle_*.csv (F33); tests/test_idle.py; scripts/idle_experiments.py.
 
-\section{The Price of a Shifted Tonne}
+\subsection{Money: The Price of a Shifted Tonne}
 \label{sec:mac}
-Sections~\ref{sec:battery}--\ref{sec:idle} count shifting in grams. Every other abatement
+Everything so far counts shifting in grams. Every other abatement
 option is judged in money per tonne, against the social cost of carbon (SCC; \$190/t at a 2\%
 discount rate, \$120--340 over 2.5--1.5\%~\cite{agency2023report}). The virtual battery needs
 headroom, so the abatement cost of shifting is the cost of that headroom per tonne it moves.
@@ -577,20 +661,6 @@ capacity whose cost is already sunk (growth, redundancy) and, by Proposition~\re
 that sleeps when idle. It is a by-product of capacity, never a reason to build it.
 % Numbers: results/abatement_*.csv (F34); tests/test_abatement.py; scripts/abatement_experiments.py.
 
-\section{Not Every Knob Is a Battery}
-\label{sec:knob}
-\begin{theorem}[Power-mean law]\label{thm:powermean}
-Let a day's work $W=n$ be run at speeds $s_t\ge0$, $\sum_t s_t=n$, with power $s_t^{\alpha}$
-($\alpha>1$) and carbon $\sum_t c_t s_t^\alpha$, $c_t>0$. The optimum is
-$s_t\propto c_t^{-1/(\alpha-1)}$ and the saving against constant speed is
-\[ 1-\frac{\Mp_p(c)}{\Mp_1(c)},\qquad p=-\frac{1}{\alpha-1}, \]
-where $\Mp_p(c)=(\frac1n\sum_t c_t^p)^{1/p}$. To second order in the coefficient of variation,
-the saving is $\frac{\chi}{2}\mathrm{CV}^2$ with $\chi=\alpha/(\alpha-1)$; as $\alpha\to1$ it tends
-to $1-\min_t c_t/\Mp_1(c)$, the deferral optimum.
-\end{theorem}
-% Empirics (F29): 123 zones x 2020-22, alpha=3: median 0.79% uncapped vs 14.6% for deferral;
-% savings scale as CV^1.99 vs CV^1.06.
-
 \section{Related Work}
 \textbf{Carbon-aware shifting.} Temporal and spatial shifting were bounded on these traces
 by~\cite{sukprasert2024on}; production systems shape load against day-ahead
@@ -627,6 +697,12 @@ round-trip loss (Section~\ref{sec:twobatteries}); our CAISO counterfactual holds
 solar fixed and ignores local congestion, which neither a remote battery nor a remote data
 centre can relieve.
 
+\textbf{Free entry.} Section~\ref{sec:counterfactual} models storage investment as free entry
+against one value stream (displaced fossil output, constant gas margin) and sweeps the threshold
+$N^*$ instead of estimating it; real batteries also earn capacity and ancillary revenue, and
+California procures much of its storage by mandate, which removes the crowding. Storage is 4\,h
+and cycles daily; solar build-out is held at each year's level.
+
 \textbf{Idle power and wake-up.} Section~\ref{sec:idle} treats sleep as free and
 instantaneous at fleet level; real wake-up latency and the spare kept for failover
 (redundancy) limit how much spare capacity can sleep. Idle fractions are SPECpower x86 means,
@@ -655,7 +731,7 @@ $\varphi$ and charge power $h$, and water-filling solves it in closed form. The 
 why shifting keeps about half its ideal saving at real headroom, why a UPS barely helps, and
 what a kilowatt of capacity is worth. Its boundaries are as sharp as its core
 (Table~\ref{tab:boundaries}): the battery is the \emph{when} knob, not the \emph{how fast}; grid
-storage competes it away; it needs capacity that sleeps; it is never worth building; most of
+storage competes it away, and where storage is built for profit it replaces batteries more than it cuts carbon; it needs capacity that sleeps; it is never worth building; most of
 its output is the operator's capacity; and its size depends on the methodology of the signal
 far more than its timing does; its decision needs only a few bits of order, provided they are
 not re-scaled each day; and its users pay in delay, half their slack, of which the
@@ -671,6 +747,7 @@ Boundary & Closed form & Rule \\
 \midrule
 Knob (\S\ref{sec:knob}) & $1-\Mp_p(c)/\Mp_1(c)$, $O(\mathrm{CV}^2)$ & shift \emph{when}, not \emph{how fast} \\
 Grid (\S\ref{sec:twobatteries}) & value $\to(1-\eta)\times$ today & storage competes it away \\
+Investment (\S\ref{sec:counterfactual}) & $\mathrm{LR}\ge\mathrm{SR}-N^*\Delta K$ & claim half; report storage avoided \\
 Hardware (\S\ref{sec:idle}) & pays iff $p_0<v/(v+\bar c)$ & shift onto capacity that sleeps \\
 Money (\S\ref{sec:mac}) & MAC $=\kappa/(8.76\cdot10^{-3}v)$ & use the battery, never buy it \\
 Attribution (\S\ref{sec:attribution}) & $S=\varphi\partial_\varphi S+h\partial_hS$ & credit the capacity \\

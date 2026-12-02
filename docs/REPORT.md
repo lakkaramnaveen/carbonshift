@@ -741,6 +741,37 @@ Carbon forecasters are ranked by MAPE. A scheduler with a day of slack never use
 
 ![forecast value](../figures/forecast_value.png)
 
+## 5s. The counterfactual battery: where storage is built for profit, shifting replaces batteries more than it cuts carbon
+
+F32 held the grid's storage fleet fixed. In the long run storage is built while the next unit pays, so a data-centre fleet that starts shifting (a virtual battery, F22) causes less real storage to be built. The right counterfactual for its saving is a grid that built the storage it makes unnecessary.
+
+**Identity.** Let free entry build storage until its last MWh displaces N* MWh of fossil output a year, i.e. minimise W(K) = gas(K) + N*·K, at K*_f (flat fleet) and K*_s (shifted fleet). With SR = gas_f(K*_f) - gas_s(K*_f) (storage fixed, F32) and LR = gas_f(K*_f) - gas_s(K*_s):
+
+    LR = [W_f(K*_f) - W_s(K*_s)] - N*·ΔK  >=  SR - N*·ΔK,   ΔK = K*_f - K*_s,
+
+with equality to first order (envelope theorem). A perfect substitute (gas_s(K) = gas_f(K + B)) has LR = 0 exactly: its whole value is storage nobody builds.
+
+**Finding 35 (F40).** CAISO 2021-24, F24/F32 model, fleets 0.1 and 1 GW (φ = 0.5, cap 1/0.70, 24 h slack), 4 h storage, N* ∈ {10, 20, 40, 60} cycles/yr (free-entry builds of 0.5-36 GWh), exact daily LPs on a 50-250 MWh grid of K (`scripts/crowding_experiments.py`). Medians over years and N* (corner cases with no storage built, 2, or at the grid top, 6, excluded):
+
+| | 0.1 GW fleet | 1 GW fleet |
+|---|---|---|
+| LR / SR, η = 0.85 | **0.63** (0.41-0.78) | **0.51** (0.39-0.75) |
+| storage not built per MW of fleet | 4.5 MWh | 3.0 MWh |
+| N*ΔK / SR (crowding share) | 0.38 | 0.60 |
+| (LR + embodied carbon of storage not built) / SR | 0.75 | 0.72 |
+| LR / SR, lossless storage (η = 1) | 0.34 | 0.38 |
+| LR / SR, independent greedy model (no LP) | 0.52 | 0.44 |
+
+- **About half of the short-run saving survives** once storage investment responds; the rest becomes batteries not built.
+- **The crowd-out re-derives F23's exchange rate** (4.3 kWh of 4 h storage per kW of mean load) from the investment side: 3.0-4.5 MWh per MW.
+- **The embodied carbon of the avoided batteries** (LFP 54-69 kg/kWh over 15 years) closes only part of the gap.
+- **Lossless storage leaves less**: 34-38%, negative in 3 of 30 cases. The residual is the virtual battery's poor fit to a 4 h battery's shape (charge power capped at h, 24 h horizon), not only its lack of losses.
+- Checks: identity gap never negative (median 3.6% of SR); greedy vs LP Spearman 0.61-0.78; unit tests for the perfect-substitute corollary and the identity.
+
+**Why it matters.** Carbon-aware computing reports savings against a grid that does not react. On a grid where storage is built for profit the honest long-run claim is about half of the short-run one, plus a line item for storage avoided. Where storage is procured by mandate (fixed GW targets) there is no crowding and F32 applies instead, so the reporting rule depends on how the grid buys its batteries. *Prior work:* Knittel, Senga & Wang (NBER w34065, 2025; GenX) find data-centre flexibility crowds out battery investment; long-run marginal emission rates (Gagnon & Cole, iScience 2022). New here: the crowding identity for carbon-aware computing, its perfect-substitute corollary and the long-run/short-run ratio measured on a real grid. *Limitations:* one value stream (fossil displacement at a constant gas margin); N* swept, not estimated from prices; solar fixed per year; 4 h daily-cycling storage. Outputs: `results/crowding_*.csv`.
+
+![crowding](../figures/crowding.png)
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.
