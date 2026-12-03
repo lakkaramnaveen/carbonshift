@@ -58,6 +58,9 @@ EXTRA = [
     "A. N. Elmachtoub, P. Grigas. Smart Predict-then-Optimize. Management Science 68(1), 9-26, 2022.",
     "D. Maji, P. Shenoy, R. K. Sitaraman. CarbonCast: Multi-Day Forecasting of Grid Carbon Intensity. ACM BuildSys, 2022.",
     "J. E. Smith, R. L. Winkler. The Optimizer's Curse: Skepticism and Postdecision Surprise in Decision Analysis. Management Science 52(3), 311-322, 2006.",
+    # F41 (coarse signals tame the herd)
+    "S. Gottwalt, W. Ketter, C. Block, J. Collins, C. Weinhardt. Demand Side Management: A Simulation of Household Behavior under Variable Prices. Energy Policy 39(12), 8163-8174, 2011.",
+    "R. Sioshansi. Modeling the Impacts of Electricity Tariffs on Plug-In Hybrid Electric Vehicle Charging, Costs, and Emissions. Energy Policy 48, 671-680, 2012.",
 ]
 
 CONFERENCES = ("EuroSys", "e-Energy", "ASPLOS", "Middleware", "BuildSys", "SIGMETRICS", "FOCS", "HotCarbon",

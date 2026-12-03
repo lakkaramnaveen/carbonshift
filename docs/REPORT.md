@@ -772,6 +772,34 @@ with equality to first order (envelope theorem). A perfect substitute (gas_s(K) 
 
 ![crowding](../figures/crowding.png)
 
+## 5t. Coarse public signals tame the herd: two bits beat a precise signal at fleet scale
+
+F24 showed that an uncapped fleet of independent carbon-aware schedulers following one precise public signal piles into the same hour and raises emissions once it is large. F38 showed that a few bits of fixed gram bands keep almost all of one scheduler's saving. Joining them: publish a b-bit code and let each facility break ties inside a band with its own random key (a hash of its id).
+
+**Mean-field identity (exact).** With independent tie-break keys, arrival s is served uniformly over the lowest-level hours M_s of its window, so the uncapped fleet's expected flexible draw is E[y_t] = Σ_{s: t∈M_s} a_s / |M_s|. A precise signal has |M_s| = 1 and puts a whole window's work in one hour; a coarse code spreads it, so **coarseness is a soft power cap** (peak ≤ φ(slack+1)/min_s|M_s|) that needs no coordination.
+
+**Finding 36 (F41).** CAISO 2021-24, F24 model (curtailed energy free, gas margin 490 g/kWh, φ = 0.5, 24 h slack, uncapped), fleets 10 MW to 8 GW, codes on the CAISO average signal (`scripts/herding_experiments.py`). Share of the coordinated LP's saving, fleets ≥ 0.5 GW (32 year × fleet cases):
+
+| public signal | median | worst | cases raising emissions |
+|---|---|---|---|
+| precise average signal | **-44%** | -1,896% | 20 / 32 |
+| 1 bit, random tie-break | 34% | 16% | 0 |
+| **2 bits, random tie-break** | **70%** | **60%** | **0** |
+| 3 bits, random tie-break | 62% | -203% | 3 |
+| 4 bits, random tie-break | 43% | -953% | 6 |
+| 2 bits, common (earliest) tie-break | -0.4% | -19% | 10 |
+| 1-bit 'curtailed now' flag, random | 52% | 37% | 0 |
+
+- **Two bits is the robust precision.** It is the max-min code over 0.1-8 GW in every year (worst case 58%, vs 16% for 1 bit and below zero for 3 or more), and the best code in 11 of 12 year × fleet cells checked.
+- **Randomisation is the active ingredient.** The same 2-bit code with a common tie-break herds again.
+- **It costs almost nothing where it is not needed.** At 10 MW (no herding) the code still beats the precise proxy (0.88-0.90 vs 0.64-0.83 of optimum); under a +20% cap it keeps 98.7% vs 98.9%.
+- **Peak draw**: p99 hourly draw at 1 GW falls from 13.0× to 3.6× mean load.
+- **Checks**: sampled fleets of 200 facilities match the mean field within 2.7% of the saving (error falls as 1/√N). Sensitivity with EIA-930 hourly marginal rates (2022): median 18% vs 5%, smaller because the average-signal code does not see marginal-rate variation, but the ordering holds.
+
+**Why it matters.** Carbon-intensity APIs compete on precision, and schedulers break ties deterministically. At fleet scale both are wrong: the precision that helps one scheduler is what synchronises a fleet. A public signal should be coarse (four bands) and consumers should randomise within a band. That is one design rule for signal providers that needs no coordination and no power cap. Prior work: herding under common price signals in demand response (Gottwalt et al. 2011; Sioshansi 2012; Kaspar et al. 2022) and randomised group rates; 'stampede' effects noted for carbon-aware shifting (UMass, toc26). New here: quantised carbon codes with random tie-breaks, the exact mean-field identity, and a finite max-min precision.
+
+![herding](../figures/herding.png)
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

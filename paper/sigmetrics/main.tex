@@ -206,6 +206,41 @@ raises emissions from 0.5--1\,GW upwards when uncapped. With a +20--50\% power c
 anti-herding device.
 % Numbers: results/curtailment_*.csv (F24).
 
+The cap is not the only one. Because the decision needs only the order of hours
+(Section~\ref{sec:ordinal}), a provider can publish a coarse code, and each facility can break ties
+inside a band with its own random key.
+
+\begin{proposition}[Coarseness is a soft cap]\label{prop:herd}
+Let a facility's arrival in hour $s$ be served in the lowest-level hours $M_s$ of its window
+$[s, s+\text{slack}]$, with ties broken by independent uniform keys. Then the uncapped fleet's
+expected flexible draw is $\mathbb{E}[y_t] = \sum_{s:\, t \in M_s} a_s / |M_s|$, and its peak is at
+most $\phi(\text{slack}+1)/\min_s |M_s|$.
+\end{proposition}
+\begin{proof}
+The smallest of $|M_s|$ exchangeable keys is equally likely to be any of them; sum over $s$ by
+linearity of expectation.
+\end{proof}
+
+A precise signal has $|M_s| = 1$ and puts a whole window's work into one hour. On CAISO 2021--2024,
+for uncapped fleets of at least 0.5\,GW, the precise signal gets a median $-44\%$ of the
+coordinated saving and raises emissions in 20 of 32 year-by-fleet cases. A 2-bit code of fixed gram
+bands with random tie-breaks gets a median 70\% (worst 60\%) and never raises emissions. It is the
+max-min code in every year, since 1 bit spreads too far and 3 or more bits herd again at
+scale (Figure~\ref{fig:herding}). The same code with a common deterministic tie-break herds again
+(median $-0.4\%$). Randomisation is therefore the active ingredient, as with randomised tariffs in
+demand response~\cite{gottwalt2011demand,sioshansi2012modeling}. Under a +20\% cap the code costs 0.2 points.
+The rule for signal providers is to publish four bands and let consumers randomise within them.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_herding.pdf}
+\caption{Coarse public signals tame the herd (CAISO, uncapped, $\phi=0.5$, 24\,h slack). Left:
+share of the coordinated saving against fleet size, 2022. Right: worst case over 0.1--8\,GW
+against the number of bits, per year (crosses: the precise signal, clipped).}
+\label{fig:herding}
+\end{figure}
+% Numbers: results/herding_*.csv (F41); tests/test_herding.py; scripts/herding_experiments.py.
+
 \section{Who Produced the Saving?}
 \label{sec:attribution}
 Carbon-aware schedulers credit the saving to the workload: a job ``saved'' its grams by waiting.
