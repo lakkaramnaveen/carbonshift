@@ -241,6 +241,39 @@ against the number of bits, per year (crosses: the precise signal, clipped).}
 \end{figure}
 % Numbers: results/herding_*.csv (F41); tests/test_herding.py; scripts/herding_experiments.py.
 
+Would facilities adopt such a code? Each could compute the precise signal itself, and when the
+fleet follows the 2-bit code, one facility that switches to the precise signal gains (a median
+14\,g per flexible kWh, in 21 of 24 year-by-fleet cases). The answer depends on what a facility is
+charged.
+
+\begin{proposition}[Accounting decides the herd]\label{prop:signalgame}
+Let a share $w_k$ of the fleet follow item $k$ of a menu of signals, with profile $X_k$. Under
+location-based accounting the cost of item $k$ is $\frac1T\sum_t a_t X_{k,t}$, independent of $w$, and
+the precise signal is dominant. Under marginal accounting, $p_t = m_t \mathbf{1}[L_t > C_t]$, the game has
+the potential $\Phi(w) = \sum_t m_t \max(0, L_t - C_t)$, the fleet's emissions; $\Phi$ is convex, so
+every equilibrium minimises fleet emissions over mixtures of the menu.
+\end{proposition}
+\begin{proof}
+$\partial\Phi/\partial w_k = P\sum_t m_t \mathbf{1}[L_t > C_t] X_{k,t}$ is proportional to the cost of item $k$,
+so the game is a potential game~\cite{monderer1996potential,sandholm2001potential}; equilibria are the
+KKT points of $\min_w \Phi$ on the simplex, which are global minima of a convex function.
+\end{proof}
+
+On CAISO 2021--2024 (fleets 0.1--4\,GW), location-based accounting gives a median $-38\%$ of the
+coordinated saving at 0.5\,GW and above (worst $-613\%$). Marginal accounting gives a median 73\% (worst 64\%), with 2- and
+3-bit codes chosen by a median 85\% of facilities (Figure~\ref{fig:signalgame}). The herd is caused
+by the accounting rule, not by the signal's precision. Location-based accounting already moves much of a reported saving onto
+other consumers, and here it also makes the herd the equilibrium.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_signal_game.pdf}
+\caption{Accounting decides the herd (CAISO, uncapped). Left: equilibrium choice of signal under
+marginal accounting, 2022. Right: share of the coordinated saving, median and range over 2021--2024.}
+\label{fig:signalgame}
+\end{figure}
+% Numbers: results/signal_game*.csv (F43); tests/test_signal_game.py; scripts/signal_game_experiments.py.
+
 \section{Who Produced the Saving?}
 \label{sec:attribution}
 Carbon-aware schedulers credit the saving to the workload: a job ``saved'' its grams by waiting.

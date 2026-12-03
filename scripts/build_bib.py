@@ -62,6 +62,9 @@ EXTRA = [
     # F41 (coarse signals tame the herd)
     "S. Gottwalt, W. Ketter, C. Block, J. Collins, C. Weinhardt. Demand Side Management: A Simulation of Household Behavior under Variable Prices. Energy Policy 39(12), 8163-8174, 2011.",
     "R. Sioshansi. Modeling the Impacts of Electricity Tariffs on Plug-In Hybrid Electric Vehicle Charging, Costs, and Emissions. Energy Policy 48, 671-680, 2012.",
+    # F43 (accounting decides the herd)
+    "D. Monderer, L. S. Shapley. Potential Games. Games and Economic Behavior 14(1), 124-143, 1996.",
+    "W. H. Sandholm. Potential Games with Continuous Player Sets. Journal of Economic Theory 97(1), 81-108, 2001.",
 ]
 
 CONFERENCES = ("EuroSys", "e-Energy", "ASPLOS", "Middleware", "BuildSys", "SIGMETRICS", "FOCS", "HotCarbon",

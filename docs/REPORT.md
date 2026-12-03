@@ -826,6 +826,30 @@ Every shifting study here and in the literature gives each job a *relative* slac
 
 ![phase](../figures/phase_clock.png)
 
+## 5v. Accounting decides the herd: which signal will facilities choose?
+
+F41's coarse code tames the herd if everyone uses it. But a facility can always compute the precise signal itself. Which signal will facilities choose, if each picks the one that minimises its own reported carbon?
+
+**Theorem.** Let a share w_k of the fleet follow menu item k (precise signal, b-bit codes, a 'curtailed now' flag; each with random tie-breaks, mean-field profile X_k).
+- *Location-based accounting* (charged the exogenous average signal): an item's cost does not depend on what others do, and the precise item minimises it. It is dominant, so the equilibrium is the herd.
+- *Marginal (consequential) accounting* (charged p_t = m_t·1[L_t > C_t], the emissions its load actually causes): the game has potential Φ(w) = fleet emissions, because ∂Φ/∂w_k is proportional to item k's cost (Monderer & Shapley 1996; Sandholm 2001). Φ is convex, so every equilibrium is an emission-minimising mixture of the menu, one LP. With an unrestricted strategy space it is the coordinated optimum.
+
+**Finding 38 (F43).** CAISO 2021-24, F41 model, fleets 0.1-4 GW, 24 year × fleet cases (`scripts/signal_game_experiments.py`). Share of the coordinated saving:
+
+| regime | median, ≥0.5 GW | worst, ≥0.5 GW |
+|---|---|---|
+| location-based accounting (equilibrium: all precise) | **-38%** | -613% |
+| everyone on the 2-bit code (F41, not an equilibrium) | 70% | 60% |
+| **marginal accounting (equilibrium mix)** | **73%** | **64%** |
+
+- The equilibrium mix is mostly coarse: 2- and 3-bit codes hold a median 85% of facilities, and precise at most 23%.
+- F41's code is not self-enforcing: from an all-2-bit fleet, one facility gains a median 14 g per flexible kWh by switching to the precise signal (21 of 24 cases). Under marginal accounting the switchers then herd among themselves, which caps how many switch.
+- Checks: LP exploitability ≤ 0.12% of cost; replicator dynamics from a uniform and a 94%-precise start reach the LP within 0.05 pp at ≤ 1 GW (within 9 pp at 4 GW after 20k steps).
+
+**Why it matters.** The herd is not caused by too much precision. It is caused by charging facilities a cost that ignores the herd. Location-based (average) accounting, the GHG Protocol default and the basis of most carbon-aware tools, makes the precise signal dominant and the herd the equilibrium. Consequential (marginal) accounting makes each facility's choice an improvement step on the fleet's own emissions. This ties the fleet result to the incidence result (F28): the same accounting rule that moves emissions onto others also synchronises the herd.
+
+![signal game](../figures/signal_game.png)
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.
