@@ -21,6 +21,7 @@ OUT = ROOT / "paper" / "sigmetrics" / "refs.bib"
 
 # references used only by the paper (F31, the waterbed), in the same plain format
 EXTRA = [
+    "W. S. Vickrey. Congestion Theory and Transport Investment. American Economic Review 59(2), 251-260, 1969.",
     "G. Perino. New EU ETS Phase 4 Rules Temporarily Puncture Waterbed. Nature Climate Change 8(4), 262-264, 2018.",
     "K. E. Rosendahl. EU ETS and the Waterbed Effect. Nature Climate Change 9, 734-735, 2019.",
     "G. Perino, R. A. Ritz, A. van Benthem. Overlapping Climate Policies. NBER Working Paper 25643, 2019.",

@@ -611,6 +611,53 @@ price does the opposite. Carbon-aware schedulers should expose a waiting price (
 forecast), and carbon reports should state mean delay beside grams saved.
 % Numbers: results/patience_*.csv (F37); tests/test_patience.py; scripts/patience_experiments.py.
 
+\subsection{Users: Deadlines Are Clocks, Not Durations}
+\label{sec:phase}
+Every evaluation of shifting, including this one so far, gives each job a \emph{relative} slack.
+Real batch deadlines are \emph{anchored}: ``ready by 8\,am''. Under an anchored deadline at local
+hour $D$ every window ends at the same hour; mean slack is 12\,h and the longest window 24\,h
+whatever $D$ is, so $D$ changes only the \emph{phase}.
+\begin{proposition}[Phase law]\label{prop:phase}
+Fix one block $[D, D+24)$ with flexible arrivals $a_t$ and service limit $u_t$.
+\begin{enumerate}
+\item The feasible service vectors form a polymatroid base (nested prefix constraints
+  $\sum_{\tau\le t}y_\tau\le\sum_{\tau\le t}a_\tau$ plus a box), so filling hours in increasing
+  carbon order is optimal~\cite{edmonds1970submodular}.
+\item (Suffix minimum) Uncapped, with flat arrivals, the saving per flexible kWh is
+  $\frac1{24}\sum_t\big(c_t-\min_{t\le\tau<D+24}c_\tau\big)$.
+\item (Reach law) If the day is clean for $w$ consecutive hours beginning $a$ hours after $D$ and
+  equally dirty otherwise, the anchored deadline keeps $a/(24-w)$ of the rolling-24\,h saving.
+\end{enumerate}
+\end{proposition}
+Item 3 is the whole story in one line: an anchored deadline keeps the share of the dirty hours that
+lie \emph{before} the clean window. It keeps everything when the clean window ends at the deadline
+and nothing when the window starts there.
+
+\emph{Evidence.} 47 hub zones, 2020--22, $\varphi=0.5$, solar time; the greedy matches an
+independent per-arrival transport LP to $10^{-9}$. Uncapped, the best phase keeps a median 88--90\%
+of the rolling-24\,h optimum and the worst 31--33\% (ratio 2.4--2.8, up to 10). The best phase beats
+a rolling 12\,h slack of the same mean (73\%) in 91--93\% of zones. The best clock is 11--17\,h in
+23--28 zones (solar grids) and 0--5\,h in 10--12 (clean nights). The worst is 5--9\,h in 25--30: the
+business morning. CAISO keeps 18\% at 6\,am, 53\% at 8\,am and 97\% at 2\,pm
+(Figure~\ref{fig:phase}). A cap makes anchoring itself costly. Every user's virtual battery must be
+empty at the same instant, so at $+20\%$ the best phase keeps 68--72\% against 88--90\% for a
+rolling 12\,h slack. An 8\,am deadline keeps 30--33\% and is beaten by a rolling \emph{6\,h} slack in
+every zone. The zone's average day predicts the phase curve ($R^2$ 0.86--0.88). Choosing $D$ from
+it loses a median 0.6--1.1\%. The clean phase costs waiting: 8.5\,h mean delay against 3.4\,h at the
+worst phase (Proposition~\ref{prop:patience}).
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_phase.pdf}
+\caption{Share of the rolling-24\,h saving kept by a common deadline at each local hour, six zones,
+2022. Dotted: 8\,am.}
+\label{fig:phase}
+\end{figure}
+Slack is the wrong unit of flexibility; its phase matters as much as its length. This is
+Vickrey's point about bottlenecks~\cite{vickrey1969congestion}: the preferred arrival time, not
+the trip, sets the cost. Moving a pipeline's deadline from 8\,am to mid-afternoon needs no
+hardware, forecast or extra mean slack. In solar grids it is worth more than doubling the slack.
+% Numbers: results/phase_*.csv (F42); tests/test_phase.py; scripts/phase_experiments.py.
+
 \subsection{Hardware: The Battery Has a Standby Load}
 \label{sec:idle}
 Theorem~\ref{thm:battery} prices headroom as if servers were energy proportional. They are not:
@@ -770,7 +817,8 @@ storage competes it away, and where storage is built for profit it replaces batt
 its output is the operator's capacity; and its size depends on the methodology of the signal
 far more than its timing does; its decision needs only a few bits of order, provided they are
 not re-scaled each day; and its users pay in delay, half their slack, of which the
-second half buys almost nothing. The practical reading is that carbon-aware shifting is a
+second half buys almost nothing, while the clock hour of their deadline matters as much as its
+length. The practical reading is that carbon-aware shifting is a
 by-product of capacity a facility already owns, to be used and reported honestly, not bought.
 \begin{table}[t]
 \caption{The battery and its boundaries: one rule each.}
@@ -790,12 +838,25 @@ Signal (\S\ref{sec:signal}) & kept $=\rho$, confirmed $=\beta$ & report $\rho$ t
 Code (\S\ref{sec:ordinal}) & order only; ties cost $\propto4^{-b}$ & fixed gram bands, not daily ranks \\
 Forecast (\S\ref{sec:forecast}) & MSE $=$ level $+$ shape; kept $\approx\rho$ & score shape, not MAPE \\
 Users (\S\ref{sec:patience}) & $D=\sum B_t/\sum a_t$, $S=\frac1T\sum B_t\Delta^-c_t$ & price delay, don't cap it \\
+Deadline (\S\ref{sec:phase}) & kept $=a/(24-w)$ (reach law) & set the clock after the clean hours \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \appendix
 \section{Proofs}
+
+\begin{proof}[Proof of Proposition~\ref{prop:phase}]
+(1) With $A_t=\sum_{\tau\le t}a_\tau$ the constraints $\sum_{\tau\le t}y_\tau\le A_t$ are indexed by
+a chain of sets, which is laminar; with $0\le y_t\le u_t$ they define a polymatroid whose bases are
+the vectors with $\sum_ty_t=A_{23}$, and Edmonds' greedy minimises a linear cost over it.
+(2) Uncapped, an arrival at $t$ can be served at any $\tau\in[t,D+24)$ and is, at cost
+$\min_{\tau\ge t}c_\tau$; averaging over flat arrivals gives the formula. (3) Arrivals in the $a$
+dirty hours before the clean window reach it and save $c_1-c_0$; the $24-w-a$ dirty arrivals after
+it see only dirty hours and save nothing; clean arrivals save nothing in either case. Rolling 24\,h
+slack lets every dirty arrival reach a clean hour, saving $(24-w)(c_1-c_0)$; the ratio is
+$a/(24-w)$.
+\end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:homog}]
 Write the feasible set of \eqref{eq:lp} as $F(\varphi,h)$. Every constraint is linear and its

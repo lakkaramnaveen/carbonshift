@@ -1,0 +1,4 @@
+year,check,r2,median_loss_of_avg_day_choice,p90_loss
+2020,avg_day_predicts_kept,0.8627,0.0106,0.0473
+2021,avg_day_predicts_kept,0.8822,0.0109,0.0435
+2022,avg_day_predicts_kept,0.8687,0.0063,0.0332

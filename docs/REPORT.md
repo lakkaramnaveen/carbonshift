@@ -800,6 +800,32 @@ F24 showed that an uncapped fleet of independent carbon-aware schedulers followi
 
 ![herding](../figures/herding.png)
 
+## 5u. Deadlines are clocks, not durations: the phase law
+
+Every shifting study here and in the literature gives each job a *relative* slack: finish within 24 h of arrival. Real batch deadlines are *anchored* to the clock: "ready by 8 am", "done by end of day". Under an anchored deadline at local hour D, work arriving t hours after D must be done by the next D. Mean slack is 12 h whatever D is and the longest window is 24 h, so D changes *only the phase* (`src/carbonshift/phase.py`).
+
+**Theory.** One block (D to D) is a polymatroid (nested prefix constraints plus a box), so filling hours in order of increasing carbon is exact (checked against an independent per-arrival transport LP to 1e-9). Uncapped, the saving per flexible kWh is the mean gap between the carbon curve and its *suffix minimum* taken from the deadline backwards. For a day that is clean for w consecutive hours starting a hours after the deadline, the **reach law** gives the share of the rolling-24 h saving kept: **a / (24 - w)**, the share of the dirty hours that come *before* the clean window. A deadline at the end of the clean window keeps everything. A deadline at its start keeps nothing.
+
+**Finding 37 (F42).** 47 cloud-hosting hub zones, 2020-22, φ = 0.5, flat arrivals, solar time from hub longitude (`scripts/phase_experiments.py`). Share of the rolling-24 h optimum kept (median over zones, range over years):
+
+| | best phase | worst phase | 8 am | rolling 12 h (same mean slack) |
+|---|---|---|---|---|
+| uncapped | 88-90% | 31-33% | 53-56% | 73% |
+| +50% headroom | 75-79% | 28-29% | 33-38% | 87-88% |
+| +20% headroom | 68-72% | 27% | **30-33%** | 88-90% |
+
+- **Phase is worth as much as length.** Uncapped, the best phase beats a rolling 12 h slack in 91-93% of zones and the worst falls far below it. The best/worst ratio is a median 2.4-2.8x and up to 10x (Israel). CAISO 2022: a 6 am deadline keeps 18%, 8 am 53%, 2 pm 97%.
+- **The business deadline is near the worst.** The worst phase is 5-9 h local in 25-30 of 44 zones. Under +20% headroom the 8 am deadline is in the bottom quarter of the 24 phases in 62-70% of zones and is **beaten by a rolling 6 h slack in every zone**.
+- **Where the clean hours are sets the best clock.** The best phase is 11-17 h in 23-28 zones (solar grids: the deadline falls just after the midday trough) and 0-5 h in 10-12 (ERCOT, MISO, PJM, Ireland, Finland, NZ, Ontario: clean nights). Under a cap the best phase moves 3-6 h later (CAISO 14 h -> 18 h) because the backlog needs time to drain at the capped rate after the trough.
+- **A cap makes anchoring itself costly.** With a common deadline every user's virtual battery (F22) must be empty at the same instant, so the clean hours must absorb a whole day's work at once. With +20% headroom even the best phase keeps 68-72%, against 88-90% for a rolling slack of the same mean.
+- **The average day is enough.** The zone's mean daily profile predicts the phase curve (R² 0.86-0.88), and choosing the deadline from it loses a median 0.6-1.1% (90th percentile 3.3-4.7%) against hindsight.
+- **The clean phase costs waiting.** Uncapped, the best phase imposes a median 8.5 h mean wait against 3.4 h at the worst (Little's law, F37).
+- **Workday arrivals** (all flexible work submitted 09-17, uncapped): best/worst ratio 3.7x.
+
+**Why it matters.** Flexibility is reported in hours of slack. This finding says the hours are the wrong unit: the same "by tomorrow" deadline is worth 18% or 97% of the ideal in CAISO depending only on the clock hour it names. Moving a pipeline's deadline from 8 am to mid-afternoon costs no hardware, no forecast and no extra mean slack, and in solar grids it is worth more than doubling the slack. For SLA design this is the transport economist's point about bottlenecks (Vickrey 1969): *when* people want to arrive matters more than how long the trip is. **Limitations:** solar time, not civil time or DST; flat arrivals in the main table; average (Electricity Maps) signal only.
+
+![phase](../figures/phase_clock.png)
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.
