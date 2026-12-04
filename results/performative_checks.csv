@@ -1,0 +1,9 @@
+year,signal,estimator,max_abs_diff_g
+2022,average,demand,1.2505552149377763e-12
+2022,average,net_load,7.389644451905042e-13
+2022,mef_clock,demand,2.0463630789890885e-12
+2022,mef_clock,net_load,9.094947017729282e-13
+2024,average,demand,1.2505552149377763e-12
+2024,average,net_load,9.663381206337363e-13
+2024,mef_clock,demand,1.3784529073745944e-12
+2024,mef_clock,net_load,9.663381206337363e-13

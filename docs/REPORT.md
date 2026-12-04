@@ -850,6 +850,32 @@ F41's coarse code tames the herd if everyone uses it. But a facility can always 
 
 ![signal game](../figures/signal_game.png)
 
+## 5w. Goodhart's law for the marginal signal: the fleet that follows a signal corrupts its estimate
+
+Average signals are accounting identities. Marginal signals are *regression estimates* (Holland & Mansur 2008; Siler-Evans et al. 2012): in each season × hour bin, the hour-to-hour change in emissions is regressed on the change in a load variable. The slope is the margin only if load changes are uncorrelated with everything else that moves emissions. Carbon-aware load is designed to violate that: it moves *because* the grid's state changed. Once it is in the data, the provider's re-estimate stops being the margin (performative prediction; the Lucas critique; Goodhart's law).
+
+**Identity (exact).** With bin intercepts, clean slope m_b, clean residual r, fleet shift F and its true emissions g (tildes: within-bin demeaned first differences):
+
+m'_b − m_b = [Σ F̃ r + Σ (x̃ + F̃)(g̃ − m_b F̃)] / Σ (x̃ + F̃)²
+
+The first term is endogeneity, the second a real change of the margin. A clock (schedule set by the bin alone) leaves m_b exactly unchanged.
+
+**Finding 39 (F44).** CAISO 2021-24, emissions = 490 g × thermal + 428 g × imports. Truth: the clean net-load MEF (median 435 g/kWh, 356-565), so any change in the re-estimate is artefact. Fleets of 250 MW-4 GW (1-16% of load), φ = 0.5, +20%, 24 h (`scripts/performative_experiments.py`). Medians over years:
+
+| signal the fleet follows | corr(signal change, residual), net-load / demand regression | MEF change, net-load regression | saving error vs truth |
+|---|---|---|---|
+| real-time average | 0.33 / 0.93 | 5-20 g/kWh | 0.07-0.51 pp (true saving −0.12 to +0.25%; wrong sign in 11/20) |
+| real-time net load | 0.00 / 0.66 | 1-11 g | ≤ 0.17 pp |
+| average, clock | 0 / 0 | ≤ 5 g | ≤ 0.10 pp |
+| MEF, clock | 0 / 0 | ≤ 3.5 g | ≤ 0.19 pp |
+
+- The textbook demand regression is already confounded by solar ramps before any fleet arrives (bins from −546 to 1,468 g/kWh). It credits renewable-following fleets with 1.5-7.8% savings where the truth is −1.2 to +0.4%, and a state-following fleet moves it by a further 14-120 g/kWh.
+- Check: the identity equals brute-force least squares with bin dummies to 1e-12 g.
+
+**Why it matters.** The field's answer to "average or marginal?" (F17, F28, F43 here) is "marginal". But the marginal signal is an estimate whose identifying assumption is the one thing carbon-aware load breaks. The common industry combination, following the real-time *average* signal and reporting with a *marginal* factor, is exactly the one whose saving cannot be verified afterwards. A clock (F39, F42) is both the cheaper forecast and the schedule an econometrician can still evaluate. Rule: MEF providers should publish the within-bin correlation of known flexible load with their residual (or exclude or instrument that load).
+
+![Goodhart MEF](../figures/performative.png)
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

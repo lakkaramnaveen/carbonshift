@@ -478,6 +478,63 @@ next to MAPE: most of what MAPE measures is the level, which the decision never 
 clock is a better scheduling forecast than a fitted model in most zones.
 % Numbers: results/forecast_value_*.csv (F39); tests/test_forecast_value.py; scripts/forecast_value_experiments.py.
 
+\subsection{The Marginal Signal Is an Estimate: Goodhart's Law}
+\label{sec:performative}
+Average signals are accounting identities; marginal ones are regression
+estimates~\cite{holland2008is,silerevans2012marginal}: within each season$\times$hour bin $b$, the
+hour-to-hour change in emissions $\Delta E$ is regressed on the change in a load variable $\Delta x$
+(demand, or net load), with an intercept. The slope is identified only if $\Delta x$ is
+uncorrelated with the residual $r=\Delta E-m_b\Delta x$, which carries everything else that moves
+emissions (renewables, imports, hydro). Carbon-aware load is built to break this: it moves
+\emph{because} of the state of the grid. Once it is in the data, the provider's re-estimate is no
+longer the margin; the signal is performative in the sense of~\cite{perdomo2020performative}, the
+Lucas critique~\cite{lucas1976econometric} and Goodhart's law~\cite{goodhart1975problems} in grams.
+
+\begin{proposition}[Orthogonality condition]\label{prop:performative}
+Let a fleet change the load by $F_t$ and true emissions by $g_t$. With tildes denoting within-bin
+demeaned first differences, the re-estimated slope is exactly
+\[
+m_b'-m_b=\frac{\sum_{t\in b}\tilde F_t\,r_t+\sum_{t\in b}(\tilde x_t+\tilde F_t)(\tilde g_t-m_b\tilde F_t)}{\sum_{t\in b}(\tilde x_t+\tilde F_t)^2}.
+\]
+The first term is the endogeneity (Goodhart) bias, the second the change of the margin itself. A
+schedule that is a function of the bin alone (a clock) has $\tilde F\equiv\tilde g\equiv0$ and
+leaves $m_b$ unchanged; a schedule whose moves are uncorrelated with $r$ within each bin leaves it
+unbiased.
+\end{proposition}
+
+\emph{Evidence.} CAISO 2021--24 hourly data~\cite{anon2024california}, emissions
+$490\,\text{g/kWh}\times$thermal$+428\,\text{g/kWh}\times$imports. The net-load MEF is
+well-behaved (median 435\,g/kWh, range 356--565) and is taken as the structural truth: the fleet's
+true response is the clean net-load MEF of its bin, so any change in the re-estimate is pure
+artefact. A fleet of 1--16\% of CAISO load ($\varphi=0.5$, $+20\%$, 24\,h) follows one of four
+signals. The decomposition matches brute-force least squares with bin dummies to $10^{-12}$\,g.
+The real-time average signal is computed \emph{from} emissions, so its changes correlate with the
+residual by construction: within-bin correlation 0.30--0.35 for a net-load regression and
+0.92--0.93 for a demand regression, against exactly 0 for the two clocks and for a net-load
+follower under the net-load regression. Accordingly, a fleet on the average signal moves the
+best-practice (net-load) MEF by 5--20\,g/kWh in the hours it shifts, and the saving measured with
+the re-estimated MEF is off by 0.07--0.51 percentage points, as large as the true marginal saving
+itself ($-0.12$ to $+0.25\%$): its sign is wrong in 11 of 20 year$\times$size cases. Clock fleets move
+it by at most 5\,g and their measured saving stays within 0.19\,pp. Under the textbook demand
+regression even the clean MEF is confounded by solar ramps (bins from $-546$ to $1{,}468$\,g/kWh),
+crediting renewable-following fleets with 1.5--7.8\% savings where the truth is $-1.2$ to
+$+0.4\%$, and a state-following fleet moves it by a further 28--110\,g/kWh.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_performative.pdf}
+\caption{Goodhart's law for the marginal signal (CAISO, medians over 2021--24). Left: change of
+the re-estimated MEF in the hours a fleet shifts, by the signal it follows (solid: net-load
+regression; dotted: demand regression). Right: true marginal saving of a fleet on the real-time
+average signal against the saving measured with the re-estimated MEF.}
+\label{fig:performative}
+\end{figure}
+The rule is an audit, not a new signal: an MEF provider should publish the within-bin correlation
+of its known flexible load with its residual (or exclude that load, or instrument it), and a
+fleet that wants its marginal saving to be verifiable should follow a clock or the regressor, not
+the average signal. Combined with \S\ref{sec:forecast}, a clock is both the cheaper forecast and the
+only schedule an econometrician can still evaluate afterwards.
+% Numbers: results/performative_*.csv (F44); tests/test_performative.py; scripts/performative_experiments.py.
+
 \section{Two Batteries on One Grid}
 \label{sec:twobatteries}
 Theorem~\ref{thm:battery} has a consequence for grids that already have batteries: there
@@ -870,6 +927,7 @@ Attribution (\S\ref{sec:attribution}) & $S=\varphi\partial_\varphi S+h\partial_h
 Signal (\S\ref{sec:signal}) & kept $=\rho$, confirmed $=\beta$ & report $\rho$ to a second signal \\
 Code (\S\ref{sec:ordinal}) & order only; ties cost $\propto4^{-b}$ & fixed gram bands, not daily ranks \\
 Forecast (\S\ref{sec:forecast}) & MSE $=$ level $+$ shape; kept $\approx\rho$ & score shape, not MAPE \\
+Estimate (\S\ref{sec:performative}) & bias $=\sum\tilde F r/\sum(\tilde x+\tilde F)^2$ & audit $\mathrm{corr}(\tilde F,r)$; follow clocks \\
 Users (\S\ref{sec:patience}) & $D=\sum B_t/\sum a_t$, $S=\frac1T\sum B_t\Delta^-c_t$ & price delay, don't cap it \\
 Deadline (\S\ref{sec:phase}) & kept $=a/(24-w)$ (reach law) & set the clock after the clean hours \\
 \bottomrule
@@ -878,6 +936,15 @@ Deadline (\S\ref{sec:phase}) & kept $=a/(24-w)$ (reach law) & set the clock afte
 
 \appendix
 \section{Proofs}
+
+\begin{proof}[Proof of Proposition~\ref{prop:performative}]
+OLS with a bin intercept equals OLS through the origin on within-bin demeaned data, so
+$m_b=\sum\tilde x\tilde E/\sum\tilde x^2$ and $\sum\tilde x r=0$. Then
+$\sum(\tilde x+\tilde F)(\tilde E+\tilde g)-m_b\sum(\tilde x+\tilde F)^2
+=\sum\tilde F(\tilde E-m_b\tilde x)+\sum(\tilde x+\tilde F)(\tilde g-m_b\tilde F)$, using
+$\sum\tilde x\tilde E=m_b\sum\tilde x^2$; dividing by $\sum(\tilde x+\tilde F)^2$ gives the
+identity. A bin-only schedule repeats within the bin, so its demeaned differences vanish.
+\end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:phase}]
 (1) With $A_t=\sum_{\tau\le t}a_\tau$ the constraints $\sum_{\tau\le t}y_\tau\le A_t$ are indexed by

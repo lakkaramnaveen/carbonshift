@@ -65,6 +65,10 @@ EXTRA = [
     # F43 (accounting decides the herd)
     "D. Monderer, L. S. Shapley. Potential Games. Games and Economic Behavior 14(1), 124-143, 1996.",
     "W. H. Sandholm. Potential Games with Continuous Player Sets. Journal of Economic Theory 97(1), 81-108, 2001.",
+    "S. P. Holland, E. T. Mansur. Is Real-Time Pricing Green? The Environmental Impacts of Electricity Demand Variance. Review of Economics and Statistics 90(3), 550-561, 2008.",
+    "R. E. Lucas. Econometric Policy Evaluation: A Critique. Carnegie-Rochester Conference Series on Public Policy 1, 19-46, 1976.",
+    "C. A. E. Goodhart. Problems of Monetary Management: The U.K. Experience. Papers in Monetary Economics, Reserve Bank of Australia, 1975.",
+    "J. C. Perdomo, T. Zrnic, C. Mendler-Dunner, M. Hardt. Performative Prediction. International Conference on Machine Learning (ICML), PMLR 119, 7599-7609, 2020.",
 ]
 
 CONFERENCES = ("EuroSys", "e-Energy", "ASPLOS", "Middleware", "BuildSys", "SIGMETRICS", "FOCS", "HotCarbon",
