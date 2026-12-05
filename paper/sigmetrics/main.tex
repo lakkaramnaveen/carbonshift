@@ -627,13 +627,13 @@ storage is procured by mandate (fixed GW targets), there is no crowding and
 Theorem~\ref{thm:noarb} applies instead.
 % Numbers: results/crowding_*.csv (F40); tests/test_crowding.py; scripts/crowding_experiments.py.
 
-\section{Boundaries: Knob, Users, Hardware and Money}
+\section{Boundaries: Knob, Users, Hardware, Money and Metric}
 \label{sec:boundaries}
 The battery of Theorem~\ref{thm:battery} is free to use but not free to build, keep or wait for.
-This section collects four limits that bound it from outside the grid, one subsection each, each
+This section collects five limits that bound it from outside the grid, one subsection each, each
 with a closed form and a one-line rule (Table~\ref{tab:boundaries}): the knob it is (deferral, not
-speed), the delay its users pay, the standby power of the spare capacity it needs, and its price in
-money. Long evidence paragraphs give the headline numbers; the per-zone tables are in the
+speed), the delay its users pay, the standby power of the spare capacity it needs, its price in
+money, and the metric it is judged by. Long evidence paragraphs give the headline numbers; the per-zone tables are in the
 repository's results files named in each subsection.
 
 \subsection{Knob: Not Every Knob Is a Battery}
@@ -833,6 +833,51 @@ capacity whose cost is already sunk (growth, redundancy) and, by Proposition~\re
 that sleeps when idle. It is a by-product of capacity, never a reason to build it.
 % Numbers: results/abatement_*.csv (F34); tests/test_abatement.py; scripts/abatement_experiments.py.
 
+\subsection{Metric: A Rate Is a Subsidy}
+\label{sec:rate}
+Every result so far counts grams. The software industry's metric is a \emph{rate}: the Software
+Carbon Intensity, $\mathrm{SCI}=(E\cdot I+M)/R$ in grams per request, job or
+token~\cite{foundation2024software}, with embodied carbon $M$ amortised over the functional unit
+$R$. Environmental economics knows that an intensity standard taxes output dirtier than the
+standard and subsidises output cleaner than it~\cite{helfand1991standards,holland2009greenhouse}.
+Let the operator also choose optional \emph{filler} work (speculative training,
+pre-computation, low-priority batch) in any hour, up to the capacity $K=1+h$. With idle share
+$p_0$ (Section~\ref{sec:idle}) and sunk embodied carbon $e$ per unit of capacity per hour,
+emissions are $E=\sum_tc_t\,(p_0K+(1-p_0)L_t)+eKT$ and work is $R=\sum_tL_t$.
+\begin{proposition}[Marginal equals average]\label{prop:rate}
+The schedule that minimises $E/R$ runs every hour with $(1-p_0)c_t<\lambda^*$ at full capacity,
+where $\lambda^*$ is the SCI it reports. For a flat base load, $\lambda^*$ is the water level
+$T(\bar p-\lambda)+eKT=h\sum_t(\lambda-(1-p_0)c_t)^+$ with $\bar p=\bar c\,(p_0K+1-p_0)$. Its
+emissions are never below those of the emission-minimising schedule with the same capacity,
+induced filler raises emissions on any non-constant signal, the implicit subsidy is
+$\lambda^*-(1-p_0)c_t$ per unit of work, and the optimum fills every hour, ignoring the carbon
+signal, if and only if $(1-p_0)\max_tc_t<\bar c+e$.
+\end{proposition}
+\emph{Evidence.} 123 zones, 2022, $\varphi=0.5$, $+42\%$ headroom, medians. With operational
+SCI the optimum fills 41\% of hours ($\lambda^*/\bar c=0.95$), adds 10\% work and cuts SCI by 5.3\%
+(shifting alone: 3.7\%), while raising emissions by 3.2\% against doing nothing (74\% of zones)
+and by 7.9\% against the emission optimum. With SPECpower idle power ($p_0=25.7\%$) and CPU
+embodied carbon ($e=45.7$\,g per kW-hour), as the SCI asks, the optimum cuts SCI by 12.4\% against
+1.9\% for shifting, fills 99.99\% of hours, runs flat-out in every hour in 48\% of zones (exactly
+the zones the condition picks), adds 42\% work and raises emissions by 23.5\% (all zones,
+Figure~\ref{fig:rate}). On 53 US balancing authorities, shifting on the average signal changes
+marginal emissions by $-0.09\%$; the SCI optimum raises them by 7.9--28\%. Bisection on
+Dinkelbach's function~\cite{dinkelbach1967on}, the closed-form water level, an exhaustive
+threshold scan and a Charnes--Cooper LP~\cite{charnes1962programming} agree to $5\cdot10^{-10}$.
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{fig_ratemetric.pdf}
+\caption{Reported SCI against absolute emissions, 123 zones, $+42\%$ headroom. Shifting
+(blue) lowers both; the SCI optimum (red) lowers the rate further by raising emissions. Left:
+operational SCI; right: SCI with idle power and embodied carbon.}
+\label{fig:rate}
+\end{figure}
+The sunk-carbon argument~\cite{bashir2024the} shows that embodied accounting in SCI-style metrics
+misleads server selection; Proposition~\ref{prop:rate} shows that the rate itself misleads the
+schedule. The rate cannot tell induced work from displaced work, so carbon-aware claims should
+report absolute emissions next to any rate, or pair an intensity target with an absolute cap.
+% Numbers: results/ratemetric_*.csv (F45); tests/test_ratemetric.py; scripts/ratemetric_experiments.py.
+
 \section{Related Work}
 \textbf{Carbon-aware shifting.} Temporal and spatial shifting were bounded on these traces
 by~\cite{sukprasert2024on}; production systems shape load against day-ahead
@@ -908,7 +953,7 @@ its output is the operator's capacity; and its size depends on the methodology o
 far more than its timing does; its decision needs only a few bits of order, provided they are
 not re-scaled each day; and its users pay in delay, half their slack, of which the
 second half buys almost nothing, while the clock hour of their deadline matters as much as its
-length. The practical reading is that carbon-aware shifting is a
+length; and judged per unit of work it is outbid by simply running more. The practical reading is that carbon-aware shifting is a
 by-product of capacity a facility already owns, to be used and reported honestly, not bought.
 \begin{table}[t]
 \caption{The battery and its boundaries: one rule each.}
@@ -930,6 +975,7 @@ Forecast (\S\ref{sec:forecast}) & MSE $=$ level $+$ shape; kept $\approx\rho$ & 
 Estimate (\S\ref{sec:performative}) & bias $=\sum\tilde F r/\sum(\tilde x+\tilde F)^2$ & audit $\mathrm{corr}(\tilde F,r)$; follow clocks \\
 Users (\S\ref{sec:patience}) & $D=\sum B_t/\sum a_t$, $S=\frac1T\sum B_t\Delta^-c_t$ & price delay, don't cap it \\
 Deadline (\S\ref{sec:phase}) & kept $=a/(24-w)$ (reach law) & set the clock after the clean hours \\
+Metric (\S\ref{sec:rate}) & fill iff $(1-p_0)c_t<\lambda^*=\mathrm{SCI}$ & report grams next to any rate \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1114,6 +1160,22 @@ consistent with the code is greedy-optimal for the code, and the loss on $c$ com
 orders inside a tie class. On a band of $m$ consecutive ranks of a signal with slope $g$ per rank,
 spending $u=(\varphi+h)j$ in the band at its mean instead of its $j$ cleanest hours costs
 $(\varphi+h)g\,j(m-j)/2$, whose average over $j\in[0,m]$ is $(\varphi+h)g\,m^2/12$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:rate}]
+$R>0$ on the feasible set, so $\min E/R=\lambda^*$ iff $F(\lambda^*)=0$ with
+$F(\lambda)=\min_L[E(L)-\lambda R(L)]$, which is concave, continuous and strictly decreasing
+because $R\ge T$ (Dinkelbach). For fixed $\lambda$, $E-\lambda R=\mathrm{const}+\sum_t((1-p_0)c_t-\lambda)L_t$
+is linear in $L$, so hours with negative coefficient run at $K$ and the others carry only the
+base work the day still needs, placed by water-filling. With a flat base load the constant is
+$T\bar p+eKT$ and $F(\lambda)=T(\bar p-\lambda)+eKT-h\sum_t(\lambda-(1-p_0)c_t)^+$, whose root is
+the stated water level. Let $L^e$ minimise $E$ subject to serving the base work and $L^*$ minimise
+$E/R$. $L^*$ serves the base work plus filler $f_t\ge0$; the base part costs at least $E(L^e)$ and
+the filler adds $(1-p_0)\sum_tc_tf_t\ge0$, so $E(L^*)\ge E(L^e)$. With a flat base and no shifting,
+filler runs exactly where $(1-p_0)c_t<\lambda^*$. If no hour were filled, then
+$\lambda^*=\bar p+eK\ge(1-p_0)\bar c>(1-p_0)\min_tc_t$ for non-constant $c$, so the cleanest hour
+would have a negative coefficient, a contradiction; hence some filler runs and emissions rise. Filling every hour gives $E/R=\bar c+e$
+(then $P_t=K$ and $R=KT$); it is optimal iff no hour has $(1-p_0)c_t\ge\bar c+e$.
 \end{proof}
 
 \end{document}

@@ -69,6 +69,12 @@ EXTRA = [
     "R. E. Lucas. Econometric Policy Evaluation: A Critique. Carnegie-Rochester Conference Series on Public Policy 1, 19-46, 1976.",
     "C. A. E. Goodhart. Problems of Monetary Management: The U.K. Experience. Papers in Monetary Economics, Reserve Bank of Australia, 1975.",
     "J. C. Perdomo, T. Zrnic, C. Mendler-Dunner, M. Hardt. Performative Prediction. International Conference on Machine Learning (ICML), PMLR 119, 7599-7609, 2020.",
+    # F45 (a rate is a subsidy)
+    "G. E. Helfand. Standards versus Standards: The Effects of Different Pollution Restrictions. American Economic Review 81(3), 622-634, 1991.",
+    "S. P. Holland, J. E. Hughes, C. R. Knittel. Greenhouse Gas Reductions under Low Carbon Fuel Standards? American Economic Journal: Economic Policy 1(1), 106-146, 2009.",
+    "W. Dinkelbach. On Nonlinear Fractional Programming. Management Science 13(7), 492-498, 1967.",
+    "A. Charnes, W. W. Cooper. Programming with Linear Fractional Functionals. Naval Research Logistics Quarterly 9(3-4), 181-186, 1962.",
+    "Green Software Foundation. Software Carbon Intensity (SCI) Specification. ISO/IEC 21031:2024, 2024.",
 ]
 
 CONFERENCES = ("EuroSys", "e-Energy", "ASPLOS", "Middleware", "BuildSys", "SIGMETRICS", "FOCS", "HotCarbon",

@@ -876,6 +876,33 @@ The first term is endogeneity, the second a real change of the margin. A clock (
 
 ![Goodhart MEF](../figures/performative.png)
 
+## 5x. A rate is a subsidy: optimising carbon per unit of work adds emissions
+
+The field's standard software metric is a *rate*: the Green Software Foundation's Software Carbon Intensity, SCI = (E·I + M)/R (ISO/IEC 21031:2024), in grams per request, job or token, with embodied carbon M amortised over the functional unit R. Carbon-aware scheduling is promoted as a way to lower it. Environmental economics has a classic result about rate standards (Helfand 1991; Holland, Hughes & Knittel 2009, low-carbon fuel standards): an intensity standard taxes output dirtier than the standard and *subsidises output cleaner than it*. F45 carries that result into carbon-aware computing.
+
+**Model.** Capacity 1 + h, base work 1 per hour (half of it flexible within the day, φ = 0.5), optional *filler* work that the operator may run or not (speculative training, pre-computation, low-priority batch), idle share p0 of full-load power (F33), sunk embodied carbon e per kW of capacity per hour. Emissions E = Σ c_t P_t + eKT with P_t = p0K + (1 − p0)L_t; work R = Σ L_t; SCI = E/R.
+
+**Theorem (marginal = average; Dinkelbach 1967).** The SCI optimum runs every hour with (1 − p0)c_t < λ* at full capacity, where λ* is the SCI it then reports. For flat base load λ* solves T(p̄ − λ) + eKT = h Σ (λ − (1 − p0)c_t)⁺, a water level. Corollaries: (i) its emissions are never below the emission optimum's (equal only when shifting already fills the clean hours); (ii) induced filler always adds emissions on a varying grid; (iii) the implicit subsidy is λ* − (1 − p0)c_t per kWh; (iv) the optimum fills *every* hour, i.e. ignores the carbon signal, iff (1 − p0)·max c < c̄ + e.
+
+**Finding 40 (F45).** 123 zones, 2022, +42% headroom (`scripts/ratemetric_experiments.py`). Medians:
+
+| metric definition | SCI change, shifting only | SCI change, SCI optimum | hours filled | work added | emissions vs doing nothing | emissions vs emission optimum |
+|---|---|---|---|---|---|---|
+| operational only (E·I/R) | −3.7% | −5.3% | 41% | +10% | **+3.2%** (74% of zones) | +7.9% |
+| + idle power (p0 = 25.7%) | −2.5% | −9.9% | 96% | +39% | +25.1% (100%) | +28.2% |
+| + embodied (CPU, 45.7 g/kW-h) | −2.8% | −7.0% | 73% | +25% | +12.8% (97%) | +16.7% |
+| full SCI (idle + embodied) | −1.9% | **−12.4%** | **99.99%** | +42% | **+23.5%** (100%) | +26.0% |
+
+- Under the full SCI the optimum is a utilisation maximiser: it cuts SCI 6.6× more than shifting does, and in 48% of zones it runs flat-out in every hour (carbon-blind). The closed-form condition (iv) picks exactly these zones (123/123).
+- Filler alone (no shifting) cuts operational SCI 2.9% while raising emissions 14.5%; it beats shifting on SCI in 20% of zones (operational) and 100% (full SCI).
+- At +100% headroom (full SCI): SCI −25%, emissions +48%. At +20% (operational): +0.8%.
+- Marginal view, 53 US BAs (schedules chosen on the average signal): shifting changes marginal emissions by −0.09%; the SCI optimum raises them by 7.9% (operational, 77% of BAs) and 28% (full SCI, 100%).
+- Checks: bisection on Dinkelbach's F, the closed-form water level, an exhaustive threshold scan and a Charnes-Cooper LP agree to 5e-10 (`results/ratemetric_checks.csv`).
+
+**Why it matters.** "Lower your SCI" and "lower your emissions" are different instructions. A team that minimises a per-unit metric is paid, in metric, for every hour cleaner than its own average, and with idle power and embodied carbon in the numerator (as the specification asks) the cheapest way to lower SCI is to run more, not to run cleaner. The metric cannot tell induced work from displaced work; only an absolute ledger (or an intensity target paired with an absolute cap) can. Carbon-aware claims should report absolute emissions next to any rate.
+
+![Rate metric](../figures/ratemetric.png)
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.
