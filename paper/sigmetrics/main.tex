@@ -317,6 +317,57 @@ same capacity whose standby load (\S\ref{sec:idle}) and price (\S\ref{sec:mac}) 
 theory, so the part of the saving that capacity produces is also the part that costs.
 % Numbers: results/attribution_*.csv (F35); tests/test_attribution.py; scripts/attribution_experiments.py.
 
+\subsection{The Clean Hours Are Taken: The Internal Signal}
+\label{sec:internal}
+Euler's theorem splits the saving between its inputs; LP duality says what the facility's
+remaining capacity costs \emph{after} the saving has been made. Carbon-aware tools charge a kWh
+in hour $t$ the grid intensity $c_t$: per-job footprints use it, and tenant-level schedulers
+shift against it. Inside a facility whose provider already water-fills its flexible work under
+a cap, that is the wrong price, for the reason locational marginal prices differ from generator
+costs on a congested network~\cite{schweppe1988spot}: here the congested resource is the
+facility's own power in its clean hours.
+\begin{proposition}[Internal marginal carbon]\label{prop:internal}
+With a flat base $1-\varphi$, flexible work $\varphi$ per hour movable within the day and cap
+$1+h$, let $\lambda$ be the day's water level (the intensity of the cheapest hour with spare room,
+Theorem~\ref{thm:homog}). One more unit of any load in hour $t$ changes the facility's
+emissions by
+\[ m_t=\max(c_t,\lambda). \]
+Hence (i) a second carbon-aware layer moving a unit of work from $s$ to $t$ saves $m_s-m_t\ge0$,
+at most $\mathbb{E}[\overline m-\lambda]$ per unit against the $\mathbb{E}[\overline c-\min c]$ the
+grid signal promises; (ii) footprints at $c_t$ understate clean-hour work by $(\lambda-c_t)^+$;
+(iii) charging inflexible work $m_t$ and flexible work $\lambda$ over-collects exactly
+$(1+h)\sum_t(\lambda-c_t)^+$ per day, the capacity's congestion rent; (iv) the kept share depends
+on $(\varphi,h)$ only through $q=\varphi/(\varphi+h)$, and for the sinusoidal day of
+Proposition~\ref{prop:sinc} equals $(1-q)\cos\pi q+\sin(\pi q)/\pi$.
+\end{proposition}
+\emph{Evidence.} 123 zones, 2020--2022, day windows, medians. At $\varphi=0.5$ a second layer
+keeps 8\% of its promise at $+20\%$ headroom, \textbf{19\%} at the Google-real $+42\%$ (10--90\%:
+7--28\%; CAISO 7.7\%: 85\,g/kWh promised, 6.5 delivered) and 42\% at $+100\%$; 96\% of below-mean
+hours belong to the provider's flexible work. At Google's measured non-production power share
+($\varphi=0.13$, PowerData2019) it keeps 36/62/84\%. Footprints at the grid intensity understate
+inflexible work's marginal carbon by 5.1\% (CAISO 16\%). On 53 US balancing authorities the second
+layer keeps 18\% on the average signal and 13\% on the marginal signal; with Google's weekly
+base-load shape (LP duals) 20\% (Figure~\ref{fig:internal}). HiGHS duals equal the closed form to
+$6\cdot10^{-14}$, a finite-difference re-solve of the facility with a small tenant job matches
+(i) to $4\cdot10^{-7}$\,g/kWh, and (iii) holds to $4\cdot10^{-12}$. The sinusoidal law is an
+upper envelope (0.24 against 0.19 at $q=0.54$), because real troughs are sharper than a sine.
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{fig_internal.pdf}
+\caption{Left: grid intensity and the internal marginal carbon $\max(c_t,\lambda)$ on one CAISO
+day ($\varphi=0.5$, $+42\%$). Right: share of the grid-signal saving that a second carbon-aware
+layer delivers, 123 zones, 2022.}
+\label{fig:internal}
+\end{figure}
+Grid-side locational marginal emissions guide where data centres draw
+power~\cite{lindberg2021a}, and Shapley methods attribute a cloud's emissions among
+tenants~\cite{han2025fairco}; the dual of the facility's own cap in time is, to our knowledge,
+new. It turns two common practices into double counting: stacking carbon-aware schedulers, and
+crediting urgent work in clean hours with the grid's intensity. The fix is a price, not a better
+grid signal: publish $\max(c_t,\lambda)$ to tenants, and the over-collection is exactly the rent
+of the capacity that Section~\ref{sec:attribution} found produces much of the saving.
+% Numbers: results/internal_signal_*.csv (F46); tests/test_internal_signal.py; scripts/internal_signal_experiments.py.
+
 \section{The Signal: Shape, Order and Level}
 \label{sec:signalall}
 A carbon signal carries three things: a level (how many grams), a within-day shape (which hours
@@ -982,6 +1033,20 @@ Metric (\S\ref{sec:rate}) & fill iff $(1-p_0)c_t<\lambda^*=\mathrm{SCI}$ & repor
 
 \appendix
 \section{Proofs}
+
+\begin{proof}[Proof of Proposition~\ref{prop:internal}]
+The day's problem is $\min\sum_tc_tx_t$ s.t.\ $\sum_tx_t=24\varphi$, $0\le x_t\le r_t$ with
+$r_t=1+h-b_t$. Its dual is $\max\,24\varphi\lambda-\sum_tr_t\mu_t$ with
+$\mu_t=(\lambda-c_t)^+$, and $\lambda$ is the cost of the cheapest hour with $x_t<r_t$
+(complementary slackness). One more unit of inflexible load at $t$ costs $c_t$ directly and
+lowers $r_t$ by one, which costs $\mu_t$: $m_t=c_t+(\lambda-c_t)^+=\max(c_t,\lambda)$. (i) A
+move from $s$ to $t$ changes emissions by $m_t-m_s$, and $\min_tm_t=\lambda$. (iii) Strong
+duality gives $\sum_tc_tx_t=24\varphi\lambda-\sum_tr_t\mu_t$; adding $\sum_tc_tb_t$ and comparing
+with $\sum_tb_tm_t+24\varphi\lambda$ leaves $\sum_t(b_t+r_t)\mu_t=(1+h)\sum_t\mu_t$. (iv) By
+Theorem~\ref{thm:homog} the filled set depends only on $24\varphi/(\varphi+h)=24q$. For
+$c=M-A\cos\theta$ with $\theta$ uniform, $\lambda=M-A\cos\pi q$ and
+$\mathbb{E}(c-\lambda)^+=A[(1-q)\cos\pi q+\sin(\pi q)/\pi]$, while $\overline c-\min c=A$.
+\end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:performative}]
 OLS with a bin intercept equals OLS through the origin on within-bin demeaned data, so

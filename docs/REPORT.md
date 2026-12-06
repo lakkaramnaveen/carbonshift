@@ -903,6 +903,34 @@ The field's standard software metric is a *rate*: the Green Software Foundation'
 
 ![Rate metric](../figures/ratemetric.png)
 
+## 5y. The clean hours are taken: the internal carbon signal of a carbon-aware facility
+
+Every carbon-aware tool reads the grid's hourly intensity c_t as the carbon cost of one more kWh in hour t: per-job footprint tools charge it, and tenant-level schedulers (a Kubernetes plugin, a carbon-aware SDK) shift against it. Inside a facility whose provider already shifts flexible work under a power cap, that is no longer true. Power-systems economics prices a constrained network with locational marginal prices, the duals of its constraints; the same duality applied in *time* inside one facility gives the internal signal.
+
+**Theorem (internal marginal carbon).** With a flat inflexible base 1 − φ, flexible work φ per hour movable within the day and a cap 1 + h, the flexible work fills the k = 24φ/(φ + h) cleanest hours (F21). Let λ be the day's water level (intensity of the cheapest hour with room left). One more kWh of any work in hour t changes the facility's emissions by
+
+m_t = max(c_t, λ),
+
+because in a filled hour it displaces flexible work to the water-level hour (c_t + (λ − c_t)). This is the LP dual of hour t's demand. Corollaries: (i) a second carbon-aware layer that moves work from hour s to t saves m_s − m_t, never more than E[mean m − λ], instead of the E[mean c − min c] the grid signal promises; it never does harm, but it gets only the dirty half's swing above λ; (ii) per-job footprints at c_t understate the marginal carbon of work in clean hours by λ − c_t; (iii) charging every kWh its internal marginal (inflexible work at m_t, flexible work at λ) over-collects exactly (1 + h) Σ_t (λ − c_t)⁺ per day: the capacity's congestion rent, i.e. the cap times the carbon value of a marginal unit of headroom (F7), the same rent that makes capacity the producer of much of the saving (F35). The share kept by the second layer depends only on the filled fraction q = φ/(φ + h) (homogeneity, F21); for a sinusoidal day it is (1 − q)cos πq + sin(πq)/π.
+
+**Finding 41 (F46).** 123 zones, 2020-2022, 24 h day windows (`scripts/internal_signal_experiments.py`). Second layer's saving as a share of the grid-signal promise, medians (10-90%):
+
+| provider's flexible share φ | +20% headroom | +42% (Google-real) | +100% |
+|---|---|---|---|
+| 0.13 (Google non-production power share, PowerData2019 median) | 0.36 (0.28-0.46) | 0.62 (0.55-0.73) | 0.84 |
+| 0.25 | 0.19 | 0.42 | 0.70 |
+| 0.5 (the paper's default) | **0.08** (0.02-0.13) | **0.19** (0.07-0.28) | 0.42 |
+
+- At φ = 0.5 and +42%: 96% of below-mean hours are owned by the provider's flexible work; the second layer keeps under half of its promise in 96% of zones and under a quarter in 82%. Per zone: CAISO 7.7% (85 g/kWh promised, 6.5 delivered), India-West 8.5%, Poland 14%, Germany 16%, GB 18%, France 19%. Per-job footprints at the grid intensity understate inflexible work's marginal carbon by a median 5.1% (CAISO 16%). Same medians in 2020 and 2021 (0.186, 0.186, 0.189).
+- 53 US BAs (EIA-930 2022): 0.18 on the average signal and **0.13 on the marginal signal** (+42%); understatement 3.9% and 9.7%.
+- Real weekly base-load shape (Google fleet-median profile, solved by LP duals): 0.20, unchanged.
+- The sinusoidal law is an upper envelope (0.24 vs 0.19 at q = 0.54; close, 0.07 vs 0.08, at q = 0.71): real days have sharper troughs, so the promise (mean − min) is larger than for a sine.
+- Checks (`results/internal_signal_checks.csv`, 12 zones × 3 settings): LP duals (HiGHS) equal the closed form to 6e-14; a finite-difference re-solve of the facility with a small tenant job equals the closed-form second-layer saving to 4e-7 g/kWh; the rent identity holds to 4e-12.
+
+**Why it matters.** Once one layer of a stack is carbon-aware under a cap, the clean hours belong to it, and the grid's hourly intensity stops being the carbon cost of compute for everyone else in the building. Stacking carbon-aware schedulers (provider plus tenant, cluster plus job) mostly double-counts: at the paper's default the second layer delivers about a fifth of what it reports. Per-job carbon footprints that use the hourly grid intensity give urgent work in clean hours credit for energy that, at the margin, came from displacing flexible work. The fix is a price, not a better grid signal: publish the internal signal max(c_t, λ) to tenants (an internal locational marginal carbon), which is exact, never larger than the grid's swing, and whose over-collection is the capacity's rent. Limitations: day windows and a flat base in the closed form (the LP with a real shape agrees), a single provider layer that re-optimises after the tenant acts, average and regression-marginal signals only.
+
+![Internal signal](../figures/internal_signal.png)
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

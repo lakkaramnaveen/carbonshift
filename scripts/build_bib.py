@@ -75,6 +75,8 @@ EXTRA = [
     "W. Dinkelbach. On Nonlinear Fractional Programming. Management Science 13(7), 492-498, 1967.",
     "A. Charnes, W. W. Cooper. Programming with Linear Fractional Functionals. Naval Research Logistics Quarterly 9(3-4), 181-186, 1962.",
     "Green Software Foundation. Software Carbon Intensity (SCI) Specification. ISO/IEC 21031:2024, 2024.",
+    # F46 (the clean hours are taken)
+    "F. C. Schweppe, M. C. Caramanis, R. D. Tabors, R. E. Bohn. Spot Pricing of Electricity. Kluwer Academic Publishers, 1988.",
 ]
 
 CONFERENCES = ("EuroSys", "e-Energy", "ASPLOS", "Middleware", "BuildSys", "SIGMETRICS", "FOCS", "HotCarbon",
