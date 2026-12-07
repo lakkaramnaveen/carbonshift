@@ -340,17 +340,7 @@ $(1+h)\sum_t(\lambda-c_t)^+$ per day, the capacity's congestion rent; (iv) the k
 on $(\varphi,h)$ only through $q=\varphi/(\varphi+h)$, and for the sinusoidal day of
 Proposition~\ref{prop:sinc} equals $(1-q)\cos\pi q+\sin(\pi q)/\pi$.
 \end{proposition}
-\emph{Evidence.} 123 zones, 2020--2022, day windows, medians. At $\varphi=0.5$ a second layer
-keeps 8\% of its promise at $+20\%$ headroom, \textbf{19\%} at the Google-real $+42\%$ (10--90\%:
-7--28\%; CAISO 7.7\%: 85\,g/kWh promised, 6.5 delivered) and 42\% at $+100\%$; 96\% of below-mean
-hours belong to the provider's flexible work. At Google's measured non-production power share
-($\varphi=0.13$, PowerData2019) it keeps 36/62/84\%. Footprints at the grid intensity understate
-inflexible work's marginal carbon by 5.1\% (CAISO 16\%). On 53 US balancing authorities the second
-layer keeps 18\% on the average signal and 13\% on the marginal signal; with Google's weekly
-base-load shape (LP duals) 20\% (Figure~\ref{fig:internal}). HiGHS duals equal the closed form to
-$6\cdot10^{-14}$, a finite-difference re-solve of the facility with a small tenant job matches
-(i) to $4\cdot10^{-7}$\,g/kWh, and (iii) holds to $4\cdot10^{-12}$. The sinusoidal law is an
-upper envelope (0.24 against 0.19 at $q=0.54$), because real troughs are sharper than a sine.
+\emph{Evidence (summary).} On 123 zones at $\varphi=0.5$ and the Google-real $+42\%$, a second carbon-aware layer keeps a median \textbf{19\%} of what the grid signal promises (8\% at $+20\%$; 13\% on US marginal signals), and LP duals equal the closed form to $6\cdot10^{-14}$ (Figure~\ref{fig:internal}; full evidence in Appendix~\ref{app:ev-internal}).
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.9\linewidth]{fig_internal.pdf}
@@ -374,7 +364,9 @@ A carbon signal carries three things: a level (how many grams), a within-day sha
 are cleaner, by how much) and an order (which hours are cleaner). This section shows that the
 decision uses only the order, that the share of a saving that transfers between signals is a
 correlation of shapes, and that the level, which methodologies dispute and forecasts are scored
-on, is needed only for the claim.
+on, is needed only for the claim. It closes with time: re-planning on fresher information gains
+at second order while moving energy at first order, and splicing a measured present onto a
+forecast future makes the free level error costly (\S\ref{sec:replan}).
 
 \subsection{Which Signal? The Correlation Law}
 \label{sec:signal}
@@ -529,6 +521,67 @@ next to MAPE: most of what MAPE measures is the level, which the decision never 
 clock is a better scheduling forecast than a fitted model in most zones.
 % Numbers: results/forecast_value_*.csv (F39); tests/test_forecast_value.py; scripts/forecast_value_experiments.py.
 
+\subsection{Re-planning: Fresh Information Is Not Fresh Value}
+\label{sec:replan}
+The textbook carbon-aware scheduler re-optimises whenever its signal is revised, and the common
+run-time rule compares the intensity measured \emph{now} with the forecast for \emph{later}. A
+large load that commits its consumption day-ahead (as Google's VCC does~\cite{radovanovic2021carbonaware})
+turns every re-plan into a deviation the grid must balance. What does a re-plan buy?
+\begin{proposition}[Re-planning yield]\label{prop:yield}
+Let $x_f$ be optimal for forecast $f$ over any polytope of feasible schedules and $x_g$ optimal
+for a revised forecast $g$. Then
+$0\le g^\top x_f-g^\top x_g\le \|g-f\|_\infty\,\|x_f-x_g\|_1$:
+a re-plan gains, per kWh it moves, at most twice the largest forecast revision. If $g$ is the
+conditional mean of the truth, the bound holds for the expected realised gain.
+\end{proposition}
+\begin{proof}
+$g^\top(x_f-x_g)=(g-f)^\top(x_f-x_g)+f^\top(x_f-x_g)$, the last term is $\le 0$ by optimality of
+$x_f$ under $f$, and H\"older bounds the first.
+\end{proof}
+Hourly revisions are a few g/kWh; the plan itself moves energy at a yield set by the day's swing.
+For a revision of size $\delta$ only hours within $\delta$ of the water level can swap, so the moved
+energy is $O(\delta)$ (whole hour blocks flip; the optimum is bang-bang) and the gain $O(\delta^2)$:
+an envelope argument, and the ``nervousness'' that manufacturing planners damp with frozen horizons
+and time fences~\cite{steele1975the,blackburn1986a}.
+
+A second effect is specific to carbon. By Theorem~\ref{thm:ordinal} a forecast's level error is free
+because every hour of the day shares it (\S\ref{sec:forecast}). A rule that splices a measured
+present onto a forecast future gives the present a different level from the future, so the
+forecast's level error, which was free, now decides whether to run now.
+
+\emph{Evidence.} 120 zones, a damped-anomaly forecaster (28-day clock plus the current anomaly
+decayed by a lead-dependent factor fitted on 2020), scored 2021--22, $\varphi=0.5$, $+42\%$, daily
+blocks; the day-ahead plan keeps a median 76\% of the perfect-information saving. Re-planning every
+hour on the re-issued forecast recovers a median 2.2 points of the perfect saving (interquartile
+0.4--6.0) and is worse than never re-planning in 14\% of zones, while executing 6.9\% of the
+flexible energy away from the day-ahead commitment and churning 15\% of it through plan changes.
+Its yield is 4.8\,g per kWh moved against the plan's 32 (a median ratio of 3.1 per zone). The bound holds in every re-plan of every zone,
+and perturbing the truth gives gain $\propto\delta^{1.95}$ and moved energy $\propto\delta^{0.93}$
+(12 zones). The splice with a \emph{perfect} hourly reading does worse than never re-planning:
+$-0.3$ points (worse in 53\% of zones) while moving 14\% of the energy; with the clock as the
+forecast, $-3.3$ points and 30\%. Anchoring the forecast to the same reading turns $-0.3$ into $+2.6$:
+same information, one level. A perfect 6-hour nowcast would recover 15 points: the value of
+intraday information lies in new \emph{shape}, which persistence-type updates do not carry. A
+deadband that adopts a re-plan only above 10\,g/kWh of forecast gain per kWh moved keeps 0.5 of
+the 2.2 points with 1.2\% deviation. Training on 2021 and scoring 2022, or a $+20\%$ cap, changes
+no conclusion; an independent re-implementation of the splice on 30 random zones gives $-0.30$ and
+$+1.98$ points (vs $-0.25$ and $+2.00$). Related work treats forecast stability as a switching
+cost~\cite{genov2025balancing} and re-evaluates start times only on expected gain~\cite{joseph2025litecast};
+the yield bound and the splice effect are, to our knowledge, new.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_replan.pdf}
+\caption{Re-planning in 120 zones (2021--22, $+42\%$). Left: median gain over the day-ahead plan
+against the energy executed off the day-ahead commitment (blue: hourly re-planning with deadband
+$\theta$\,g/kWh). Right: per-zone gain of hourly re-planning, of a perfect reading spliced onto the
+forecast, and of the same reading with the forecast anchored to it.}
+\label{fig:replan}
+\end{figure}
+For practice: commit day-ahead, re-plan only when the forecast's \emph{shape} changes by more than a
+deadband, and never compare a measured present with a forecast future without re-anchoring the
+forecast to the measurement.
+% Numbers: results/replan_*.csv (F47); tests/test_replan.py; scripts/replan_experiments.py.
+
 \subsection{The Marginal Signal Is an Estimate: Goodhart's Law}
 \label{sec:performative}
 Average signals are accounting identities; marginal ones are regression
@@ -553,23 +606,7 @@ leaves $m_b$ unchanged; a schedule whose moves are uncorrelated with $r$ within 
 unbiased.
 \end{proposition}
 
-\emph{Evidence.} CAISO 2021--24 hourly data~\cite{anon2024california}, emissions
-$490\,\text{g/kWh}\times$thermal$+428\,\text{g/kWh}\times$imports. The net-load MEF is
-well-behaved (median 435\,g/kWh, range 356--565) and is taken as the structural truth: the fleet's
-true response is the clean net-load MEF of its bin, so any change in the re-estimate is pure
-artefact. A fleet of 1--16\% of CAISO load ($\varphi=0.5$, $+20\%$, 24\,h) follows one of four
-signals. The decomposition matches brute-force least squares with bin dummies to $10^{-12}$\,g.
-The real-time average signal is computed \emph{from} emissions, so its changes correlate with the
-residual by construction: within-bin correlation 0.30--0.35 for a net-load regression and
-0.92--0.93 for a demand regression, against exactly 0 for the two clocks and for a net-load
-follower under the net-load regression. Accordingly, a fleet on the average signal moves the
-best-practice (net-load) MEF by 5--20\,g/kWh in the hours it shifts, and the saving measured with
-the re-estimated MEF is off by 0.07--0.51 percentage points, as large as the true marginal saving
-itself ($-0.12$ to $+0.25\%$): its sign is wrong in 11 of 20 year$\times$size cases. Clock fleets move
-it by at most 5\,g and their measured saving stays within 0.19\,pp. Under the textbook demand
-regression even the clean MEF is confounded by solar ramps (bins from $-546$ to $1{,}468$\,g/kWh),
-crediting renewable-following fleets with 1.5--7.8\% savings where the truth is $-1.2$ to
-$+0.4\%$, and a state-following fleet moves it by a further 28--110\,g/kWh.
+\emph{Evidence (summary).} On CAISO 2021--24, a fleet following the average signal moves the re-estimated net-load MEF by 5--20\,g/kWh in the hours it shifts, enough to get the sign of its true marginal saving wrong in 11 of 20 cases, while clock-following fleets leave it intact (full evidence in Appendix~\ref{app:ev-performative}).
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_performative.pdf}
@@ -724,18 +761,7 @@ Let $a_t$ be flexible arrivals and $B_t$ the backlog of Theorem~\ref{thm:battery
   $S/(\varphi D)=A\,\sinc(\pi q)/(12(1-q))$ lies in $[A/12,\,A/3\pi]$.
 \end{enumerate}
 \end{proposition}
-\emph{Evidence.} Exact LP with a least-delay tie-break (123 zones, 2020--22, $\varphi=0.5$,
-24\,h slack). The cap does not shorten the wait. Optimal schedules impose a median 11.8\,h of mean
-delay at $+20\%$ and at $+42\%$, and 12.0\,h uncapped, twice the sine law's 5.5\,h. Across slacks
-the same \emph{half-slack law} holds: 1.5, 3.0, 5.9 and 11.8\,h at 3, 6, 12 and 24\,h, and 67--90\,h at
-168\,h. It is exact for an exchangeable signal, whose window minimum is uniformly placed (a shuffled
-signal gives 12.0\,h). Once the clock-like part of the signal is harvested, the schedule keeps
-holding work to chase hour-to-hour noise, which pays little. The frontier is sharply concave
-(Figure~\ref{fig:patience}): \emph{half the delay keeps 92\% of the saving} at $+42\%$ (10th
-percentile 0.87, the same in each year; an $\varepsilon$-constraint LP gives 93\%), and a waiting
-cost of 1\,g/kWh per hour keeps 92\% for 40\% of the delay. The price of patience is a median
-2.3\,g/kWh per job-hour at $+42\%$ ($0.048A$; uncapped $0.085A\approx A/12$) and tracks the daily
-swing $A$ (Spearman 0.97).
+\emph{Evidence (summary).} Exact LP on 123 zones: optimal schedules impose half the slack as mean delay at any cap (11.8\,h of 24), and half that delay keeps 92\% of the saving (Figure~\ref{fig:patience}; full evidence in Appendix~\ref{app:ev-patience}).
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_patience.pdf}
@@ -774,18 +800,7 @@ Item 3 is the whole story in one line: an anchored deadline keeps the share of t
 lie \emph{before} the clean window. It keeps everything when the clean window ends at the deadline
 and nothing when the window starts there.
 
-\emph{Evidence.} 47 hub zones, 2020--22, $\varphi=0.5$, solar time; the greedy matches an
-independent per-arrival transport LP to $10^{-9}$. Uncapped, the best phase keeps a median 88--90\%
-of the rolling-24\,h optimum and the worst 31--33\% (ratio 2.4--2.8, up to 10). The best phase beats
-a rolling 12\,h slack of the same mean (73\%) in 91--93\% of zones. The best clock is 11--17\,h in
-23--28 zones (solar grids) and 0--5\,h in 10--12 (clean nights). The worst is 5--9\,h in 25--30: the
-business morning. CAISO keeps 18\% at 6\,am, 53\% at 8\,am and 97\% at 2\,pm
-(Figure~\ref{fig:phase}). A cap makes anchoring itself costly. Every user's virtual battery must be
-empty at the same instant, so at $+20\%$ the best phase keeps 68--72\% against 88--90\% for a
-rolling 12\,h slack. An 8\,am deadline keeps 30--33\% and is beaten by a rolling \emph{6\,h} slack in
-every zone. The zone's average day predicts the phase curve ($R^2$ 0.86--0.88). Choosing $D$ from
-it loses a median 0.6--1.1\%. The clean phase costs waiting: 8.5\,h mean delay against 3.4\,h at the
-worst phase (Proposition~\ref{prop:patience}).
+\emph{Evidence (summary).} On 47 hub zones the best deadline phase keeps 88--90\% of the rolling optimum and the worst 31--33\%; the business morning is the worst phase, and an 8\,am deadline under a $+20\%$ cap is beaten by a rolling 6\,h slack in every zone (Figure~\ref{fig:phase}; full evidence in Appendix~\ref{app:ev-phase}).
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_phase.pdf}
@@ -818,16 +833,7 @@ $p_0^*(0^+)=A/(A+\bar c)$; in general $p_0^*(h)\le1-\bar c/\max_tc_t$ for all $h
 inequality says when powering the spare capacity down (saving $p_0h\bar c$ without shifting)
 beats shifting into it with servers on (saving $(1-p_0)S(h)$).
 \end{proposition}
-\emph{Evidence.} 123 zones, 2020--2022, $\varphi=0.5$, 24\,h slack, exact LP over
-$h\in[0.01,1]$. The break-even idle share falls with the build (Figure~\ref{fig:idle}): a median
-26.7\% for the first 1\% of headroom, 10.0\% at the Google-real $+42\%$ and 5.8\% at $+100\%$
-(2022). At $p_0=25.7\%$, always-on $+42\%$ capacity built for shifting raises emissions in
-97.6--98.4\% of zones (median $-6.6$ to $-7.2\%$ of facility emissions), and in 85--90\% at
-$p_0=15.7\%$. On 53 US balancing authorities with marginal signals the break-even at $+42\%$ is
-a median 13.9\%, and the build raises emissions in 79\% of them at $p_0=25.7\%$. For capacity that
-already exists, powering it down saves 9.7\% while shifting into it saves a median 3.1\%;
-doing both saves 14.0\%. A direct hourly simulation of $P_t$ reproduces the LP shares exactly,
-and the daily water-filling law (no LP) gives a conservative 100\%.
+\emph{Evidence (summary).} On 123 zones the break-even idle share at $+42\%$ is a median 10\%, against a SPECpower mean of 25.7\%, so always-on capacity built for shifting raises emissions in 98\% of zones (Figure~\ref{fig:idle}; full evidence in Appendix~\ref{app:ev-idle}).
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.7\linewidth]{fig_idle_wall.pdf}
@@ -854,22 +860,7 @@ tonne. For every slack, flexible share and schedule, $v(h)\le\max_tc_t-\bar c$, 
 \[ \mathrm{MAC}(h)\ \ge\ \frac{\kappa}{8.76\cdot10^{-3}\,(\max_tc_t-\bar c)}, \]
 and headroom can pass an SCC test only if $\max_tc_t-\bar c\ge\kappa/(8.76\cdot10^{-3}\,\mathrm{SCC})$.
 \end{proposition}
-\emph{Evidence.} Data-centre power capacity costs \$6.7--15.2k per kW~\cite{turner2025data}
-(\$1{,}010/kW-yr at 7\% over 20 years); GPU capacity adds a DGX H100 (\$300--400k for 10.2\,kW,
-5 years), \$9{,}379/kW-yr in total; a 4\,h battery costs \$110--400 per kWh~\cite{finance2025energy}.
-The required swing is 607\,g/kWh for facility power at central cost and 2{,}300\,g/kWh for GPU
-capacity even at the cheapest cost, a 3\% rate and SCC \$340: no grid has it. On 123 zones
-(2022, $\varphi=0.5$, 24\,h slack, exact LP) a Google-real $+42\%$ build abates at a median
-\$3{,}558/t (\$4{,}189 and \$3{,}810 in 2020 and 2021), the first 1\% at \$1{,}015/t, and GPU
-capacity at \$9{,}423--33{,}043/t; no zone is under \$190 (Figure~\ref{fig:mac}). At SCC \$190 a
-$+42\%$ build is worth a median \$571 per kW, 4--9\% of its price. Over 135 combinations of cost,
-discount rate, SCC and data set (including 53 US balancing authorities on average and marginal
-signals), facility headroom at $+42\%$ passes in no zone in 134, and GPU capacity in none. To pay
-for itself through the electricity bill a $+42\%$ build would have to earn a median \$209 per
-moved MWh. A separately written LP reproduces $v(h)$ exactly, and the primal never exceeds the
-floor in any zone-year. On the marginal signal a grid battery is the cheaper tonne in 83\% of
-balancing authorities (median \$384/t), reversing the carbon-only ranking of
-Figure~\ref{fig:exchange}.
+\emph{Evidence (summary).} A $+42\%$ build abates at a median \$3{,}558/t and GPU capacity at \$9{,}423--33{,}043/t; no zone is under an SCC of \$190, in 134 of 135 cost and data combinations (Figure~\ref{fig:mac}; full evidence in Appendix~\ref{app:ev-mac}).
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.7\linewidth]{fig_abatement.pdf}
@@ -904,17 +895,7 @@ induced filler raises emissions on any non-constant signal, the implicit subsidy
 $\lambda^*-(1-p_0)c_t$ per unit of work, and the optimum fills every hour, ignoring the carbon
 signal, if and only if $(1-p_0)\max_tc_t<\bar c+e$.
 \end{proposition}
-\emph{Evidence.} 123 zones, 2022, $\varphi=0.5$, $+42\%$ headroom, medians. With operational
-SCI the optimum fills 41\% of hours ($\lambda^*/\bar c=0.95$), adds 10\% work and cuts SCI by 5.3\%
-(shifting alone: 3.7\%), while raising emissions by 3.2\% against doing nothing (74\% of zones)
-and by 7.9\% against the emission optimum. With SPECpower idle power ($p_0=25.7\%$) and CPU
-embodied carbon ($e=45.7$\,g per kW-hour), as the SCI asks, the optimum cuts SCI by 12.4\% against
-1.9\% for shifting, fills 99.99\% of hours, runs flat-out in every hour in 48\% of zones (exactly
-the zones the condition picks), adds 42\% work and raises emissions by 23.5\% (all zones,
-Figure~\ref{fig:rate}). On 53 US balancing authorities, shifting on the average signal changes
-marginal emissions by $-0.09\%$; the SCI optimum raises them by 7.9--28\%. Bisection on
-Dinkelbach's function~\cite{dinkelbach1967on}, the closed-form water level, an exhaustive
-threshold scan and a Charnes--Cooper LP~\cite{charnes1962programming} agree to $5\cdot10^{-10}$.
+\emph{Evidence (summary).} On 123 zones the SCI optimum cuts the rate by 5.3\% while raising emissions by 3.2\% (74\% of zones), and by 23.5\% in every zone once idle power and embodied carbon enter the rate as the specification asks (Figure~\ref{fig:rate}; full evidence in Appendix~\ref{app:ev-rate}).
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.9\linewidth]{fig_ratemetric.pdf}
@@ -1242,5 +1223,120 @@ $\lambda^*=\bar p+eK\ge(1-p_0)\bar c>(1-p_0)\min_tc_t$ for non-constant $c$, so 
 would have a negative coefficient, a contradiction; hence some filler runs and emissions rise. Filling every hour gives $E/R=\bar c+e$
 (then $P_t=K$ and $R=KT$); it is optimal iff no hour has $(1-p_0)c_t\ge\bar c+e$.
 \end{proof}
+
+
+\section{Extended Evidence}
+\label{app:evidence}
+This appendix keeps the full evidence paragraphs of the body subsections that state only a summary.
+
+\subsection{Evidence for \S\ref{sec:internal}: The Internal Signal}
+\label{app:ev-internal}
+123 zones, 2020--2022, day windows, medians. At $\varphi=0.5$ a second layer
+keeps 8\% of its promise at $+20\%$ headroom, \textbf{19\%} at the Google-real $+42\%$ (10--90\%:
+7--28\%; CAISO 7.7\%: 85\,g/kWh promised, 6.5 delivered) and 42\% at $+100\%$; 96\% of below-mean
+hours belong to the provider's flexible work. At Google's measured non-production power share
+($\varphi=0.13$, PowerData2019) it keeps 36/62/84\%. Footprints at the grid intensity understate
+inflexible work's marginal carbon by 5.1\% (CAISO 16\%). On 53 US balancing authorities the second
+layer keeps 18\% on the average signal and 13\% on the marginal signal; with Google's weekly
+base-load shape (LP duals) 20\% (Figure~\ref{fig:internal}). HiGHS duals equal the closed form to
+$6\cdot10^{-14}$, a finite-difference re-solve of the facility with a small tenant job matches
+(i) to $4\cdot10^{-7}$\,g/kWh, and (iii) holds to $4\cdot10^{-12}$. The sinusoidal law is an
+upper envelope (0.24 against 0.19 at $q=0.54$), because real troughs are sharper than a sine.
+
+\subsection{Evidence for \S\ref{sec:performative}: The Marginal Signal Is an Estimate}
+\label{app:ev-performative}
+CAISO 2021--24 hourly data~\cite{anon2024california}, emissions
+$490\,\text{g/kWh}\times$thermal$+428\,\text{g/kWh}\times$imports. The net-load MEF is
+well-behaved (median 435\,g/kWh, range 356--565) and is taken as the structural truth: the fleet's
+true response is the clean net-load MEF of its bin, so any change in the re-estimate is pure
+artefact. A fleet of 1--16\% of CAISO load ($\varphi=0.5$, $+20\%$, 24\,h) follows one of four
+signals. The decomposition matches brute-force least squares with bin dummies to $10^{-12}$\,g.
+The real-time average signal is computed \emph{from} emissions, so its changes correlate with the
+residual by construction: within-bin correlation 0.30--0.35 for a net-load regression and
+0.92--0.93 for a demand regression, against exactly 0 for the two clocks and for a net-load
+follower under the net-load regression. Accordingly, a fleet on the average signal moves the
+best-practice (net-load) MEF by 5--20\,g/kWh in the hours it shifts, and the saving measured with
+the re-estimated MEF is off by 0.07--0.51 percentage points, as large as the true marginal saving
+itself ($-0.12$ to $+0.25\%$): its sign is wrong in 11 of 20 year$\times$size cases. Clock fleets move
+it by at most 5\,g and their measured saving stays within 0.19\,pp. Under the textbook demand
+regression even the clean MEF is confounded by solar ramps (bins from $-546$ to $1{,}468$\,g/kWh),
+crediting renewable-following fleets with 1.5--7.8\% savings where the truth is $-1.2$ to
+$+0.4\%$, and a state-following fleet moves it by a further 28--110\,g/kWh.
+
+\subsection{Evidence for \S\ref{sec:patience}: The Price of Patience}
+\label{app:ev-patience}
+Exact LP with a least-delay tie-break (123 zones, 2020--22, $\varphi=0.5$,
+24\,h slack). The cap does not shorten the wait. Optimal schedules impose a median 11.8\,h of mean
+delay at $+20\%$ and at $+42\%$, and 12.0\,h uncapped, twice the sine law's 5.5\,h. Across slacks
+the same \emph{half-slack law} holds: 1.5, 3.0, 5.9 and 11.8\,h at 3, 6, 12 and 24\,h, and 67--90\,h at
+168\,h. It is exact for an exchangeable signal, whose window minimum is uniformly placed (a shuffled
+signal gives 12.0\,h). Once the clock-like part of the signal is harvested, the schedule keeps
+holding work to chase hour-to-hour noise, which pays little. The frontier is sharply concave
+(Figure~\ref{fig:patience}): \emph{half the delay keeps 92\% of the saving} at $+42\%$ (10th
+percentile 0.87, the same in each year; an $\varepsilon$-constraint LP gives 93\%), and a waiting
+cost of 1\,g/kWh per hour keeps 92\% for 40\% of the delay. The price of patience is a median
+2.3\,g/kWh per job-hour at $+42\%$ ($0.048A$; uncapped $0.085A\approx A/12$) and tracks the daily
+swing $A$ (Spearman 0.97).
+
+\subsection{Evidence for \S\ref{sec:phase}: Deadlines Are Clocks}
+\label{app:ev-phase}
+47 hub zones, 2020--22, $\varphi=0.5$, solar time; the greedy matches an
+independent per-arrival transport LP to $10^{-9}$. Uncapped, the best phase keeps a median 88--90\%
+of the rolling-24\,h optimum and the worst 31--33\% (ratio 2.4--2.8, up to 10). The best phase beats
+a rolling 12\,h slack of the same mean (73\%) in 91--93\% of zones. The best clock is 11--17\,h in
+23--28 zones (solar grids) and 0--5\,h in 10--12 (clean nights). The worst is 5--9\,h in 25--30: the
+business morning. CAISO keeps 18\% at 6\,am, 53\% at 8\,am and 97\% at 2\,pm
+(Figure~\ref{fig:phase}). A cap makes anchoring itself costly. Every user's virtual battery must be
+empty at the same instant, so at $+20\%$ the best phase keeps 68--72\% against 88--90\% for a
+rolling 12\,h slack. An 8\,am deadline keeps 30--33\% and is beaten by a rolling \emph{6\,h} slack in
+every zone. The zone's average day predicts the phase curve ($R^2$ 0.86--0.88). Choosing $D$ from
+it loses a median 0.6--1.1\%. The clean phase costs waiting: 8.5\,h mean delay against 3.4\,h at the
+worst phase (Proposition~\ref{prop:patience}).
+
+\subsection{Evidence for \S\ref{sec:idle}: The Battery Has a Standby Load}
+\label{app:ev-idle}
+123 zones, 2020--2022, $\varphi=0.5$, 24\,h slack, exact LP over
+$h\in[0.01,1]$. The break-even idle share falls with the build (Figure~\ref{fig:idle}): a median
+26.7\% for the first 1\% of headroom, 10.0\% at the Google-real $+42\%$ and 5.8\% at $+100\%$
+(2022). At $p_0=25.7\%$, always-on $+42\%$ capacity built for shifting raises emissions in
+97.6--98.4\% of zones (median $-6.6$ to $-7.2\%$ of facility emissions), and in 85--90\% at
+$p_0=15.7\%$. On 53 US balancing authorities with marginal signals the break-even at $+42\%$ is
+a median 13.9\%, and the build raises emissions in 79\% of them at $p_0=25.7\%$. For capacity that
+already exists, powering it down saves 9.7\% while shifting into it saves a median 3.1\%;
+doing both saves 14.0\%. A direct hourly simulation of $P_t$ reproduces the LP shares exactly,
+and the daily water-filling law (no LP) gives a conservative 100\%.
+
+\subsection{Evidence for \S\ref{sec:mac}: The Price of a Shifted Tonne}
+\label{app:ev-mac}
+Data-centre power capacity costs \$6.7--15.2k per kW~\cite{turner2025data}
+(\$1{,}010/kW-yr at 7\% over 20 years); GPU capacity adds a DGX H100 (\$300--400k for 10.2\,kW,
+5 years), \$9{,}379/kW-yr in total; a 4\,h battery costs \$110--400 per kWh~\cite{finance2025energy}.
+The required swing is 607\,g/kWh for facility power at central cost and 2{,}300\,g/kWh for GPU
+capacity even at the cheapest cost, a 3\% rate and SCC \$340: no grid has it. On 123 zones
+(2022, $\varphi=0.5$, 24\,h slack, exact LP) a Google-real $+42\%$ build abates at a median
+\$3{,}558/t (\$4{,}189 and \$3{,}810 in 2020 and 2021), the first 1\% at \$1{,}015/t, and GPU
+capacity at \$9{,}423--33{,}043/t; no zone is under \$190 (Figure~\ref{fig:mac}). At SCC \$190 a
+$+42\%$ build is worth a median \$571 per kW, 4--9\% of its price. Over 135 combinations of cost,
+discount rate, SCC and data set (including 53 US balancing authorities on average and marginal
+signals), facility headroom at $+42\%$ passes in no zone in 134, and GPU capacity in none. To pay
+for itself through the electricity bill a $+42\%$ build would have to earn a median \$209 per
+moved MWh. A separately written LP reproduces $v(h)$ exactly, and the primal never exceeds the
+floor in any zone-year. On the marginal signal a grid battery is the cheaper tonne in 83\% of
+balancing authorities (median \$384/t), reversing the carbon-only ranking of
+Figure~\ref{fig:exchange}.
+
+\subsection{Evidence for \S\ref{sec:rate}: A Rate Is a Subsidy}
+\label{app:ev-rate}
+123 zones, 2022, $\varphi=0.5$, $+42\%$ headroom, medians. With operational
+SCI the optimum fills 41\% of hours ($\lambda^*/\bar c=0.95$), adds 10\% work and cuts SCI by 5.3\%
+(shifting alone: 3.7\%), while raising emissions by 3.2\% against doing nothing (74\% of zones)
+and by 7.9\% against the emission optimum. With SPECpower idle power ($p_0=25.7\%$) and CPU
+embodied carbon ($e=45.7$\,g per kW-hour), as the SCI asks, the optimum cuts SCI by 12.4\% against
+1.9\% for shifting, fills 99.99\% of hours, runs flat-out in every hour in 48\% of zones (exactly
+the zones the condition picks), adds 42\% work and raises emissions by 23.5\% (all zones,
+Figure~\ref{fig:rate}). On 53 US balancing authorities, shifting on the average signal changes
+marginal emissions by $-0.09\%$; the SCI optimum raises them by 7.9--28\%. Bisection on
+Dinkelbach's function~\cite{dinkelbach1967on}, the closed-form water level, an exhaustive
+threshold scan and a Charnes--Cooper LP~\cite{charnes1962programming} agree to $5\cdot10^{-10}$.
 
 \end{document}

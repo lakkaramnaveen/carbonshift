@@ -931,6 +931,36 @@ because in a filled hour it displaces flexible work to the water-level hour (c_t
 
 ![Internal signal](../figures/internal_signal.png)
 
+## 5z. Nervous schedulers: fresh information is not fresh value
+
+The textbook carbon-aware scheduler re-optimises whenever the signal is revised, and the common run-time rule compares the intensity measured *now* with the forecast for *later*. A large load that commits its consumption day-ahead (Google's VCC does) turns every re-plan into energy the grid must re-balance. What does a re-plan buy?
+
+**Proposition (re-planning yield).** If x_f is optimal for forecast f (any linear constraints) and x_g for the revised forecast g, then 0 <= g.x_f − g.x_g <= ||g − f||_∞ · ||x_f − x_g||_1. Proof: g.(x_f − x_g) = (g − f).(x_f − x_g) + f.(x_f − x_g), the second term is <= 0 by optimality of x_f under f, Hölder bounds the first. A re-plan gains at most twice the largest forecast revision per kWh it moves. For a revision of size δ only hours within δ of the water level swap, so moved energy is O(δ) and gain O(δ²) (manufacturing planning calls this nervousness and damps it with frozen horizons).
+
+**Splice effect.** A forecast's level error is free because all hours of the day share it (F38, F39). Splicing a measured present onto a forecast future gives them different levels, so the level error, which was free, decides whether to run now.
+
+**Finding 42 (F47).** 120 zones, damped-anomaly forecaster (28-day clock + current anomaly decayed by a lead-dependent factor fitted on 2020), scored 2021-22, φ = 0.5, +42%, daily blocks (`scripts/replan_experiments.py`). Medians:
+
+| policy | gain over day-ahead (points of perfect saving) | worse than day-ahead | energy off the day-ahead commitment | churn |
+|---|---|---|---|---|
+| day-ahead plan (keeps 76% of perfect) | 0 | n/a | 0 | 0 |
+| hourly re-plan on the re-issued forecast | **+2.2** (IQR 0.4-6.0) | 14% of zones | 6.9% | 15% |
+| perfect hourly reading + forecast ("now vs later") | **−0.3** | **53%** | 13.9% | 30% |
+| same, clock forecast | −3.3 | 68% | 29.9% | 42% |
+| perfect reading, forecast anchored to it | +2.6 | 13% | 7.6% | 17% |
+| perfect 6 h nowcast (oracle) | +15.4 | 2% | 18.5% | 46% |
+| re-plan with deadband 10 g/kWh | +0.5 | 10% | 1.2% | 1.2% |
+
+- Re-planning yield: 4.8 g per kWh moved, against 32 g/kWh for the day-ahead plan itself (median per-zone ratio 3.1); mean hourly revision 5.7 g/kWh.
+- The bound holds in every re-plan of every zone; perturbing the truth by δ gives gain ∝ δ^1.95 and moved energy ∝ δ^0.93 (12 zones); the water-fill equals a HiGHS LP to 4e-16 on 200 random re-plans.
+- Train 2021 / score 2022: +2.4 (MPC), −0.3 (splice, worse in 56%), +2.5 (anchored). A +20% cap: +2.4, −0.7, +2.7.
+- Mechanism: on 12 zones the splice loss is 5.6x larger on the quarter of days with the largest current-hour forecast error than on the quarter with the smallest (2.9% vs 0.5% of swing × work), although the linear correlation is weak (0.01; heavy tails); the anchored control (same information, one level) is the cleaner test.
+- Independent re-implementation (own forecaster and greedy rule, 30 random zones): splice −0.30, anchored +1.98 points vs −0.25 / +2.00 here.
+
+**Why it matters.** Fresh carbon information buys little unless it carries new *shape*: persistence-type intraday updates are small, and the yield bound caps what they can buy per kWh moved, so continuous re-optimisation mostly converts forecast noise into load the grid must re-balance. Worse, the most common real-time rule, comparing a measured present with a forecast future, is wrong in kind, not just noisy: a perfect reading makes the schedule worse in half the zones. The practical rules are to commit day-ahead, re-plan only above a deadband in g per kWh moved, and re-anchor the forecast to any measurement before comparing. Limits: one forecaster family (a weather-driven intraday model could carry real shape; the 6 h oracle bounds that at +15 points), daily blocks, imbalance counted in energy rather than priced.
+
+![Re-planning](../figures/replan.png)
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

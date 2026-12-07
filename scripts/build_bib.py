@@ -77,6 +77,10 @@ EXTRA = [
     "Green Software Foundation. Software Carbon Intensity (SCI) Specification. ISO/IEC 21031:2024, 2024.",
     # F46 (the clean hours are taken)
     "F. C. Schweppe, M. C. Caramanis, R. D. Tabors, R. E. Bohn. Spot Pricing of Electricity. Kluwer Academic Publishers, 1988.",
+    # F47 (nervous schedulers: re-planning on forecast revisions)
+    "D. C. Steele. The Nervous MRP System: How to Do Battle. Production and Inventory Management 16(4), 83-89, 1975.",
+    "J. D. Blackburn, D. H. Kropp, R. A. Millen. A Comparison of Strategies to Dampen Nervousness in MRP Systems. Management Science 32(4), 413-429, 1986.",
+    "E. Genov, J. Ruddick, C. Bergmeir, M. Vafaeipour, T. Coosemans, S. Garcia, M. Messagie. Balancing Forecast Accuracy and Switching Costs in Online Optimization of Energy Management Systems. arXiv:2407.03368, 2025.",
 ]
 
 CONFERENCES = ("EuroSys", "e-Energy", "ASPLOS", "Middleware", "BuildSys", "SIGMETRICS", "FOCS", "HotCarbon",

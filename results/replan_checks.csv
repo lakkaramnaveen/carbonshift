@@ -1,0 +1,7 @@
+check,value
+fill_vs_lp_rel_err_max,3.858109628421706e-16
+envelope_gain_slope_median,1.9491616709201978
+envelope_moved_slope_median,0.9262345808391275
+splice_loss_low_level_err_q1,0.005078075520862378
+splice_loss_high_level_err_q4,0.02859008680350182
+splice_loss_vs_level_err_corr,0.011781263754861215
