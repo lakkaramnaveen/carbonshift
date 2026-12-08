@@ -715,7 +715,7 @@ storage is procured by mandate (fixed GW targets), there is no crowding and
 Theorem~\ref{thm:noarb} applies instead.
 % Numbers: results/crowding_*.csv (F40); tests/test_crowding.py; scripts/crowding_experiments.py.
 
-\section{Boundaries: Knob, Users, Hardware, Money and Metric}
+\section{Boundaries: Knob, Users, Hardware, Money, Metric and Product}
 \label{sec:boundaries}
 The battery of Theorem~\ref{thm:battery} is free to use but not free to build, keep or wait for.
 This section collects five limits that bound it from outside the grid, one subsection each, each
@@ -910,6 +910,52 @@ schedule. The rate cannot tell induced work from displaced work, so carbon-aware
 report absolute emissions next to any rate, or pair an intensity target with an absolute cap.
 % Numbers: results/ratemetric_*.csv (F45); tests/test_ratemetric.py; scripts/ratemetric_experiments.py.
 
+\subsection{Grid: One kW, Two Products}
+\label{sec:eventhabit}
+Grids now buy large-load flexibility as \emph{events}: curtailment for a few hours on a few days
+a year, sized at 0.25--1\% of hours for flexible interconnection~\cite{norris2025rethinking}.
+Carbon-aware shifting uses the same flexibility as a \emph{habit}, every day. Under daily
+water-filling a day's saving $S_d$ is proportional to its swing (Section~\ref{sec:waterfill}),
+so the carbon value is spread over the year as evenly as the swing: the best 15 days carry a
+median 8.6\% of the annual saving (123 zones, average signal; 5.0\% on marginal signals) and
+half of it needs a third of the days. The two products have nearly disjoint time support.
+\begin{proposition}[Stacking and peak relief]\label{prop:eventhabit}
+Let $k=24\varphi/(\varphi+h)$. (a) Water-filling gives hour $t$ of day $d$ the relief
+$1-x_t=\varphi$ if $t$ is not among the $\lceil k\rceil$ cleanest hours of $d$, and $-h$ if it
+is among the $\lfloor k\rfloor$ cleanest. (b) If on each event day no flexible work may run in a
+window $W$ with $|W|\le 24-24\varphi/(\varphi+h)$ whose mean intensity is at least that of the rest of the day,
+the stacked schedule keeps at least $1-\sum_{d\in\mathcal E}S_d/\sum_dS_d$ of the carbon saving.
+\end{proposition}
+\emph{Proof sketch.} (a) is the water-filling solution read hour by hour. (b) Non-event days are
+unchanged; on an event day, spreading the flexible work evenly over the hours outside $W$ is
+feasible and saves $\varphi|W|(\bar c_W-\bar c_{\overline W})\ge0$, so the optimum loses at most $S_d$.\qed
+
+\emph{Evidence (summary).} On CAISO 2021--24 ($\varphi=0.5$, $+20\%$; event days are the 15 days
+with the highest peak net load, a 4\,h window around each peak, energy recovered the same day in
+the cleanest hours) an event programme buys 1.8--2.5\% of the daily carbon saving, and stacking
+it on the carbon habit keeps 99.2--99.4\% (Electricity Maps: 1.7--1.9\% and 98.7--98.8\%). By
+(a), the habit relieves the grid's tightest hours only if the carbon signal ranks them among the
+7 dirtiest of their day. It did in 2021, 2023 and 2024 (76--85\% of the maximum relief over the
+20 tightest net-load hours) but not in the September 2022 heat wave, when every hour was dirty
+and the tightest hours ranked 10th to 23rd cleanest: relief fell to 27\% (CAISO-derived signal)
+and $-7\%$ (Electricity Maps), the scheduler drawing $1+h$ in half of those hours. On the EIA-930
+marginal signal, whose season$\times$hour coefficients rate the evening ramp as clean, the habit
+adds load at the peak ($-40\%$) and the event programme raises marginal emissions (Figure~\ref{fig:eventhabit}).
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{fig_event_habit.pdf}
+\caption{Left: share of the annual carbon saving carried by the best days (median over zones;
+$+20\%$). Right: CAISO 2021--24, median over years: carbon bought by an event programme (red),
+carbon kept (blue) and peak relief (green) when events are stacked on the daily habit; dotted:
+peak relief of the habit alone.}
+\label{fig:eventhabit}
+\end{figure}
+The products are complements in time, so a site should sell both: event contracts buy about 2\%
+of its carbon value and cost the habit about 1\%. But the carbon signal ranks hours within a day,
+and on the days the grid most needs relief the whole day is dirty, so ``grid-friendly because
+carbon-aware'' fails exactly when it matters; reliability needs an explicit event override.
+% Numbers: results/event_habit_*.csv (F48); tests/test_event_habit.py; scripts/event_habit_experiments.py.
+
 \section{Related Work}
 \textbf{Carbon-aware shifting.} Temporal and spatial shifting were bounded on these traces
 by~\cite{sukprasert2024on}; production systems shape load against day-ahead
@@ -1008,6 +1054,7 @@ Estimate (\S\ref{sec:performative}) & bias $=\sum\tilde F r/\sum(\tilde x+\tilde
 Users (\S\ref{sec:patience}) & $D=\sum B_t/\sum a_t$, $S=\frac1T\sum B_t\Delta^-c_t$ & price delay, don't cap it \\
 Deadline (\S\ref{sec:phase}) & kept $=a/(24-w)$ (reach law) & set the clock after the clean hours \\
 Metric (\S\ref{sec:rate}) & fill iff $(1-p_0)c_t<\lambda^*=\mathrm{SCI}$ & report grams next to any rate \\
+Product (\S\ref{sec:eventhabit}) & relief $=\varphi$ iff rank $>k$; kept $\ge1-\sum_{\mathcal E}S_d/\sum S_d$ & sell events and habit; override at peaks \\
 \bottomrule
 \end{tabular}
 \end{table}

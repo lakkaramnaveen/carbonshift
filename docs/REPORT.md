@@ -961,6 +961,30 @@ The textbook carbon-aware scheduler re-optimises whenever the signal is revised,
 
 ![Re-planning](../figures/replan.png)
 
+## 5aa. One kW, two products: reliability is an event, carbon is a habit
+
+Grids now buy large-load flexibility as *events*: curtail for a few hours on a few days a year (flexible interconnection and emergency demand response; Norris et al., Duke 2025, size it at 0.25-1% of hours). Carbon-aware scheduling uses the same flexibility as a *habit*: every day. Are these one product or two, and does a carbon-aware data centre already deliver the grid's product?
+
+**Time support.** Under daily water-filling a day's carbon saving is proportional to that day's swing (F15, F21), so the saving is spread over the year as evenly as the swing is: the Gini of daily savings equals the Gini of the daily standard deviation (Spearman 0.985 across 123 zones x 3 years, median gap 0.010). The best 15 days carry a median 8.6% (average signal) and 5.0% (EIA-930 marginal) of the annual saving; half of it needs 34% / 43% of the days. A reliability event, by contrast, lives in the year's top net-load hours. The supports barely overlap, so the products should stack.
+
+**Finding 43 (F48).** CAISO 2021-24 (public production workbooks), φ = 0.5, +20% headroom. Event days are the n days with the highest daily peak net load (load − solar − wind); each sheds the flexible share in a 4 h window around the peak and recovers the energy the same day in the cleanest hours (the best case for carbon). Signals: CAISO-derived average (thermal 490, imports 428 g/kWh), Electricity Maps US-CAL-CISO (2021-22) and EIA-930 CISO marginal (2022).
+
+| | CAISO-derived avg (2021-24) | Electricity Maps (2021-22) | EIA-930 marginal (2022) |
+|---|---|---|---|
+| 15-day event programme, carbon (% of daily habit) | 1.8-2.5% | 1.7-1.9% | **−1.7%** |
+| habit + 15 events, carbon kept | 99.2-99.4% | 98.7-98.8% | 94.9% |
+| habit alone, relief in the 20 tightest hours (% of max φ) | 76-85%, **27% in 2022** | 36%, **−7% in 2022** | **−40%** |
+| habit + 15 events, relief in the 20 tightest hours | 72-100% | 65-93% | 65% |
+
+- With 30 event days the event programme buys 3.8-5.1% and stacking keeps 97.4-98.6%.
+- The 2022 failure: the September heat wave made every hour of the day dirty, so the year's 20 tightest hours ranked anywhere from 10th to 23rd cleanest of their day, and a scheduler that fills the 17 cleanest hours (+20% headroom) drew full load (1.2x mean) in 10 of them. With +50% headroom (12 hours filled) relief is 70%.
+- On the marginal signal the season x hour regression rates the evening ramp as clean, so the habit adds load at the peak and the event programme raises marginal emissions; weighted low, because those coefficients are estimates (F44).
+- Checks: the sum of daily savings equals the hourly profile (1e-13); every stacked event day equals a HiGHS LP (1e-12); the event saving re-derived by a hand-sorted refill (2e-17); stacked kept >= 1 − (event days' share of the saving) on the average signals.
+
+**Why it matters.** The two products are complements in time, not substitutes: the flexibility deals now being signed buy about 2% of a site's carbon value, and adding them on top of a carbon-aware scheduler costs about 1%. But the carbon habit is not a reliability resource: the carbon signal is a ranking within the day, and on the days the grid most needs relief the whole day is dirty, so the ranking says nothing about the peak. A site that wants to claim both must run the event override explicitly; a 'grid-friendly because carbon-aware' claim is not safe on exactly the days that matter.
+
+![Event or habit](../figures/event_habit.png)
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

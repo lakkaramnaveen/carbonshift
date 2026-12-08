@@ -81,6 +81,8 @@ EXTRA = [
     "D. C. Steele. The Nervous MRP System: How to Do Battle. Production and Inventory Management 16(4), 83-89, 1975.",
     "J. D. Blackburn, D. H. Kropp, R. A. Millen. A Comparison of Strategies to Dampen Nervousness in MRP Systems. Management Science 32(4), 413-429, 1986.",
     "E. Genov, J. Ruddick, C. Bergmeir, M. Vafaeipour, T. Coosemans, S. Garcia, M. Messagie. Balancing Forecast Accuracy and Switching Costs in Online Optimization of Energy Management Systems. arXiv:2407.03368, 2025.",
+    # F48 (one kW, two products: event vs habit)
+    "T. H. Norris, T. Profeta, D. Patino-Echeverri, A. Cowie-Haskell. Rethinking Load Growth: Assessing the Potential for Integration of Large Flexible Loads in US Power Systems. Nicholas Institute for Energy, Environment & Sustainability, Duke University, Report NI R 25-01, 2025.",
 ]
 
 CONFERENCES = ("EuroSys", "e-Energy", "ASPLOS", "Middleware", "BuildSys", "SIGMETRICS", "FOCS", "HotCarbon",
