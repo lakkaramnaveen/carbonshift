@@ -112,7 +112,9 @@ theory comes with five limits, each with a closed form and a one-line rule:
   leaves shifting only the round-trip loss $(1-\eta)$ of today's value.
 \item \emph{Investment} (\S\ref{sec:counterfactual}): where storage is built for profit, the
   virtual battery crowds out real ones; the long-run carbon saving is about half the short-run one
-  (CAISO median 51--63\%), and the rest is storage nobody builds.
+  (CAISO median 51--63\%), and the rest is storage nobody builds. Solar moves the other way
+  (\S\ref{sec:crowdin}): each flexible kWh makes room for about a third of a kWh of new solar
+  output, and where solar is built by entry that, not the hourly swing, is most of the long-run saving.
 \item \emph{Hardware} (\S\ref{sec:idle}): spare servers that stay on draw idle power; always-on
   capacity built for shifting raises emissions in 98\% of zones. Shift only onto capacity that sleeps.
 \item \emph{Money} (\S\ref{sec:mac}): headroom built for shifting abates at a median \$3{,}558/t,
@@ -715,6 +717,63 @@ storage is procured by mandate (fixed GW targets), there is no crowding and
 Theorem~\ref{thm:noarb} applies instead.
 % Numbers: results/crowding_*.csv (F40); tests/test_crowding.py; scripts/crowding_experiments.py.
 
+\subsection{The Counterfactual Panel: Crowding In}
+\label{sec:crowdin}
+Proposition~\ref{prop:crowd} lets only storage respond. Solar responds too, and in the other
+direction. A panel built where the midday is already oversupplied is worth little, because its
+marginal output is curtailed (solar value deflation~\cite{hirth2013the,mills2013changes}); a
+carbon-aware fleet fills exactly those hours, so it raises the value of the \emph{next} panel
+while it lowers the value of the next battery. Let solar enter freely until its last unit of
+output displaces $u^*$ units of fossil output ($u^*$ is the annualised cost over the value of a
+displaced unit; $1-u^*$ is the marginal curtailment rate at which building stops), and let
+$k^*_f\le k^*_s$ be the free-entry builds with a flat and a shifted fleet ($k$ scales today's
+solar profile, of annual output $\mathrm{SOL}$).
+\begin{proposition}[Crowding in]\label{prop:crowdin}
+With $\mathrm{SR}$, $\mathrm{LR}$ defined as in Proposition~\ref{prop:crowd} for solar,
+\[ \mathrm{LR}=\bigl[W_f(k^*_f)-W_s(k^*_s)\bigr]+u^*\,\mathrm{SOL}\,(k^*_s-k^*_f)\ \ge\
+   \mathrm{SR}+u^*\,\Delta\mathrm{SOL}, \]
+and with both solar and storage free, $\mathrm{LR}\ge\mathrm{SR}+u^*\Delta\mathrm{SOL}-N^*\Delta K$.
+If the fleet raises load by its headroom $h$ in the hours where marginal solar is curtailed, the
+crowd-in per flexible kWh is, to first order,
+\[ \frac{\Delta\mathrm{SOL}}{\text{flexible energy}}\approx\frac{h}{\varphi}\cdot
+   \frac{\overline{\mathrm{sol}}}{\overline{\mathrm{sol}}_{\mathcal B}}, \]
+the headroom-to-flexibility ratio times mean solar over mean solar in the binding hours $\mathcal B$.
+\end{proposition}
+The bound follows as for Proposition~\ref{prop:crowd} from $W_s(k^*_s)\le W_s(k^*_f)$; the
+crowd-in rule from the free-entry condition (the build must restore the marginal curtailment
+rate in $\mathcal B$, where the shift has added $h$ of load). Without storage the daily problem
+has a closed form (water-fill the free room $\max(F_t-G_t-b,0)$ up to the cap), equal to the LP of
+Theorem~\ref{thm:noarb} to $10^{-15}$.
+
+\emph{Evidence (CAISO 2021--24).} The model of Theorem~\ref{thm:noarb} treats every hour with
+any curtailment as fossil-free, but 95--98\% of CAISO solar output falls in such hours (median
+curtailment 0.1--0.2\,GW against 6--12\,GW of thermal plus imports), which would make every new
+panel worthless. We therefore use a net-load floor: thermal plus net imports can be displaced
+down to the year's demonstrated minimum (1st percentile; 0.5\% and 2\% as checks), and observed
+curtailment stays a free surplus. $u^*$ is calibrated so that today's solar is exactly at the
+margin without the fleet ($u^*=0.89$--$0.93$) and swept over 0.6--0.9; fleets of 0.1, 0.3 and
+1\,GW ($\varphi=0.5$, cap $1/0.70$). Each flexible kWh crowds in a median \textbf{0.33}\,kWh of
+solar output (0.27--0.39 over all 165 cases, at every $u^*$, floor and fleet size; the rule
+predicts 0.34--0.36), so the long-run saving is \textbf{136--190\,g} per flexible kWh against a
+short-run 10--18\,g: \textbf{9--16$\times$} at the calibrated margin and 2.3--11$\times$ over the
+sweep (Figure~\ref{fig:crowdin}). The crowd-in scales with headroom as the rule says (0.13,
+0.33, 0.61 at +18\%, +43\%, +82\%). With storage also built by entry (daily LPs, 2022 and 2024, 1\,GW fleet, 4\,h storage with $\eta=0.85$, $N^*=40$), the solar term is 150--152\,g per flexible kWh and the storage crowd-out term is zero at the 2\,GWh grid resolution: $\mathrm{LR}/\mathrm{SR}=10.1$--$10.3$. In the same model with solar held fixed, storage alone gives 0.45--1.0, the F40 direction. The crowd-out of Proposition~\ref{prop:crowd} is real but an order of magnitude smaller than the crowd-in.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_crowd_in.pdf}
+\caption{Crowding in (CAISO, net-load floor). Left: short-run (solar fixed) and long-run (solar
+built by free entry) saving per flexible kWh. Right: long-run over short-run for a 1\,GW fleet at
+the calibrated and swept free-entry thresholds; F40's storage-only ratio is about 0.5.}
+\label{fig:crowdin}
+\end{figure}
+Knittel et al.\ find in a capacity-expansion model that data-centre flexibility steers investment
+towards renewables and away from batteries~\cite{knittel2025flexible}. Proposition~\ref{prop:crowdin}
+gives the accounting: the long-run carbon value of carbon-aware shifting is mostly in what it gets
+built, it is set by \emph{headroom}, and no operational signal, average or marginal, sees it,
+because it happens in the generation mix, not in the hours the fleet moves. Where solar is
+procured to a fixed target rather than by entry, there is no crowd-in.
+% Numbers: results/crowd_in_*.csv (F49); tests/test_crowd_in.py; scripts/crowd_in_experiments.py.
+
 \section{Boundaries: Knob, Users, Hardware, Money, Metric and Product}
 \label{sec:boundaries}
 The battery of Theorem~\ref{thm:battery} is free to use but not free to build, keep or wait for.
@@ -996,7 +1055,12 @@ centre can relieve.
 against one value stream (displaced fossil output, constant gas margin) and sweeps the threshold
 $N^*$ instead of estimating it; real batteries also earn capacity and ancillary revenue, and
 California procures much of its storage by mandate, which removes the crowding. Storage is 4\,h
-and cycles daily; solar build-out is held at each year's level.
+and cycles daily; solar build-out is held at each year's level in Section~\ref{sec:counterfactual}
+and built by entry in Section~\ref{sec:crowdin}, where new solar copies today's profile, the fossil
+floor is the year's 1st percentile of thermal plus net imports (exports count as displacing
+neighbours' fossil output), and congestion is ignored; the short-run savings of the two models
+differ (the floor model frees only observed curtailment), so ratios should be compared within a
+model, and absolute long-run numbers carry the floor assumption.
 
 \textbf{Idle power and wake-up.} Section~\ref{sec:idle} treats sleep as free and
 instantaneous at fleet level; real wake-up latency and the spare kept for failover
@@ -1044,6 +1108,7 @@ Boundary & Closed form & Rule \\
 Knob (\S\ref{sec:knob}) & $1-\Mp_p(c)/\Mp_1(c)$, $O(\mathrm{CV}^2)$ & shift \emph{when}, not \emph{how fast} \\
 Grid (\S\ref{sec:twobatteries}) & value $\to(1-\eta)\times$ today & storage competes it away \\
 Investment (\S\ref{sec:counterfactual}) & $\mathrm{LR}\ge\mathrm{SR}-N^*\Delta K$ & claim half; report storage avoided \\
+Crowd-in (\S\ref{sec:crowdin}) & $\Delta\mathrm{SOL}\approx\frac{h}{\varphi}\frac{\overline{\mathrm{sol}}}{\overline{\mathrm{sol}}_{\mathcal B}}$ per kWh & value is in what gets built \\
 Hardware (\S\ref{sec:idle}) & pays iff $p_0<v/(v+\bar c)$ & shift onto capacity that sleeps \\
 Money (\S\ref{sec:mac}) & MAC $=\kappa/(8.76\cdot10^{-3}v)$ & use the battery, never buy it \\
 Attribution (\S\ref{sec:attribution}) & $S=\varphi\partial_\varphi S+h\partial_hS$ & credit the capacity \\

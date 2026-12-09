@@ -82,6 +82,9 @@ EXTRA = [
     "J. D. Blackburn, D. H. Kropp, R. A. Millen. A Comparison of Strategies to Dampen Nervousness in MRP Systems. Management Science 32(4), 413-429, 1986.",
     "E. Genov, J. Ruddick, C. Bergmeir, M. Vafaeipour, T. Coosemans, S. Garcia, M. Messagie. Balancing Forecast Accuracy and Switching Costs in Online Optimization of Energy Management Systems. arXiv:2407.03368, 2025.",
     # F48 (one kW, two products: event vs habit)
+    # F49 (crowd-in: solar value deflation and its reversal by flexible demand)
+    "L. Hirth. The Market Value of Variable Renewables: The Effect of Solar Wind Power Variability on their Relative Price. Energy Economics 38, 218-236, 2013.",
+    "A. D. Mills, R. H. Wiser. Changes in the Economic Value of Photovoltaic Generation at High Penetration Levels: A Pilot Case Study of California. IEEE Journal of Photovoltaics 3(4), 1394-1402, 2013.",
     "T. H. Norris, T. Profeta, D. Patino-Echeverri, A. Cowie-Haskell. Rethinking Load Growth: Assessing the Potential for Integration of Large Flexible Loads in US Power Systems. Nicholas Institute for Energy, Environment & Sustainability, Duke University, Report NI R 25-01, 2025.",
 ]
 

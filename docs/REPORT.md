@@ -985,6 +985,34 @@ Grids now buy large-load flexibility as *events*: curtail for a few hours on a f
 
 ![Event or habit](../figures/event_habit.png)
 
+## 5ab. Crowd-in: the counterfactual panel
+
+F40 let grid storage respond to a carbon-aware fleet and found it crowds batteries out. Solar responds the other way. A panel built where the midday is already oversupplied is worth little, because its marginal output is curtailed (solar value deflation; Hirth 2013, Mills & Wiser 2013). A carbon-aware fleet fills exactly those hours, so it raises the value of the *next* panel.
+
+**Identity.** With solar built by free entry until its last unit of output displaces u* units of fossil output, the long-run saving satisfies LR = [W_f(k*_f) − W_s(k*_s)] + u*·ΔSOL ≥ SR + u*·ΔSOL, and with storage also free, LR ≥ SR + u*·ΔSOL − N*·ΔK (the mirror image of F40). Rule: crowd-in per flexible kWh ≈ (h/φ) × (mean solar ÷ mean solar in the hours where marginal solar is curtailed).
+
+**Model.** CAISO 2021-24 with a net-load floor: thermal plus net imports can be displaced down to the year's 1st percentile (0.5% and 2% as checks), and observed curtailment is a free surplus. The F24 model cannot be used here: it treats every hour with any curtailment as fossil-free, and 95-98% of CAISO solar output falls in such hours. u* is calibrated so that today's solar is exactly at the margin without the fleet (0.89-0.93), then swept over 0.6-0.9. Fleets of 0.1, 0.3 and 1 GW, φ = 0.5, cap 1/0.70, 24 h slack.
+
+**Finding 44 (F49).**
+
+| | value |
+|---|---|
+| crowd-in, solar kWh per flexible kWh (median; range over 165 cases) | **0.33** (0.27-0.39) |
+| 1 GW fleet: extra average solar output | ≈ 165 MW (~0.6-0.7 GW installed) |
+| short-run saving (solar fixed), g per flexible kWh | 10-18 |
+| long-run saving (solar by entry), g per flexible kWh | **136-190** |
+| long run / short run, calibrated u* | **9.3-16x** |
+| long run / short run, u* swept 0.6-0.9 | 2.3-11x |
+| crowd-in at +18 / +43 / +82% headroom (rule) | 0.13 / 0.33 / 0.61 (0.14 / 0.35 / 0.67) |
+
+**Joint free entry (LP).** With solar and 4 h storage (η = 0.85, N* = 40) both built by entry (2022 and 2024, 1 GW): the solar term is 150-152 g per flexible kWh, the storage crowd-out is zero at the 2 GWh grid resolution, and LR/SR = 10.1-10.3. With solar fixed, storage alone gives 0.45-1.0 in this model (the F40 direction). At N* = 20 storage reaches the grid top, so those rows are flagged as indicative only.
+
+- Checks: the closed form equals the HiGHS daily LP to 1e-15. LR − SR re-derived by integrating the marginal useful fraction of solar from k*_f to k*_s agrees to 2e-5. The bisection free-entry point agrees with a fine-grid argmin. The identity gap is never negative.
+
+**Why it matters.** "Moved, not cut" (F28) and "claim half" (F40) both hold the generation fleet fixed. Once panels are built by entry, most of the long-run carbon value of carbon-aware shifting lies in *what it gets built*. That value is set by headroom, and no hourly operational signal, average or marginal, can see it, because it happens in the generation mix and not in the hours the fleet moves. Where solar is procured to a fixed target, there is no crowd-in. The closest prior work is Knittel, Senga & Wang (NBER w34065, 2025), a capacity-expansion model in which flexibility steers investment toward renewables and away from batteries; this section adds the accounting identity, the crowd-in rate and the measurement on observed grid data.
+
+![Crowd-in](../figures/crowd_in.png)
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.
