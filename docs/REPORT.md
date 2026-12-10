@@ -1013,6 +1013,36 @@ F40 let grid storage respond to a carbon-aware fleet and found it crowds batteri
 
 ![Crowd-in](../figures/crowd_in.png)
 
+## 5ac. Can anyone measure it? The verification gap
+
+Every carbon-aware saving in this report, and in the literature, is a model output: a schedule's draw multiplied by a signal. Nobody has observed the grid's emissions actually fall. F44 showed the observational route (re-estimating the MEF from data the fleet produced) is biased by the fleet itself. Causal inference has a standard design for one unit whose treatment can be switched on and off: the **switchback experiment** (Bojinov, Simchi-Levi & Zhao, Management Science 2023). Randomise whole days between carbon-aware and flat operation. Randomisation removes the confounding behind F44, so the difference in mean daily grid emissions is unbiased. Its precision is limited only by the grid's own day-to-day emission noise.
+
+**Laws (exact).** With N days, assignment probability 1/2 and residual sd σ after controls, the 80%-power, 5%-level minimum detectable effect is MDE = 2.80·2σ/√N. A true daily effect τ needs N* = 7.84·4σ²/τ² days. The shift is energy-neutral within each day, so daily load is a valid control. Grid noise is persistent (lag-1 autocorrelation ρ₁). A **paired** switchback treats one random day of each consecutive pair, which replaces σ² by σ²(1 − ρ₁).
+
+**Model.** CAISO 2021-24 (1,457 days): real daily emissions (490 g × thermal + 428 g × imports, mean 147 kt/day). Fleets of 0.1-8 GW (φ = 0.5, +42% cap) place each day's flexible work within that day, so there is no carryover. True effect: curtailed output is free, then the clean net-load MEF of the season × hour bin (F44), or a flat 490 g/kWh gas margin. The schedule follows either the real-time average signal (what tools do) or the true margin (oracle).
+
+**Finding 45 (F50).**
+
+| | value |
+|---|---|
+| daily emission noise after calendar + load/solar/wind controls, fitted within each year | **4.6 kt/day** (3.1% of emissions; ρ₁ = 0.89) |
+| same, paired design (σ√(1 − ρ₁)) | 2.1 kt/day |
+| 1-year MDE, i.i.d. / paired days | **1,356 / 617 t/day** |
+| largest true saving of an average-signal fleet (2 GW, 8% of load) | **375 t/day** (0.26% of grid emissions) |
+| years to detect at 80% power, 100 MW campus, i.i.d. / paired | **141 / 29** |
+| years to detect, 1 GW (4% of load), i.i.d. / paired | **15 / 3.0** (Monte Carlo 1-yr power 0.12 / 0.38) |
+| fewest years at any size, average-signal fleet, i.i.d. / paired | 13 / 2.7 |
+| gas margin: true saving at 8 GW (curtailment exhausted) | 4 t/day, never detectable |
+| only cell detectable within a year | oracle fleet at 8 GW (32% of CAISO load), paired: 0.36 yr |
+| year-to-year weather-adjusted drift (a before/after comparison's bias) | 3.7-8.9 kt/day = **10-24x** the largest effect |
+| claimed (average-signal ledger) / true, 0.1 / 1 / 8 GW | 0.62 / 2.0 / 18 |
+
+- Checks: the analytic standard errors match Monte Carlo trials on 400 random one-year windows of real days (MC/analytic median 1.05, max deviation 11%). The 1 GW power (analytic 0.11 / 0.36) matches its Monte Carlo value (0.12 / 0.38). The paired estimator is unbiased (|bias| ≤ 5 t/day against an SE of 210-230 in 3 × 1,500 reps). `waterfill_days` equals the daily HiGHS LP, and the paired-variance law σ²(1 − ρ) is tested on synthetic AR(1) noise.
+
+**Why it matters.** A carbon-aware fleet's grid effect is about 0.1-0.3% of the grid's daily emissions. After the best weather and load controls, the grid's unexplained daily noise is 3%. So at the sizes where savings are claimed (one campus up to a few percent of load), the real saving cannot be confirmed or refuted by any one-year trial. It takes decades for a single campus. Without randomisation it is hopeless: year-to-year drift is 10-24x the effect. The saving is real in the model, but **unfalsifiable at the scale it is claimed**, and the claims disagree with the truth by 0.6-18x depending on fleet size. Three design lessons follow. (i) Randomise in **adjacent-day pairs**: persistent grid noise makes pairing about 5x cheaper than coin-flip days. (ii) Pool trials **across independent grids**, since operators on the same grid share one noise draw. (iii) Treat any reported saving as a model claim with the model named, not a measurement. *Prior work:* switchback designs (Bojinov et al. 2023); randomised electricity-pricing trials measure household *load* responses (Fowlie et al., REStud 2021), not grid emissions; equilibrium analyses question whether shifting cuts emissions (Jiang, Huber, Ferris & Roald, arXiv:2504.07248, 2025). I found no power analysis of measuring a carbon-aware fleet's grid effect. *Limitations:* CAISO only. Emissions use fixed factors, so real plant-level noise may be larger. Controls are limited to load, solar, wind and calendar: richer controls (hydro, nuclear availability, unit-level models) would shrink σ, and verifying 1 GW in a year needs σ about 3.8x smaller (i.i.d.) or 1.7x smaller (paired). Day windows only. Outputs: `results/verification_*.csv`.
+
+![Verification](../figures/verification.png)
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

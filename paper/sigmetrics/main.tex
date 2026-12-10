@@ -114,7 +114,8 @@ theory comes with five limits, each with a closed form and a one-line rule:
   virtual battery crowds out real ones; the long-run carbon saving is about half the short-run one
   (CAISO median 51--63\%), and the rest is storage nobody builds. Solar moves the other way
   (\S\ref{sec:crowdin}): each flexible kWh makes room for about a third of a kWh of new solar
-  output, and where solar is built by entry that, not the hourly swing, is most of the long-run saving.
+  output, and where solar is built by entry that, not the hourly swing, is most of the long-run saving:
+  storage out, solar in, and the solar term is an order of magnitude larger.
 \item \emph{Hardware} (\S\ref{sec:idle}): spare servers that stay on draw idle power; always-on
   capacity built for shifting raises emissions in 98\% of zones. Shift only onto capacity that sleeps.
 \item \emph{Money} (\S\ref{sec:mac}): headroom built for shifting abates at a median \$3{,}558/t,
@@ -122,6 +123,10 @@ theory comes with five limits, each with a closed form and a one-line rule:
 \end{itemize}
 Together with the attribution result they say one thing: the scarce input of carbon-aware
 shifting is capacity that already exists, not flexible work.
+One caveat covers every number in the paper: none of them is a measurement
+(\S\ref{sec:verification}). On CAISO a 1\,GW carbon-aware fleet changes daily grid emissions by about
+0.25\%. The grid's own weather-adjusted noise is 3\%, so a randomised switchback needs 15 years
+of coin-flip days, or 3 years of paired days, to detect the saving.
 
 \section{Model}
 \label{sec:model}
@@ -625,6 +630,56 @@ the average signal. Combined with \S\ref{sec:forecast}, a clock is both the chea
 only schedule an econometrician can still evaluate afterwards.
 % Numbers: results/performative_*.csv (F44); tests/test_performative.py; scripts/performative_experiments.py.
 
+\subsection{Can the Saving Be Measured? The Verification Gap}
+\label{sec:verification}
+Every saving in this paper, and in the literature, is a model output: a schedule's draw times a
+signal. Proposition~\ref{prop:performative} closes the observational route to checking it. The
+design-based route is the \emph{switchback} experiment~\cite{bojinov2023design}: randomise whole
+days between carbon-aware and flat operation and compare the grid's daily emissions.
+Randomisation removes the endogeneity term of Proposition~\ref{prop:performative}, so the
+difference in means is unbiased. Its precision is limited only by the grid's own emission noise.
+
+\begin{proposition}[Verification bound]\label{prop:verification}
+Let a fleet place each day's flexible work within that day, so its shift is energy-neutral per
+day and carries nothing across midnight. Let $\sigma$ be the residual s.d.\ of daily grid emissions
+after controls that the treatment does not move (calendar, load, solar, wind). A switchback over
+$N$ days with assignment probability $\tfrac12$ detects a mean daily effect $\tau$ at level $\alpha$
+with power $1-\beta$ iff
+$N\ge N^*=4(z_{1-\alpha/2}+z_{1-\beta})^2\sigma^2/\tau^2$. If the residual has lag-one
+autocorrelation $\rho_1$, treating one random day of each consecutive pair replaces $\sigma^2$
+by $\sigma^2(1-\rho_1)$.
+\end{proposition}
+
+\emph{Evidence.} On CAISO 2021--24 (1{,}457 days, mean 147\,kt/day) the weather-adjusted noise
+is $\sigma=4.6$\,kt/day (3.1\%) with $\rho_1=0.89$, so a one-year trial detects 1{,}356\,t/day on
+coin-flip days and 617\,t/day on paired days. A fleet following the average signal saves at most
+375\,t/day (2\,GW, 0.26\% of grid emissions; true margin: curtailed output first, then the clean
+net-load MEF of \S\ref{sec:performative}). It needs \textbf{141 years} (29 paired) at 100\,MW and
+\textbf{15 years} (3.0 paired) at 1\,GW. Under a flat gas margin its saving vanishes once
+curtailment is exhausted (8\,GW), so the verification window never opens. Only an oracle fleet
+of 8\,GW, a third of CAISO load, is detectable within one year. A before/after comparison is
+worse: weather-adjusted year-to-year drift is 10--24$\times$ the largest effect. Meanwhile
+average-ledger claims are $0.62\times$, $2.0\times$ and $18\times$ the truth at 0.1, 1 and 8\,GW
+(Fig.~\ref{fig:verification}). The analytic standard errors agree with Monte Carlo trials on 400
+random one-year windows of real days (median ratio 1.05; one-year power at 1\,GW 0.11/0.36
+analytic, 0.12/0.38 simulated).
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_verification.pdf}
+\caption{The verification gap (CAISO 2021--24). Left: true daily saving of a carbon-aware fleet
+by size and margin, its average-ledger claim, and the minimum detectable effect of a one-year
+switchback (i.i.d.\ and paired days). Right: years of trial needed for 80\% power.}
+\label{fig:verification}
+\end{figure}
+The saving is real in the model but unfalsifiable at the scale it is claimed. Field
+trials~\cite{fowlie2021default} measure the \emph{load} response, which is easy. The \emph{grid}
+response is the quantity at issue~\cite{jiang2025can}, and it is a fraction of a percent of a
+noisy total. Three rules follow. Randomise in adjacent-day pairs, which is about $5\times$ cheaper
+because grid noise is persistent. Pool trials across grids with independent noise, since operators
+on one grid share a single noise draw. Report a saving as a model claim that names its model,
+not as a measurement.
+% Numbers: results/verification_*.csv (F50); tests/test_verification.py; scripts/verification_experiments.py.
+
 \section{Two Batteries on One Grid}
 \label{sec:twobatteries}
 Theorem~\ref{thm:battery} has a consequence for grids that already have batteries: there
@@ -1043,6 +1098,10 @@ emissions cap (EU ETS, UK ETS, WCI, K-ETS). There, an avoided tonne is real only
 adjustment absorbs it. In the EU this happens while the surplus of allowances (TNAC) is in the
 833--1{,}096\,Mt band; it stops within about a year of the market turning short. The saving is
 then a fall in the allowance price, not in emissions (the waterbed; companion analysis).
+\textbf{No saving here is a measurement.} Every number is the output of a model of the grid's
+response. \S\ref{sec:verification} shows that at realistic fleet sizes no one-year randomised
+trial could confirm or refute it on the CAISO grid. The models are therefore the claim, and they
+are named in each section.
 % Average vs marginal signals; fluid work; perfect forecasts (F11 bounds the error);
 % assumed alpha for speed scaling; constant gas margin in F24.
 \textbf{The grid may already have the battery.} Savings are measured against today's hourly
@@ -1090,12 +1149,12 @@ $\varphi$ and charge power $h$, and water-filling solves it in closed form. The 
 why shifting keeps about half its ideal saving at real headroom, why a UPS barely helps, and
 what a kilowatt of capacity is worth. Its boundaries are as sharp as its core
 (Table~\ref{tab:boundaries}): the battery is the \emph{when} knob, not the \emph{how fast}; grid
-storage competes it away, and where storage is built for profit it replaces batteries more than it cuts carbon; it needs capacity that sleeps; it is never worth building; most of
+storage competes it away; its long-run value is in what gets built, batteries out and solar in, and where solar is built by entry the solar term dominates; it needs capacity that sleeps; it is never worth building; most of
 its output is the operator's capacity; and its size depends on the methodology of the signal
 far more than its timing does; its decision needs only a few bits of order, provided they are
 not re-scaled each day; and its users pay in delay, half their slack, of which the
 second half buys almost nothing, while the clock hour of their deadline matters as much as its
-length; and judged per unit of work it is outbid by simply running more. The practical reading is that carbon-aware shifting is a
+length; and judged per unit of work it is outbid by simply running more. Finally, none of it can be measured on the grid: at the fleet sizes where savings are claimed, a year-long randomised trial cannot tell the real saving from zero (\S\ref{sec:verification}), so every number here, ours included, is a model claim that must name its model. The practical reading is that carbon-aware shifting is a
 by-product of capacity a facility already owns, to be used and reported honestly, not bought.
 \begin{table}[t]
 \caption{The battery and its boundaries: one rule each.}
@@ -1107,7 +1166,7 @@ Boundary & Closed form & Rule \\
 \midrule
 Knob (\S\ref{sec:knob}) & $1-\Mp_p(c)/\Mp_1(c)$, $O(\mathrm{CV}^2)$ & shift \emph{when}, not \emph{how fast} \\
 Grid (\S\ref{sec:twobatteries}) & value $\to(1-\eta)\times$ today & storage competes it away \\
-Investment (\S\ref{sec:counterfactual}) & $\mathrm{LR}\ge\mathrm{SR}-N^*\Delta K$ & claim half; report storage avoided \\
+Investment (\S\ref{sec:counterfactual}) & $\mathrm{LR}\ge\mathrm{SR}-N^*\Delta K$ & storage out: report storage avoided \\
 Crowd-in (\S\ref{sec:crowdin}) & $\Delta\mathrm{SOL}\approx\frac{h}{\varphi}\frac{\overline{\mathrm{sol}}}{\overline{\mathrm{sol}}_{\mathcal B}}$ per kWh & value is in what gets built \\
 Hardware (\S\ref{sec:idle}) & pays iff $p_0<v/(v+\bar c)$ & shift onto capacity that sleeps \\
 Money (\S\ref{sec:mac}) & MAC $=\kappa/(8.76\cdot10^{-3}v)$ & use the battery, never buy it \\
@@ -1116,6 +1175,7 @@ Signal (\S\ref{sec:signal}) & kept $=\rho$, confirmed $=\beta$ & report $\rho$ t
 Code (\S\ref{sec:ordinal}) & order only; ties cost $\propto4^{-b}$ & fixed gram bands, not daily ranks \\
 Forecast (\S\ref{sec:forecast}) & MSE $=$ level $+$ shape; kept $\approx\rho$ & score shape, not MAPE \\
 Estimate (\S\ref{sec:performative}) & bias $=\sum\tilde F r/\sum(\tilde x+\tilde F)^2$ & audit $\mathrm{corr}(\tilde F,r)$; follow clocks \\
+Verification (\S\ref{sec:verification}) & $N^*=4(z_{\alpha}+z_{\beta})^2\sigma^2(1-\rho_1)/\tau^2$ & randomise paired days; call it a model claim \\
 Users (\S\ref{sec:patience}) & $D=\sum B_t/\sum a_t$, $S=\frac1T\sum B_t\Delta^-c_t$ & price delay, don't cap it \\
 Deadline (\S\ref{sec:phase}) & kept $=a/(24-w)$ (reach law) & set the clock after the clean hours \\
 Metric (\S\ref{sec:rate}) & fill iff $(1-p_0)c_t<\lambda^*=\mathrm{SCI}$ & report grams next to any rate \\

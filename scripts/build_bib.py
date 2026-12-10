@@ -86,6 +86,10 @@ EXTRA = [
     "L. Hirth. The Market Value of Variable Renewables: The Effect of Solar Wind Power Variability on their Relative Price. Energy Economics 38, 218-236, 2013.",
     "A. D. Mills, R. H. Wiser. Changes in the Economic Value of Photovoltaic Generation at High Penetration Levels: A Pilot Case Study of California. IEEE Journal of Photovoltaics 3(4), 1394-1402, 2013.",
     "T. H. Norris, T. Profeta, D. Patino-Echeverri, A. Cowie-Haskell. Rethinking Load Growth: Assessing the Potential for Integration of Large Flexible Loads in US Power Systems. Nicholas Institute for Energy, Environment & Sustainability, Duke University, Report NI R 25-01, 2025.",
+    # F50 (verification: switchback trials of a carbon-aware fleet)
+    "I. Bojinov, D. Simchi-Levi, J. Zhao. Design and Analysis of Switchback Experiments. Management Science 69(7), 3759-3777, 2023.",
+    "W. Jiang, O. Huber, M. C. Ferris, L. Roald. Can Carbon-Aware Electric Load Shifting Reduce Emissions? An Equilibrium-Based Analysis. arXiv:2504.07248, 2025.",
+    "M. Fowlie, C. Wolfram, P. Baylis, C. A. Spurlock, A. Todd-Blick, P. Cappers. Default Effects and Follow-On Behaviour: Evidence from an Electricity Pricing Program. Review of Economic Studies 88(6), 2886-2934, 2021.",
 ]
 
 CONFERENCES = ("EuroSys", "e-Energy", "ASPLOS", "Middleware", "BuildSys", "SIGMETRICS", "FOCS", "HotCarbon",
