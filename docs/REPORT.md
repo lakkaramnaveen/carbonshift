@@ -1043,6 +1043,35 @@ Every carbon-aware saving in this report, and in the literature, is a model outp
 
 ![Verification](../figures/verification.png)
 
+## 5ad. The bill sets the cap: demand charges and existing headroom
+
+Every capped result in this report treats the electrical rating as the cap and the spare headroom under it as free. A large customer's tariff does not. Commercial and industrial tariffs charge D dollars per kW-month on the highest (15-minute) demand of the billing month, and more than a quarter of US commercial customers can face D > $15 (NREL survey, McLaren et al. 2017). Water-filling (F21) uses headroom by drawing 1 + h in the clean hours, so it raises every month's billed peak one for one.
+
+**Law (envelope theorem).** With carbon price p ($/t) and an all-hours demand charge D, the cost-minimising monthly peak P_m satisfies D·10⁶/p ∈ ∂v_m(P_m), where v_m is the month's carbon value of capacity (the sum of the capped LP's hourly capacity duals, F7). Headroom is used only up to where it is worth D/p grams per kW-month; the carbon-only schedule buys its headroom at an average 12·D·h / (8.76·10⁻³·S(h)) dollars per tonne.
+
+**Model.** `carbonshift.demand_charge`: the capped LP of `facility.capped_shift` plus one peak variable per month (and optionally one per month for a peak window), objective p·carbon + D·Σ_m P_m, then an exact carbon re-solve with the billed peaks fixed. 123 zones (2022), φ = 0.5, 24 h slack, Google-real rating (+43%). For 47 hub zones, the Google PowerData2019 fleet-median weekly shape is laid on local mean solar time.
+
+**Finding 46 (F51).**
+
+| | value |
+|---|---|
+| carbon-only schedule, extra billed peak | the full +43% in every month (5.14 kW-months per kW of mean load per year) |
+| its price per tonne at D = $15/kW-month, median (IQR) | **$641/t** ($410-1,297) |
+| zones where it is under the $190 SCC, D = $15 / $5 | **1** / 52 of 123 |
+| share of carbon-only saving kept by a bill + carbon minimiser at $190/t, D = 5 / 10 / 15 / 25 (pooled) | 72 / 41 / **23** / 6% |
+| same, zone median | 53 / 18 / **7** / 2% |
+| at the old $51/t SCC, D ≥ $10 | ≤ 2% |
+| bill-neutral share (Google shape, cap = natural monthly peak, 1.039 × mean), median | **22%** (closed-form law: 22%, r = 0.99) |
+| pure bill minimiser (p = 0): peak 1.039 → 1.017, bill −$7.06/kW-yr, emissions | up in **35 of 47** zones |
+| kept at $190/t under a revenue-equal 16-21 h peak-window charge vs the all-hours maximum | **81%** vs 3% (median; higher in 45 of 45) |
+
+- Checks: in 805 zone-months with an interior peak, the plain capped LP's monthly capacity dual at the chosen peak is a median 0.99 of D/p (69% within 5%; the rest sit on kinks of the piecewise-linear value curve, and a unit test checks the subgradient bracket). The bill-neutral share from the LP (Google shape) and from the water-filling law over the effective horizon (flat load, same headroom) agree at 22.1% vs 22.1%, r = 0.99.
+- By-product: the cost-optimal LP arbitrages month lengths. The virtual battery (F22) carries up to s·φ of backlog over a month boundary, which lowers a short month's billed peak by s·φ/672.
+
+**Why it matters.** F34 showed that capacity *built* for shifting is one of the most expensive ways to abate carbon. F51 shows that capacity that already exists is not free either: using it costs a demand charge, and at ordinary tariffs that is several times the social cost of carbon. A carbon-aware scheduler run by an operator who pays its own bill will mostly stay under its natural monthly peak, which keeps about a fifth of the saving. The fault lies with the tariff, not with shifting: an all-hours maximum bills a midday peak as if it were the evening one. Peak-window or coincident-peak demand charges collect the same revenue and let about four fifths of the saving through. Germany's AgNes reform of the 7,000-hour band-load discount is the same question. Limits: one swept demand charge, not real per-utility tariffs; hourly, not 15-minute, demand; no ratchets or TOU energy rates; one weekly load shape.
+
+![Demand charges](../figures/demand_charge.png)
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

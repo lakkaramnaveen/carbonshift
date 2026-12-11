@@ -835,7 +835,7 @@ The battery of Theorem~\ref{thm:battery} is free to use but not free to build, k
 This section collects five limits that bound it from outside the grid, one subsection each, each
 with a closed form and a one-line rule (Table~\ref{tab:boundaries}): the knob it is (deferral, not
 speed), the delay its users pay, the standby power of the spare capacity it needs, its price in
-money, and the metric it is judged by. Long evidence paragraphs give the headline numbers; the per-zone tables are in the
+money (to build, and on the bill to use), and the metric it is judged by. Long evidence paragraphs give the headline numbers; the per-zone tables are in the
 repository's results files named in each subsection.
 
 \subsection{Knob: Not Every Knob Is a Battery}
@@ -988,6 +988,66 @@ sunk. Proposition~\ref{prop:mac} gives the economic counterpart: shifting is che
 capacity whose cost is already sunk (growth, redundancy) and, by Proposition~\ref{prop:idle},
 that sleeps when idle. It is a by-product of capacity, never a reason to build it.
 % Numbers: results/abatement_*.csv (F34); tests/test_abatement.py; scripts/abatement_experiments.py.
+
+\subsection{Money: The Bill Sets the Cap}
+\label{sec:bill}
+Section~\ref{sec:mac} priced headroom that is \emph{built} for shifting. Headroom that already
+exists looks free, and every capped result above treats the electrical rating as the cap. A large
+customer's tariff does not: commercial and industrial tariffs charge $D$ dollars per kW-month on
+the highest 15-minute demand of the billing month, and more than a quarter of US commercial
+customers can face $D>\$15$~\cite{mclaren2017identifying}. Water-filling uses headroom by drawing
+$1+h$ in the clean hours, so it raises every month's billed peak one for one.
+\begin{proposition}[The bill sets the cap]\label{prop:bill}
+With carbon price $p$ (\$/t) and an all-hours demand charge $D$, let $P_m$ be month $m$'s billed
+peak and $v_m(P)$ the carbon value of capacity in month $m$ (the sum over its hours of the capped
+LP's capacity duals, g per kW). The cost-minimising schedule satisfies
+$D\cdot10^{6}/p\in\partial v_m(P_m)$ for every month with $1<P_m<\text{rating}$, and $P_m=1$
+(flat load) whenever $v_m(1^+)<D\cdot10^{6}/p$. The carbon-only schedule buys its headroom at the
+average price $12Dh/(8.76\cdot10^{-3}S(h))$ dollars per tonne.
+\end{proposition}
+\emph{Proof sketch.} $P_m$ enters the LP only through $x_t\le P_m$ ($t\in m$) and the objective
+term $DP_m$; stationarity in $P_m$ equates $D$ with the sum of those constraints' multipliers,
+which are $p\cdot10^{-6}$ times the carbon duals of capacity (envelope theorem). The second claim is
+the case where the subgradient at $P_m=1$ lies below $D\cdot10^{6}/p$.\qed
+
+\emph{Evidence.} 123 zones (2022, $\varphi=0.5$, 24\,h slack, Google-real rating $+43\%$). The
+carbon-only schedule raises the billed peak to the rating in every month, and at $D=\$15$ that
+headroom costs a median \$641 per tonne saved (interquartile \$410--1{,}297); it is under the
+\$190 SCC in 1 zone of 123 (52 at $D=\$5$). An operator that minimises its bill plus carbon at
+the SCC keeps a pooled 72\%, 41\%, 23\% and 6\% of the carbon-only saving at $D=\$5$, 10, 15
+and 25 (zone medians 53\%, 18\%, 7\%, 2\%); at the old \$51 SCC it keeps at most 2\% from
+$D=\$10$ (Figure~\ref{fig:bill}). Check: in the 805 zone-months with an interior peak, the plain
+capped LP's monthly capacity dual at the chosen peak is a median 0.99 of $D\cdot10^6/p$ (69\% within 5\%; the
+rest sit on a kink of the piecewise-linear $v_m$). With the Google PowerData2019 weekly shape
+laid on local time (47 hub zones), the load's own valleys under its natural monthly peak
+($1.039\times$ mean) are \emph{bill-neutral} headroom: they keep a median 22\% of the
+carbon-only saving, and the water-filling law at the same headroom predicts 22\% ($r=0.99$). A
+pure bill minimiser ($p=0$) spends the flexibility on its own peak instead, cutting the billed
+peak to $1.017$ and raising emissions in 35 of 47 zones. The virtual battery also arbitrages
+month lengths: it carries up to $s\varphi$ of backlog over a month boundary and lowers a short
+month's billed peak by $s\varphi/(24\cdot28)$.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_demand_charge.pdf}
+\caption{Left: price per tonne of the headroom used by the carbon-only schedule under a
+\$15/kW-month demand charge, 123 zones (2022); dashed: US SCC. Right: share of the carbon-only
+saving kept (pooled) by an operator minimising bill plus carbon cost, by carbon price and demand
+charge.}
+\label{fig:bill}
+\end{figure}
+The fault lies with the tariff, not with shifting. A demand charge recovers the cost of
+distribution capacity, and an all-hours maximum bills a midday peak as if it were the evening
+one. A revenue-equal \emph{peak-window} charge (the same \$/kW-month on the monthly maximum
+between 16:00 and 21:00 local) leaves the clean hours unbilled: at the SCC the operator then keeps
+a median 81\% of the carbon-only saving against 3\% under the all-hours charge (47 hub zones,
+Google shape; higher in all 45 with a saving). Coincident-peak tariffs~\cite{liu2013data} and
+Germany's reform of its band-load grid-fee discount, whose 7{,}000 full-load-hour threshold
+penalises any peak above the mean~\cite{bundesnetzagentur2025festlegungsverfahren}, are the same
+lever. Demand-charge management for data centres~\cite{xu2014reducing} and carbon-aware shifting
+have been studied apart; Proposition~\ref{prop:bill} prices one in the units of the other:
+carbon-aware shifting at scale needs either a carbon price near \$600/t or a tariff that stops
+billing clean-hour peaks.
+% Numbers: results/demand_charge_*.csv (F51); tests/test_demand_charge.py; scripts/demand_charge_experiments.py.
 
 \subsection{Metric: A Rate Is a Subsidy}
 \label{sec:rate}
@@ -1170,6 +1230,7 @@ Investment (\S\ref{sec:counterfactual}) & $\mathrm{LR}\ge\mathrm{SR}-N^*\Delta K
 Crowd-in (\S\ref{sec:crowdin}) & $\Delta\mathrm{SOL}\approx\frac{h}{\varphi}\frac{\overline{\mathrm{sol}}}{\overline{\mathrm{sol}}_{\mathcal B}}$ per kWh & value is in what gets built \\
 Hardware (\S\ref{sec:idle}) & pays iff $p_0<v/(v+\bar c)$ & shift onto capacity that sleeps \\
 Money (\S\ref{sec:mac}) & MAC $=\kappa/(8.76\cdot10^{-3}v)$ & use the battery, never buy it \\
+Bill (\S\ref{sec:bill}) & $D\cdot10^6/p\in\partial v_m(P_m)$ & bill the peak window, not the max \\
 Attribution (\S\ref{sec:attribution}) & $S=\varphi\partial_\varphi S+h\partial_hS$ & credit the capacity \\
 Signal (\S\ref{sec:signal}) & kept $=\rho$, confirmed $=\beta$ & report $\rho$ to a second signal \\
 Code (\S\ref{sec:ordinal}) & order only; ties cost $\propto4^{-b}$ & fixed gram bands, not daily ranks \\

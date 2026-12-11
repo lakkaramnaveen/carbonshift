@@ -1,0 +1,6 @@
+check,n,stat,value
+"envelope: monthly capacity dual / (D/p), interior zone-months",805,median ratio,0.9889738133333332
+"envelope: monthly capacity dual / (D/p), interior zone-months",805,share within 5%,0.6881987577639752
+"bill-neutral share, LP with Google shape",45,median,0.22115849311181712
+"bill-neutral share, closed-form law (flat, same headroom)",45,median,0.2206506644474072
+"bill-neutral share, LP vs law",45,Pearson r,0.9899945417285062

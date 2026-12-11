@@ -90,6 +90,11 @@ EXTRA = [
     "I. Bojinov, D. Simchi-Levi, J. Zhao. Design and Analysis of Switchback Experiments. Management Science 69(7), 3759-3777, 2023.",
     "W. Jiang, O. Huber, M. C. Ferris, L. Roald. Can Carbon-Aware Electric Load Shifting Reduce Emissions? An Equilibrium-Based Analysis. arXiv:2504.07248, 2025.",
     "M. Fowlie, C. Wolfram, P. Baylis, C. A. Spurlock, A. Todd-Blick, P. Cappers. Default Effects and Follow-On Behaviour: Evidence from an Electricity Pricing Program. Review of Economic Studies 88(6), 2886-2934, 2021.",
+    # F51 (the bill sets the cap: demand charges)
+    "H. Xu, B. Li. Reducing Electricity Demand Charge for Data Centers with Partial Execution. ACM e-Energy, 2014.",
+    "J. McLaren, S. Mullendore, N. Laws, K. Anderson. Identifying Potential Markets for Behind-the-Meter Battery Energy Storage: A Survey of U.S. Demand Charges. NREL Technical Report NREL/TP-6A20-68963, 2017.",
+    "Z. Liu, A. Wierman, Y. Chen, B. Razon, N. Chen. Data Center Demand Response: Avoiding the Coincident Peak via Workload Shifting and Local Generation. ACM SIGMETRICS, 2013.",
+    "Bundesnetzagentur. Festlegungsverfahren zur Allgemeinen Netzentgeltsystematik Strom (AgNes), Beschlusskammer 4. Bundesnetzagentur, 2025.",
 ]
 
 CONFERENCES = ("EuroSys", "e-Energy", "ASPLOS", "Middleware", "BuildSys", "SIGMETRICS", "FOCS", "HotCarbon",
