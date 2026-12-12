@@ -1,0 +1,23 @@
+check,value
+"DP vs MILP, 200 random instances, max relative gap",1.19645e-15
+"lazy uses the fewest runs (interval stabbing), all instances",1
+lazy energy share lam=0.005952 s=1: simulated / renewal law,1.00272
+lazy energy share lam=0.005952 s=4: simulated / renewal law,1.00254
+lazy energy share lam=0.005952 s=12: simulated / renewal law,1.01263
+lazy energy share lam=0.005952 s=24: simulated / renewal law,1.01172
+lazy energy share lam=0.04167 s=1: simulated / renewal law,1.00054
+lazy energy share lam=0.04167 s=4: simulated / renewal law,1.00428
+lazy energy share lam=0.04167 s=12: simulated / renewal law,1.01072
+lazy energy share lam=0.04167 s=24: simulated / renewal law,1.01077
+lazy energy share lam=0.1667 s=1: simulated / renewal law,1.00401
+lazy energy share lam=0.1667 s=4: simulated / renewal law,1.00909
+lazy energy share lam=0.1667 s=12: simulated / renewal law,1.01022
+lazy energy share lam=0.1667 s=24: simulated / renewal law,1.0038
+lazy energy share lam=1 s=1: simulated / renewal law,0.997464
+lazy energy share lam=1 s=4: simulated / renewal law,0.999142
+lazy energy share lam=1 s=12: simulated / renewal law,0.998652
+lazy energy share lam=1 s=24: simulated / renewal law,0.998094
+lazy energy share lam=4 s=1: simulated / renewal law,0.998503
+lazy energy share lam=4 s=4: simulated / renewal law,0.998744
+lazy energy share lam=4 s=12: simulated / renewal law,0.998743
+lazy energy share lam=4 s=24: simulated / renewal law,0.998597

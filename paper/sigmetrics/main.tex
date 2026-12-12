@@ -497,24 +497,7 @@ part of the error costs nothing, however large. By Proposition~\ref{prop:rho} wi
 forecast and $B$ the truth, the share kept is close to $\rho$, the correlation of the forecast's
 and the truth's within-day shapes. Value is a correlation of shapes; MAPE is an error of levels.
 
-\emph{Evidence.} 120 zones with a varying signal, six day-ahead forecasters issued at midnight
-from past data only (yesterday; last week; the 28-day hour-of-day mean, a clock; a least-squares
-model on those three and the last observed hour, fitted to minimise squared error; the same
-inputs fitted to the within-day \emph{deviations}, a decision-focused
-objective~\cite{elmachtoub2022smart}; and that shape forecast with its level set to zero),
-trained on 2020 and scored on 2021--22 ($\varphi=0.5$, daily blocks, $+42\%$). Between 48\% and
-74\% of each forecaster's squared error is level error (medians). The accurate least-squares
-model has the lowest MAPE (8.5\%) and keeps 71\%; the clock has 12.2\% MAPE, worse in 98\% of
-zones, yet keeps 73\% and beats it in two zones of three. The lowest-MAPE forecaster is the most
-valuable in only 29\% of zones. The shape forecast keeps 72\% at 8.5\% MAPE; with its level
-removed its MAPE is 100\% and it keeps exactly the same 72\%. Across zones and forecasters the
-kept share follows $0.93\rho+0.08$ ($R^2=0.95$, Spearman 0.98), while its Spearman correlation
-with MAPE is $-0.56$ and with RMSE $-0.32$. Training on 2021 and scoring 2022 changes no number
-by more than 0.03. A rolling 24\,h-slack LP (24 zones), where work may cross midnight and the
-level jump between consecutive day-ahead forecasts therefore matters, still ranks the clock (0.60)
-with the least-squares model (0.61) and far above persistence (0.49), but the level-free shape
-forecast (0.59) there beats the levelled one (0.55): level invariance is a within-window
-property.
+\emph{Evidence} (Appendix~\ref{app:ev-forecast}). On 120 zones (trained 2020, scored 2021--22) 48--74\% of each forecaster's squared error is level error; a free hour-of-day clock has the worse MAPE in 98\% of zones yet beats the lowest-MAPE fitted model in two zones of three, and the kept share follows $0.93\rho+0.08$ ($R^2=0.95$) while its Spearman correlation with MAPE is only $-0.56$.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_forecast_value.pdf}
@@ -834,7 +817,7 @@ procured to a fixed target rather than by entry, there is no crowd-in.
 The battery of Theorem~\ref{thm:battery} is free to use but not free to build, keep or wait for.
 This section collects five limits that bound it from outside the grid, one subsection each, each
 with a closed form and a one-line rule (Table~\ref{tab:boundaries}): the knob it is (deferral, not
-speed), the delay its users pay, the standby power of the spare capacity it needs, its price in
+speed), the work it can skip, the delay its users pay, the standby power of the spare capacity it needs, its price in
 money (to build, and on the bill to use), and the metric it is judged by. Long evidence paragraphs give the headline numbers; the per-zone tables are in the
 repository's results files named in each subsection.
 
@@ -855,6 +838,57 @@ saving is second order in the signal's variation, while deferral's is first orde
 against 14.6\% for deferral, and the two savings scale as $\mathrm{CV}^{1.99}$ and $\mathrm{CV}^{1.06}$.
 The carbon knob is \emph{when}, not \emph{how fast}.
 % Numbers: results/smoothknob_*.csv (F29); tests/test_smoothknob.py.
+
+\subsection{Work: Slack Cuts Work}
+\label{sec:coalesce}
+Every model so far, ours included, fixes a job's energy: slack can only \emph{move} it. Much
+data-centre work is \emph{superseding}: a CI build of the branch head, a cache or index rebuild, a
+model refresh, a dashboard recompute. A run processes the current state, so it serves every trigger
+pending before it, and slack can also \emph{skip} work. Let a trigger in hour $a$ need a run in
+$[a,a+s]$, and let a run cost $e_0$ (superseding) plus $e_1$ per trigger served.
+\begin{proposition}[Debounce first]\label{prop:coalesce}
+(i) The carbon-optimal run set is a lot-sizing programme in the sense of Wagner and
+Whitin~\cite{wagner1958dynamic} with the grid's intensity as a time-varying setup cost,
+$F(t)=e_0c_t+\min_{t'\in[L(t),t-1]}\{F(t')+e_1c_t(N_t-N_{t'})\}$, where $N$ counts triggers and
+$L(t)$ is the last trigger hour before $t-s$. (ii) The carbon-blind \emph{debounce}, which runs $s$
+hours after the oldest pending trigger, uses the fewest runs (greedy interval stabbing). With Poisson
+triggers at rate $\lambda$ per hour its energy share is $1/(\lambda(s+1/p))$, $p=1-e^{-\lambda}$,
+which tends to $1/(1+\lambda s)$. (iii) For fully superseding work, coalescing beats a timing saving $\tau(s)$ iff
+$\lambda s>\tau/(1-\tau)$.
+\end{proposition}
+\emph{Proof sketch.} (i) Every pending trigger is served by the next run, so a schedule is fixed by
+its run set. Two consecutive runs $t'<t$ are feasible iff no trigger in $(t',t-s)$ is left uncovered,
+which gives the recursion. (ii) Debounce is the earliest-deadline greedy for stabbing intervals
+of equal length. A renewal cycle is a geometric wait for the first trigger hour (mean $1/p$) plus $s$.
+(iii) Debounce keeps $1/(1+\lambda s)$ of the energy, and timing keeps $1-\tau$.\qed
+
+\emph{Evidence.} 123 zones, 2020--22, three seeds, fully superseding work, medians. The DP matches an
+independent MILP to $10^{-15}$, and the renewal law matches 20-year simulations within 1.3\%. With daily
+triggers and $s=24$\,h, timing alone (the standard carbon-aware scheduler) saves 14.8\%. The
+carbon-blind debounce saves \textbf{50.3\%}, and the optimum saves 56.1\% with exactly the debounce's number of runs.
+The intuitive carbon-aware coalescer, which runs at the cleanest hour of the oldest trigger's window,
+saves 43.6\% and \emph{loses to the blind debounce in 82\% of zones}. A clean hour pulls the run
+early and forfeits the triggers that arrive afterwards (66\% of runs kept against 50\%). With hourly
+triggers and $s=4$\,h the savings are 4.9\% (timing), 82.1\% (debounce) and 68.8\% (greedy). Timing wins only when
+triggers are rarer than every 77\,h ($s=4$) or 139\,h ($s=24$). On the EIA-930 marginal signal, where
+timing is worth up to 40\%, the thresholds are 17\,h and 36\,h, and daily triggers still give debounce 49\%
+against timing 39\% (optimum 66\%). Clustered workday triggers and half-superseding work ($e_0=0.5$)
+keep the ordering. Per-job carbon-aware CI deferral reports 4--6\%~\cite{classen2024carbonawareness}.
+Software engineering batches tests to save executions~\cite{najafi2019bisecting}, and green
+lot-sizing adds carbon \emph{caps}~\cite{absi2013lot}. To our knowledge, no prior work prices the
+two dividends of slack against each other.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_coalesce.pdf}
+\caption{Superseding work, 123 zones (2020--22, medians). Left: emissions saved against
+run-on-arrival as a function of the mean time between triggers, for slack $s=4$ and 24\,h.
+Right: the energy cut by skipped runs against the timing-only saving ($s=24$\,h).}
+\label{fig:coalesce}
+\end{figure}
+For superseding work, debounce first and let the carbon signal choose only among minimum-run
+schedules. Skipped runs are a real cut in energy, not a move, so this dividend escapes both the
+objection that a shifted kWh is only moved onto other consumers and the storage competition of \S\ref{sec:twobatteries}.
+% Numbers: results/coalesce_*.csv (F52); tests/test_coalesce.py; scripts/coalesce_experiments.py.
 
 \subsection{Users: The Price of Patience}
 \label{sec:patience}
@@ -1208,7 +1242,7 @@ A power-capped flexible workload is a lossless battery with energy $s\varphi$, d
 $\varphi$ and charge power $h$, and water-filling solves it in closed form. The theory explains
 why shifting keeps about half its ideal saving at real headroom, why a UPS barely helps, and
 what a kilowatt of capacity is worth. Its boundaries are as sharp as its core
-(Table~\ref{tab:boundaries}): the battery is the \emph{when} knob, not the \emph{how fast}; grid
+(Table~\ref{tab:boundaries}): the battery is the \emph{when} knob, not the \emph{how fast}, and for superseding work slack is worth more as runs skipped than as hours chosen; grid
 storage competes it away; its long-run value is in what gets built, batteries out and solar in, and where solar is built by entry the solar term dominates; it needs capacity that sleeps; it is never worth building; most of
 its output is the operator's capacity; and its size depends on the methodology of the signal
 far more than its timing does; its decision needs only a few bits of order, provided they are
@@ -1225,6 +1259,7 @@ by-product of capacity a facility already owns, to be used and reported honestly
 Boundary & Closed form & Rule \\
 \midrule
 Knob (\S\ref{sec:knob}) & $1-\Mp_p(c)/\Mp_1(c)$, $O(\mathrm{CV}^2)$ & shift \emph{when}, not \emph{how fast} \\
+Work (\S\ref{sec:coalesce}) & runs $\to1/(1+\lambda s)$; wins iff $\lambda s>\tau/(1-\tau)$ & debounce first, then time \\
 Grid (\S\ref{sec:twobatteries}) & value $\to(1-\eta)\times$ today & storage competes it away \\
 Investment (\S\ref{sec:counterfactual}) & $\mathrm{LR}\ge\mathrm{SR}-N^*\Delta K$ & storage out: report storage avoided \\
 Crowd-in (\S\ref{sec:crowdin}) & $\Delta\mathrm{SOL}\approx\frac{h}{\varphi}\frac{\overline{\mathrm{sol}}}{\overline{\mathrm{sol}}_{\mathcal B}}$ per kWh & value is in what gets built \\
@@ -1495,6 +1530,27 @@ it by at most 5\,g and their measured saving stays within 0.19\,pp. Under the te
 regression even the clean MEF is confounded by solar ramps (bins from $-546$ to $1{,}468$\,g/kWh),
 crediting renewable-following fleets with 1.5--7.8\% savings where the truth is $-1.2$ to
 $+0.4\%$, and a state-following fleet moves it by a further 28--110\,g/kWh.
+
+\subsection{Evidence for \S\ref{sec:forecast}: Forecasts}
+\label{app:ev-forecast}
+120 zones with a varying signal, six day-ahead forecasters issued at midnight
+from past data only (yesterday; last week; the 28-day hour-of-day mean, a clock; a least-squares
+model on those three and the last observed hour, fitted to minimise squared error; the same
+inputs fitted to the within-day \emph{deviations}, a decision-focused
+objective~\cite{elmachtoub2022smart}; and that shape forecast with its level set to zero),
+trained on 2020 and scored on 2021--22 ($\varphi=0.5$, daily blocks, $+42\%$). Between 48\% and
+74\% of each forecaster's squared error is level error (medians). The accurate least-squares
+model has the lowest MAPE (8.5\%) and keeps 71\%; the clock has 12.2\% MAPE, worse in 98\% of
+zones, yet keeps 73\% and beats it in two zones of three. The lowest-MAPE forecaster is the most
+valuable in only 29\% of zones. The shape forecast keeps 72\% at 8.5\% MAPE; with its level
+removed its MAPE is 100\% and it keeps exactly the same 72\%. Across zones and forecasters the
+kept share follows $0.93\rho+0.08$ ($R^2=0.95$, Spearman 0.98), while its Spearman correlation
+with MAPE is $-0.56$ and with RMSE $-0.32$. Training on 2021 and scoring 2022 changes no number
+by more than 0.03. A rolling 24\,h-slack LP (24 zones), where work may cross midnight and the
+level jump between consecutive day-ahead forecasts therefore matters, still ranks the clock (0.60)
+with the least-squares model (0.61) and far above persistence (0.49), but the level-free shape
+forecast (0.59) there beats the levelled one (0.55): level invariance is a within-window
+property.
 
 \subsection{Evidence for \S\ref{sec:patience}: The Price of Patience}
 \label{app:ev-patience}

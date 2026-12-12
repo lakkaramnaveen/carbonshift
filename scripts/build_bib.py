@@ -95,6 +95,11 @@ EXTRA = [
     "J. McLaren, S. Mullendore, N. Laws, K. Anderson. Identifying Potential Markets for Behind-the-Meter Battery Energy Storage: A Survey of U.S. Demand Charges. NREL Technical Report NREL/TP-6A20-68963, 2017.",
     "Z. Liu, A. Wierman, Y. Chen, B. Razon, N. Chen. Data Center Demand Response: Avoiding the Coincident Peak via Workload Shifting and Local Generation. ACM SIGMETRICS, 2013.",
     "Bundesnetzagentur. Festlegungsverfahren zur Allgemeinen Netzentgeltsystematik Strom (AgNes), Beschlusskammer 4. Bundesnetzagentur, 2025.",
+    # F52 (slack cuts work: coalescing superseding work)
+    "H. M. Wagner, T. M. Whitin. Dynamic Version of the Economic Lot Size Model. Management Science 5(1), 89-96, 1958.",
+    "N. Absi, S. Dauzere-Peres, S. Kedad-Sidhoum, B. Penz, C. Rapine. Lot Sizing with Carbon Emission Constraints. European Journal of Operational Research 227(1), 55-61, 2013.",
+    "H. Classen, J. Thierfeldt, J. Tochman-Szewc, P. Wiesner, O. Kao. Carbon-Awareness in CI/CD. ICSOC 2023 Workshops, LNCS, Springer, 2024.",
+    "A. Najafi, P. C. Rigby, W. Shang. Bisecting Commits and Modeling Commit Risk During Testing. ACM ESEC/FSE, 2019.",
 ]
 
 CONFERENCES = ("EuroSys", "e-Energy", "ASPLOS", "Middleware", "BuildSys", "SIGMETRICS", "FOCS", "HotCarbon",
@@ -120,7 +125,7 @@ def read_refs(path: Path) -> list[str]:
 
 
 def parse(ref: str) -> dict:
-    parts = [p.strip() for p in re.split(r"(?<=[a-z0-9\)\]'])\.\s+(?=[A-Z0-9\"'])", ref.strip()) if p.strip()]
+    parts = [p.strip() for p in re.split(r"(?:(?<=[a-z0-9\)\]'])|(?<=/CD))\.\s+(?=[A-Z0-9\"'])", ref.strip()) if p.strip()]
     authors = parts[0] if parts else ref
     title = parts[1] if len(parts) > 1 else ""
     rest = ". ".join(parts[2:]).rstrip(".")

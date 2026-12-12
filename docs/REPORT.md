@@ -1072,6 +1072,33 @@ Every capped result in this report treats the electrical rating as the cap and t
 
 ![Demand charges](../figures/demand_charge.png)
 
+## 5ae. Slack cuts work: coalescing superseding work (F52)
+
+Every model in this report, like Sukprasert et al., treats a job's energy as fixed: slack can only move it in time. Much data-centre work is *superseding*. A CI build of the branch head, a cache or index rebuild, a model refresh on the latest data and a dashboard recompute all process the *current* state, so one run serves every trigger that arrived before it. Slack then has two dividends: cleaner hours (timing) and fewer runs (coalescing).
+
+**Model.** A trigger in hour a must be covered by a run in [a, a+s]. A run costs e0 (the superseding part) plus e1 per trigger served (the additive part), with e0 + e1 = 1. The offline optimum is a Wagner-Whitin lot-sizing dynamic programme with the grid's carbon intensity as a time-varying setup cost. It matches an independent MILP to 1e-15 on 200 random instances.
+
+**Laws.**
+1. The carbon-blind debounce (run s hours after the oldest pending trigger) is the greedy rule for minimum interval stabbing, so it uses the fewest runs.
+2. Its energy share is 1/(λ(s+1/p)) with p = 1 - e^-λ (renewal law), which tends to 1/(1+λs). It matches 20-year simulations within 1.3%.
+3. Coalescing beats a timing saving τ(s) iff λs > τ/(1-τ).
+
+| Electricity Maps, 123 zones, 2020-22, superseding work (medians) | timing only | debounce (carbon-blind) | greedy carbon-aware coalescing | optimum |
+|---|---|---|---|---|
+| triggers daily, s = 24 h | 14.8% | 50.3% | 43.6% (worse than debounce in 82% of zones) | 56.1% |
+| triggers hourly, s = 4 h | 4.9% | 82.1% | 68.8% (worse in 100%) | 82.5% |
+| triggers weekly, s = 24 h | 14.7% | 13.3% | 21.4% | 25.4% |
+
+The intuitive carbon-aware coalescer runs at the cleanest hour of the window. That forfeits every trigger arriving after the run: it keeps 66% of runs where the debounce keeps 50%. The optimum uses exactly the debounce's minimum number of runs and adds 0.03-6 pp of timing once triggers are at least daily.
+
+Timing beats coalescing only for triggers rarer than every 77 h (s = 4) or 139 h (s = 24) on the average signal. On the EIA-930 marginal signal (47 BAs, 2022) the thresholds are 17 h and 36 h, because timing is worth up to 40% there. Even so, daily triggers with 24 h slack give debounce 49% against timing 39%, with an optimum of 66%. Robustness:
+- workday-clustered triggers: 54% vs 13%;
+- half-superseding work: optimum 55% vs timing 15% at hourly triggers.
+
+**Rule.** For superseding work, debounce first. Let the carbon signal choose only among minimum-run schedules, and never let a clean hour pull a run earlier. Coalescing is a real cut in energy, so it escapes the incidence critique (F28) and storage competition (F32) that limit temporal shifting.
+
+Files: `results/coalesce_*.csv`, `figures/coalesce.png`, `src/carbonshift/coalesce.py`, `tests/test_coalesce.py`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.
