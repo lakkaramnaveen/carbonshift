@@ -33,6 +33,9 @@ EXTRA = [
     "L. A. Barroso, U. Holzle. The Case for Energy-Proportional Computing. IEEE Computer 40(12), 33-37, 2007.",
     "N. Bashir, V. Gohil, A. Belavadi Subramanya, M. Shahrad, D. Irwin, E. Olivetti, C. Delimitrou. The Sunk Carbon Fallacy: Rethinking Carbon Footprint Metrics for Effective Carbon-Aware Scheduling. ACM SoCC, 542-551, 2024.",
     "H. Tropgen, R. Schone, T. Ilsche, D. Hackenberg. 16 Years of SPEC Power: An Analysis of x86 Energy Efficiency Trends. IEEE Cluster Workshops, 2024.",
+    # F53 (pausing is level-crossing)
+    "A. Lechowicz, N. Christianson, J. Zuo, N. Bashir, M. Hajiesmaili, A. Wierman, P. Shenoy. The Online Pause and Resume Problem: Optimal Algorithms and An Application to Carbon-Aware Load Shifting. Proc. ACM Meas. Anal. Comput. Syst. (SIGMETRICS) 7(3), 2023.",
+    "S. O. Rice. Mathematical Analysis of Random Noise. Bell System Technical Journal 23(3), 282-332, 1944.",
     # F34 (price of a shifted tonne)
     "U.S. Environmental Protection Agency. Report on the Social Cost of Greenhouse Gases: Estimates Incorporating Recent Scientific Advances. EPA report, 2023.",
     "Bloomberg New Energy Finance. Energy Storage Systems Cost Survey 2025. BNEF report, 2025.",

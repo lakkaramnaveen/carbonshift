@@ -1099,6 +1099,31 @@ Timing beats coalescing only for triggers rarer than every 77 h (s = 4) or 139 h
 
 Files: `results/coalesce_*.csv`, `figures/coalesce.png`, `src/carbonshift/coalesce.py`, `tests/test_coalesce.py`.
 
+## 5af. Pausing is level-crossing: suspend/resume with a checkpoint cost (F53)
+
+Sukprasert et al. value interruptibility with free, unlimited suspend/resume: a J-hour job runs in the J cleanest hours of its window (J + S hours), and the paper reports an extra 43 g per job-hour over deferral for a 168 h job with a year's slack. Real pauses cost a checkpoint, a restore and a warm-up. The free optimum is a *threshold set* {t : c_t ≤ θ}, so the number of blocks it runs in is the number of times the hourly signal falls through θ inside the window, a level-crossing count.
+
+**Laws.**
+1. *Rice law.* For a stationary Gaussian signal with lag-1 correlation ρ, the free optimum's expected block count is q + (W-1)·P(X_t > u ≥ X_{t+1}), with q = J/W and u = Φ⁻¹(q) (discrete Rice formula, 1944).
+2. *Envelope law.* If each resume after the first start costs κ hours of the job's power at the resume hour, the optimal emissions C*(κ) are a minimum of affine functions of κ. They are therefore concave, with slope equal to the optimum's resume emissions. The bonus over deferral is convex and decreasing in κ, and the first minutes of overhead remove the cheapest pauses.
+
+| 123 zones, 2022 | 6 h job, 24 h slack | 24 h, 24 h | 24 h, 168 h | 168 h, 168 h | 168 h, 1 year |
+|---|---|---|---|---|---|
+| bonus over deferral (pooled, % of baseline) | 0.8% | 5.0% | 8.1% | 6.6% | 11.5% (42.5 g/job-h) |
+| blocks of the free optimum (median) | 1.9 | 3.7 | 5.9 | 16.8 | 33.4 |
+| Rice prediction (median) | 1.6 | 3.5 | 5.7 | 18.5 | n/a |
+| bonus kept at 5 / 15 / 60 min overhead (pooled) | 44 / 15 / 2% | 89 / 74 / 36% | 89 / 74 / 39% | 92 / 80 / 52% | 93 / 82 / 57% |
+| overhead that halves the bonus (median) | 4 min | 32 min | 32 min | 64 min | over 1 h |
+| bonus kept with at most 2 / 4 blocks (median) | 93 / 100% | 86 / 99.5% | 68 / 97% | 48 / 73% | n/a |
+
+Most pauses chase hour-to-hour jitter: a 15-min overhead removes 53-61% of the resumes and keeps 74-80% of the bonus for 24-168 h jobs. Linearising the bonus at κ = 0 underestimates its half-life 2.5-4x, which is the convexity of the envelope law. The Rice formula uses only the window variance and lag-1 correlation, and is within a median 7-15% of the exact count per zone (cross-zone correlation 0.63-0.71).
+
+**Checks.** The DP's limits reproduce temporal.py's interruptible (κ = 0) and deferral (K = 1, κ → ∞) bounds to 5e-8. The DP matches a MILP and brute force in the tests, and forward and backward DPs agree. A finite difference confirms the envelope slope (median relative error 1.7e-12). Sukprasert's 43 g reproduces as 42.5 g.
+
+**Rule.** Interruptibility is a *pause budget*, not a binary property. Give jobs of up to a day one extra block per daily trough (two blocks keep 86-93%), and give jobs of a few hours none: their bonus is under 1% and disappears at minutes of overhead. The long-slack bonus is robust: 57% survives a 1 h overhead, with 6 blocks instead of 33. *Limitations:* the overhead is a swept parameter, not a measured one. Lost work between checkpoints is not modelled. The signal is the average signal on uncapped single jobs.
+
+Files: `results/pause_*.csv`, `figures/pause.png`, `src/carbonshift/pause.py`, `tests/test_pause.py`, `scripts/pause_experiments.py`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.
