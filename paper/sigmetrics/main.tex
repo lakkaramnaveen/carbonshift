@@ -1187,6 +1187,76 @@ and on the days the grid most needs relief the whole day is dirty, so ``grid-fri
 carbon-aware'' fails exactly when it matters; reliability needs an explicit event override.
 % Numbers: results/event_habit_*.csv (F48); tests/test_event_habit.py; scripts/event_habit_experiments.py.
 
+\subsection{Grid: Edges and Plateaus}
+\label{sec:ramp}
+Every result so far is an energy result: it counts kWh per hour and is blind to how the draw moves
+between hours. The optimum it produces is bang-bang. Under water-filling the flexible work runs
+at its full rate $r=\varphi+h$ in the cleanest hours and not at all in the rest
+(Section~\ref{sec:waterfill}), so a facility that follows an hourly signal moves its whole flexible
+range at the top of an hour (a median 4.7 steps a day, 2.7 of them full-range; every zone has
+full-range steps), and every facility that follows the same signal moves in the same minute.
+The grid sees MW per minute; the carbon is earned in MWh. Grid operators already treat
+synchronised large-load swings as a reliability risk: NERC's 2025 Level~2 alert asks for
+operational load ramp limits~\cite{corporation2025level,corporation2025characteristics}, and
+Continental Europe's hourly schedule steps already cause deterministic frequency deviations at
+the top of the hour~\cite{electricity2019report,kruse2021exploring}.
+\begin{proposition}[Ramp-cost law and dithering]\label{prop:ramp}
+Let a carbon-optimal hourly schedule step by $\delta$ at a boundary between hours with intensities
+$c_L,c_R$ whose days have water levels $\lambda_L,\lambda_R$, and let $A=|c_L-\lambda_L|$,
+$B=|c_R-\lambda_R|$. (a) Under a ramp limit $\rho r$ per hour the step becomes a ramp of duration
+$\tau=\delta/(\rho r)$; to first order (the ramp fits in its two hours and the day's marginal hour
+absorbs the energy) its optimal placement starts a fraction $B/(A+B)$ of $\tau$ early and costs
+\[
+\Delta E=\frac{\delta\tau}{2}\,\frac{AB}{A+B}=\frac{\delta^2\,H(A,B)}{4\rho r},
+\]
+$H$ the harmonic mean: linear in $\tau$, and zero for steps into the marginal hour. For a smooth
+signal crossing the water level with slope $c'$ the centred ramp costs $\delta c'\tau^2/24$, second order.
+(b) If each facility of a fleet that follows one signal shifts its switch times by an independent
+uniform offset in $[-\tau/2,\tau/2]$, the fleet's aggregate draw is exactly the centred ramp of
+duration $\tau$, and each facility's expected extra emission equals its cost
+$\delta\tau|c_R-c_L|/8\ge\Delta E$.
+\end{proposition}
+\emph{Proof sketch.} (a) A ramp that starts $a\tau$ before the boundary removes
+$\delta a^2\tau/2$ from the left hour and adds $\delta(1-a)^2\tau/2$ to the right one; the day's
+energy is restored in its marginal hour, at cost $A$ (resp.\ $B$) per unit. Minimising
+$a^2A+(1-a)^2B$ gives $a=B/(A+B)$. For a smooth signal $c_L,c_R\to\lambda$ at the crossing and the
+cost is the triangle $\int c'u\,d(u)\,du$. (b) The average of step functions with uniformly
+distributed jump times is the linear ramp; emissions are linear in the draw.\qed
+
+\emph{Evidence.} Exact ramp-limited optima (HiGHS LP, 5-minute grid, one week per month, 123
+zones, 2022, $\varphi=0.5$, $+20\%$) lose a median 0.39\% of the saving when a full swing must take
+15 minutes (90th percentile 0.65\%), 0.93\% for 30 minutes, 2.0\% for one hour (p90 3.2\%), 4.5\% for
+two and 10.8\% for four hours; on a smooth (interpolated) signal the loss is 0.11 / 0.35 / 1.1 /
+3.4 / 9.7\%, and $+50\%$ headroom gives the same picture (0.41\% at 15 minutes, 1.8\% at an hour).
+The closed form tracks the LP (median law/LP 1.08, 0.93 and 0.87 for 15, 30 and 60 minutes;
+Spearman 0.86--1.00) and under-predicts once ramps overlap their neighbours (0.65 at four hours).
+The grid side does not average out. A fleet spread evenly over the 26 Continental European zones
+moves 61\% of its whole flexible range in a single hour (62\% in 2020, 65\% in 2021; 99th percentile
+34\%), a fleet in the three hub zones DE, NL and FR 100\%, and one spread over 22 Eastern
+Interconnection BAs 50\%: zones share the sun. At $\varphi=0.5$ and $+20\%$, a Continental European
+carbon-aware fleet of 7.0\,GW mean load (4.3\,GW in the hubs) makes a top-of-hour step equal to
+the 3\,GW reference incident, the order of the EU's whole data-centre load
+(about 70\,TWh, i.e.\ 8\,GW, in 2024). Dithering is the cheap fix: 4,000 simulated facilities with
+uniform $\pm30$-minute offsets reproduce the centred one-hour ramp within 2.4\% of the range, cut
+the largest one-minute aggregate change from 100\% to 2.2\% of the range, and cost
+$0.262\pm0.003$ g per hour of mean load against $0.265$ for the centred ramp and $0.266$ from the
+closed form (Figure~\ref{fig:ramp}).
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{fig_ramp.pdf}
+\caption{Left: share of the carbon saving lost when a full on/off swing of the flexible load must
+take $\tau$ minutes (exact LP on the hourly step signal and on a smooth signal, medians and 90th
+percentiles over 123 zones; dotted: closed-form law). Right: the largest top-of-hour step of a
+carbon-aware fleet, as a share of its flexible range (2022, $+20\%$).}
+\label{fig:ramp}
+\end{figure}
+The carbon is in the plateaus and the grid risk is in the edges, so the two can be separated almost
+for free: a ramp limit of a quarter of an hour costs under half a percent of the saving and an hour
+about two percent, and a published signal should come with randomised switch minutes, the fleet-level
+twin of a ramp limit (and of the random tie-breaks of Section~\ref{sec:fleets}). A carbon-aware
+scheduler without one is an unpriced frequency event.
+% Numbers: results/ramp_*.csv (F54); tests/test_ramp.py; scripts/ramp_experiments.py.
+
 \section{Related Work}
 \textbf{Carbon-aware shifting.} Temporal and spatial shifting were bounded on these traces
 by~\cite{sukprasert2024on}; production systems shape load against day-ahead
@@ -1302,6 +1372,7 @@ Users (\S\ref{sec:patience}) & $D=\sum B_t/\sum a_t$, $S=\frac1T\sum B_t\Delta^-
 Deadline (\S\ref{sec:phase}) & kept $=a/(24-w)$ (reach law) & set the clock after the clean hours \\
 Metric (\S\ref{sec:rate}) & fill iff $(1-p_0)c_t<\lambda^*=\mathrm{SCI}$ & report grams next to any rate \\
 Product (\S\ref{sec:eventhabit}) & relief $=\varphi$ iff rank $>k$; kept $\ge1-\sum_{\mathcal E}S_d/\sum S_d$ & sell events and habit; override at peaks \\
+Ramp (\S\ref{sec:ramp}) & $\Delta E=\delta^2H(A,B)/(4\rho r)$; dither $=$ centred ramp & ramp-limit or dither every switch \\
 \bottomrule
 \end{tabular}
 \end{table}

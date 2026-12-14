@@ -36,6 +36,11 @@ EXTRA = [
     # F53 (pausing is level-crossing)
     "A. Lechowicz, N. Christianson, J. Zuo, N. Bashir, M. Hajiesmaili, A. Wierman, P. Shenoy. The Online Pause and Resume Problem: Optimal Algorithms and An Application to Carbon-Aware Load Shifting. Proc. ACM Meas. Anal. Comput. Syst. (SIGMETRICS) 7(3), 2023.",
     "S. O. Rice. Mathematical Analysis of Random Noise. Bell System Technical Journal 23(3), 282-332, 1944.",
+    # F54 (edges and plateaus: ramps of carbon-aware load)
+    "North American Electric Reliability Corporation. Characteristics and Risks of Emerging Large Loads. NERC Large Loads Task Force white paper, 2025.",
+    "North American Electric Reliability Corporation. Level 2 Alert: Large Load Interconnection, Study, Commissioning, and Operations. NERC alert, 2025.",
+    "ENTSO-E (European Network of Transmission System Operators for Electricity). Report on Deterministic Frequency Deviations. ENTSO-E report, 2019.",
+    "J. Kruse, B. Schafer, D. Witthaut. Exploring Deterministic Frequency Deviations with Explainable AI. IEEE SmartGridComm, 2021.",
     # F34 (price of a shifted tonne)
     "U.S. Environmental Protection Agency. Report on the Social Cost of Greenhouse Gases: Estimates Incorporating Recent Scientific Advances. EPA report, 2023.",
     "Bloomberg New Energy Finance. Energy Storage Systems Cost Survey 2025. BNEF report, 2025.",
@@ -128,7 +133,7 @@ def read_refs(path: Path) -> list[str]:
 
 
 def parse(ref: str) -> dict:
-    parts = [p.strip() for p in re.split(r"(?:(?<=[a-z0-9\)\]'])|(?<=/CD))\.\s+(?=[A-Z0-9\"'])", ref.strip()) if p.strip()]
+    parts = [p.strip() for p in re.split(r"(?:(?<=[a-z0-9\)\]'])|(?<=/CD)|(?<= AI))\.\s+(?=[A-Z0-9\"'])", ref.strip()) if p.strip()]
     authors = parts[0] if parts else ref
     title = parts[1] if len(parts) > 1 else ""
     rest = ". ".join(parts[2:]).rstrip(".")

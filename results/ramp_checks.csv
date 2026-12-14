@@ -1,0 +1,11 @@
+,value
+max_rel_err_saving_vs_waterfill,3.789561257387201e-05
+ce_max_step_sorted,0.6098901098901099
+ce_max_step_lp,0.6098901098901098
+dither_max_abs_gap_agg_vs_ramp,0.023666666666688645
+dither_max_agg_step_per_min,0.021750000000000037
+dither_max_raw_step_per_min,1.0
+dither_mean_extra,0.262476832440476
+dither_mc_se,0.002937218853643162
+dither_centred_law_unconstrained,0.26517708333349066
+dither_centred_law,0.265938988095238

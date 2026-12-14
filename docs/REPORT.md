@@ -1124,6 +1124,40 @@ Most pauses chase hour-to-hour jitter: a 15-min overhead removes 53-61% of the r
 
 Files: `results/pause_*.csv`, `figures/pause.png`, `src/carbonshift/pause.py`, `tests/test_pause.py`, `scripts/pause_experiments.py`.
 
+## 5ag. Edges and plateaus: the ramp a carbon-aware fleet puts on the grid (F54)
+
+Every carbon-aware result here, and in Sukprasert et al., is an *energy* result: it counts kWh per hour and does not see how the draw moves between hours. The optimum it produces is bang-bang. Under a power cap the flexible work runs at its full rate r = φ + h in the day's cleanest hours and not at all in the rest (water-filling, F21). A facility that follows an hourly signal therefore moves its whole flexible range at the top of an hour, and every facility that follows the same signal moves in the same minute. Grid operators already treat this as a reliability problem. NERC's 2025 Level 2 alert on large loads asks for operational load ramp limits. Continental Europe's hourly schedule steps already cause deterministic frequency deviations (DFDs) at the top of each hour (ENTSO-E; Kruse et al. 2021).
+
+**Laws.**
+1. *Ramp-cost law.* A step δ between hours with intensities c_L, c_R becomes, under a ramp limit ρr per hour, a ramp of duration τ = δ/(ρr). Let A = |c_L − λ_L| and B = |c_R − λ_R| be the two hours' distances to their day's water level, the marginal cost of energy on each side. Start the ramp a fraction a of τ early. It then removes δa²τ/2 from one hour and adds δ(1−a)²τ/2 to the other, and both are re-balanced at the water level. The best placement is a = B/(A+B), and it costs **ΔE = (δτ/2)·AB/(A+B) = δ²·H(A,B)/(4ρr)**, where H is the harmonic mean. The cost is linear in τ on the hourly step signal and zero for steps into the marginal hour. On a smooth signal both sides start at the water level and the centred cost is δc′τ²/24, which is second order.
+2. *Dithering law.* Suppose each facility of a fleet on one signal shifts its switch times by an independent uniform offset in [−τ/2, τ/2]. The fleet aggregate is then exactly the centred linear ramp of duration τ. Because emissions are linear in draw, each facility's expected extra emission is δτ|c_R − c_L|/8 (≥ ΔE). Randomising switch minutes is the fleet-level twin of a ramp limit.
+
+| 123 zones, 2022, φ = 0.5, +20% | 15 min | 30 min | 1 h | 2 h | 4 h |
+|---|---|---|---|---|---|
+| saving lost, hourly step signal (exact LP, median / p90) | 0.39 / 0.65% | 0.93 / 1.53% | 2.0 / 3.2% | 4.5 / 6.7% | 10.8 / 15.1% |
+| saving lost, smooth signal (median) | 0.11% | 0.35% | 1.1% | 3.4% | 9.7% |
+| saving lost at +50% headroom (median) | 0.41% | 0.89% | 1.8% | 4.0% | 9.8% |
+| closed-form law / LP (median) | 1.08 | 0.93 | 0.87 | 0.78 | 0.65 |
+
+Column = time allowed for a full on/off swing of the flexible load.
+
+| largest top-of-hour step, share of the fleet's flexible range (+20%) | 2020 | 2021 | 2022 | fleet mean load for a 3 GW step |
+|---|---|---|---|---|
+| one zone (DE) | 100% | 100% | 100% | 4.3 GW |
+| CE hubs DE / NL / FR, equal | 100% | 100% | 100% | 4.3 GW |
+| Continental Europe, 26 zones, equal | 62% | 65% | 61% | 7.0 GW |
+| US Eastern Interconnection, 22 BAs, equal | 54% | 49% | 50% | 8.6 GW |
+
+The hourly optimum makes a median 4.7 steps a day, 2.7 of them full-range, and every zone has full-range steps. The steps do not average out across a synchronous area, because the zones share the sun: 99th-percentile CE step 34% of the range. The EU's data-centre load was about 70 TWh in 2024 (IEA, via the European Commission), about 8 GW mean. At φ = 0.5 and +20%, a carbon-aware fleet of that size spread over CE would therefore step by more than Continental Europe's 3 GW reference incident.
+
+**Checks.** The hourly schedule reproduces the water-filling saving to 4e-5. An hourly LP (n = 1, no sorting) gives the same 61% CE step. The ramp-limited LP respects the limit, its cost is monotone in ρ, and the single-step law matches the LP to 5% in the tests. The law tracks the LP across zones (Spearman 0.86-1.00 up to 1 h) and under-predicts once ramps overlap their neighbours. Dithering: 4,000 simulated facilities with uniform ±30 min offsets reproduce the centred 1 h ramp within 2.4% of the range and cut the largest one-minute aggregate change from 100% to 2.2%. They cost 0.262 ± 0.003 g per hour of mean load, against 0.265 for the centred ramp computed directly and 0.266 from the closed form.
+
+**Rule.** The carbon is in the plateaus and the grid risk is in the edges, so the two can be separated almost for free. A 15-minute ramp limit costs under half a percent of the saving and an hour costs about 2%. A published carbon signal should come with randomised switch minutes, and a carbon-aware scheduler without a ramp limit is an unpriced frequency event.
+
+*Limitations.* The signal is hourly, so its sub-hour shape is modelled two ways (step, interpolated) rather than measured. Fleet weights are equal or hub-only, not real siting weights. The 3 GW comparison counts the step only, not the grid's frequency response. Ramps are limited within one-week blocks.
+
+Files: `results/ramp_*.csv`, `figures/ramp.png`, `src/carbonshift/ramp.py`, `tests/test_ramp.py`, `scripts/ramp_experiments.py`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.
