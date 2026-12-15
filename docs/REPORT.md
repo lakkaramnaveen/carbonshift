@@ -1158,6 +1158,34 @@ The hourly optimum makes a median 4.7 steps a day, 2.7 of them full-range, and e
 
 Files: `results/ramp_*.csv`, `figures/ramp.png`, `src/carbonshift/ramp.py`, `tests/test_ramp.py`, `scripts/ramp_experiments.py`.
 
+## 5ah. Beyond a day, slack buys a prophet's saving (F55)
+
+Sukprasert et al. measure the value of slack with hindsight: a job that arrives with a window of W hours runs in the window's cleanest hour, and the saving grows from 24 h of slack to a year. Beyond the daily cycle, what extra slack buys is a better draw from the weather. This section asks how much of that a real scheduler can reach.
+
+**Laws.**
+1. *Block decomposition (exact).* For a 1-hour job and a window of k days, the window's minimum is the minimum of its k daily troughs m_t, m_{t+24}, ..., where m_u = min c[u, u+24). The saving is therefore the one-day saving plus E[m_t − min_j m_{t+24j}]. The second term is an extreme-value statistic of the trough sequence.
+2. *Extreme-value law.* If troughs are Gaussian AR(1) (std σ_m, day-to-day correlation ρ), the beyond-day saving is σ_m · E[max of k AR(1) standard draws]. By Slepian's inequality, persistence pushes it below the iid value σ_m·e(k) ≈ σ_m√(2 ln k). So one-day statistics predict multi-day slack.
+3. *Prophet gap.* A causal scheduler with a perfect forecast of the next 24 h must still decide, each day, whether today's trough is the one. That is optimal stopping (Moser 1956). For AR(1) troughs the optimal rule is one threshold per remaining day, found by backward induction. What it reaches, as a share of the hindsight (prophet) value, falls as persistence rises.
+
+| 2022, 115 zones (2021 in brackets) | 2 d | 3 d | 7 d | 14 d | 30 d | 90 d |
+|---|---|---|---|---|---|---|
+| hindsight saving beyond the first day (median g/kWh; day: 53) | 11 | 19 | 36 | 48 | 63 | 89 |
+| beyond-day share kept, perfect 1-day forecast, optimal stopping (pooled) | 37% [36%] | 41% [39%] | **48% [45%]** | 54% [51%] | **59% [55%]** | **61% [60%]** |
+| same, with in-sample (oracle) AR(1) parameters | 39% | 43% | 51% | 56% | 60% | 63% |
+| beyond-day share kept, perfect 7-day forecast (heuristic rule) | – | – | – | 82% | 74% | 70% |
+| total hindsight saving kept, perfect 1-day forecast | 89% | 84% | 79% | 78% | 78% | 76% |
+| extreme-value law (AR(1)), R² / median ratio | 0.96 / 1.09 | 0.95 / 1.11 | 0.87 / 1.21 | 0.76 / 1.30 | 0.62 / 1.33 | 0.55 / 1.31 |
+
+Synthetic AR(1) troughs (Monte Carlo, optimal rule): the reachable share is 0.80 / 0.74 / 0.67 / 0.56 / 0.47 / 0.35 at ρ = 0 / 0.3 / 0.5 / 0.7 / 0.8 / 0.9 for a week, and 0.88 → 0.67 (ρ = 0.8) for 30 days. The median zone's trough correlation is 0.79, which gives 0.47; the real data give 0.48.
+
+**Checks.** The split reproduces `temporal.shift_one_zone`'s deferral bound to 4e-11 (DE, CAISO, IN-WE, GB; 7 and 30 days). The stopping recursion matches Moser's closed recursion for iid troughs and beats every two-level constant-threshold rule in the tests. The k = 2 AR(1) expected maximum matches √((1−ρ)/π). Spearman between law and exact is 0.90-0.99 at every window. The extreme-value law is good to a week but over-predicts longer windows by 19-33%, because real troughs have longer memory than AR(1) (weather regimes, seasons). The cruder effective-sample shortcut k_eff = 1 + (k−1)(1−ρ)/(1+ρ) does better there (R² 0.80-0.85), but under-predicts short windows by half. Treating days as iid fails (R² < 0.42).
+
+**Rule.** Report slack beyond a day as a range: the one-day saving is reachable with a day-ahead forecast, and the extra is roughly half reachable. Persistence, which makes carbon forecastable, is what hides the bottom of a clean spell. A scheduler cannot tell a good day from the start of a better week. Selling multi-day slack (flex SKUs with days of deadline) buys much less carbon than hindsight bounds say. Its value grows with forecast horizon, not with the slack itself.
+
+*Limitations.* Forecasts are perfect, so real errors widen the gap. Policies with a lookahead longer than a day are heuristic lower bounds, not the exact optimum. Jobs are 1 h and uncapped. Under a cap (F22) the virtual battery's horizon s·φ/h already makes long slack worth little.
+
+Files: `results/prophet_*.csv`, `figures/prophet.png`, `src/carbonshift/prophet.py`, `tests/test_prophet.py`, `scripts/prophet_experiments.py`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

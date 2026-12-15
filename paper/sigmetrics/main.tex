@@ -572,6 +572,44 @@ deadband, and never compare a measured present with a forecast future without re
 forecast to the measurement.
 % Numbers: results/replan_*.csv (F47); tests/test_replan.py; scripts/replan_experiments.py.
 
+\subsection{Forecasts Cannot Buy Hindsight: Slack Beyond a Day}
+\label{sec:prophet}
+The bounds of Sukprasert et al.~\cite{sukprasert2024on} grow with slack because a hindsight scheduler takes the
+cleanest hour of a longer window. Online deferral algorithms with worst-case thresholds exist~\cite{lechowicz2023the};
+what has not been measured is how much of the hindsight value \emph{beyond the daily cycle} a causal scheduler can
+reach when its short-term forecast is perfect.
+\begin{proposition}[Slack beyond a day is an extreme value]\label{prop:prophet}
+Let $m_u=\min_{u\le v<u+24}c_v$ be the trough of the 24 hours from $u$. (i) For a 1-hour job with a window of $k$ days,
+the hindsight saving is exactly $S_1+\mathbb E[m_t-\min_{j<k}m_{t+24j}]$, the one-day saving plus an extreme-value
+statistic of the trough sequence. (ii) If the troughs are stationary Gaussian AR(1) with standard deviation
+$\sigma_m$ and day-to-day correlation $\rho\ge0$, the beyond-day term is $\sigma_m G_k(\rho)$, with
+$G_k(\rho)=\mathbb E\max_{j<k}Z_j$ non-increasing in $\rho$ (Slepian~\cite{slepian1962the}), $G_k(0)\approx\sqrt{2\ln k}$ and
+$G_2(\rho)=\sqrt{(1-\rho)/\pi}$. (iii) A scheduler that knows each day's trough at the start of that day
+reaches at most the value $V_k$ of the optimal-stopping recursion $V_1(z)=z$,
+$V_j(z)=\min\{z,\mathbb E[V_{j-1}(\rho z+\sqrt{1-\rho^2}\,\varepsilon)]\}$~\cite{moser1956on,krengel1977semiamarts}, and the
+ratio of its gain to the prophet's gain $G_k(\rho)$ falls as $\rho$ rises.
+\end{proposition}
+\emph{Proof sketch.} (i) The window $[t,t+24k)$ is the disjoint union of the $k$ day blocks, and the minimum of a union is
+the minimum of the block minima. (ii) Gaussian extremes~\cite{leadbetter1983extremes}; Slepian's inequality orders the expected maxima of Gaussian
+vectors by their correlations. For $k=2$, $\max(Z_0,Z_1)=\tfrac12(Z_0+Z_1)+\tfrac12|Z_0-Z_1|$. (iii) Backward induction on the
+Markov state $z$; the falling ratio is computed (Fig.~\ref{fig:prophet}, right).\qed
+
+\emph{Evidence} (Appendix~\ref{app:ev-prophet}). In 115 zones (2022; AR(1) parameters fitted on 2021), the day's saving is a median 53\,g/kWh and hindsight adds 36, 63
+and 89\,g/kWh for 7, 30 and 90 days. With a \emph{perfect} day-ahead forecast, the optimal stopping rule keeps
+\textbf{48\%} of the beyond-day part at a week and \textbf{59--61\%} at 30--90 days (2021: 45\%, 55--60\%). A perfect 7-day forecast keeps 70--74\%.
+The troughs are persistent (median $\rho=0.79$), and an AR(1) at that $\rho$ predicts 47\% for a week.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_prophet.pdf}
+\caption{Slack beyond a day, 115 zones, 2022. Left: the beyond-day saving predicted from one-day statistics (AR(1) troughs) against the exact value.
+Middle: median saving against window length, with hindsight and with a perfect 1- or 4-day forecast and optimal stopping. Right: online/prophet ratio for AR(1) troughs against persistence.}
+\label{fig:prophet}
+\end{figure}
+Persistence is what makes carbon forecastable, and it is also what hides the bottom of a clean spell: a scheduler cannot tell a good
+day from the first day of a better week. Slack beyond a day should therefore be reported as a range whose upper end only a prophet reaches.
+Its value grows with the forecast horizon, not with the slack itself.
+% Numbers: results/prophet_*.csv (F55); tests/test_prophet.py; scripts/prophet_experiments.py.
+
 \subsection{The Marginal Signal Is an Estimate: Goodhart's Law}
 \label{sec:performative}
 Average signals are accounting identities; marginal ones are regression
@@ -1291,6 +1329,9 @@ trial could confirm or refute it on the CAISO grid. The models are therefore the
 are named in each section.
 % Average vs marginal signals; fluid work; perfect forecasts (F11 bounds the error);
 % assumed alpha for speed scaling; constant gas margin in F24.
+\textbf{Long slack is a hindsight bound.} Like the reproduced paper, most numbers here assume a perfect forecast over
+the whole slack. Beyond a day, about half of the extra saving is out of reach of any causal scheduler, even one with a perfect
+day-ahead forecast (\S\ref{sec:prophet}); our capped results are protected because the virtual battery's horizon is short.
 \textbf{The grid may already have the battery.} Savings are measured against today's hourly
 swing. Where grid storage is growing fast, the counterfactual saving falls towards the
 round-trip loss (Section~\ref{sec:twobatteries}); our CAISO counterfactual holds each year's
@@ -1373,6 +1414,7 @@ Deadline (\S\ref{sec:phase}) & kept $=a/(24-w)$ (reach law) & set the clock afte
 Metric (\S\ref{sec:rate}) & fill iff $(1-p_0)c_t<\lambda^*=\mathrm{SCI}$ & report grams next to any rate \\
 Product (\S\ref{sec:eventhabit}) & relief $=\varphi$ iff rank $>k$; kept $\ge1-\sum_{\mathcal E}S_d/\sum S_d$ & sell events and habit; override at peaks \\
 Ramp (\S\ref{sec:ramp}) & $\Delta E=\delta^2H(A,B)/(4\rho r)$; dither $=$ centred ramp & ramp-limit or dither every switch \\
+Hindsight (\S\ref{sec:prophet}) & beyond-day saving $=\sigma_m G_k(\rho)$; stopping keeps $\approx$ half & report slack beyond a day as a range \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1759,5 +1801,20 @@ Two blocks keep 93\% of the bonus for 6\,h jobs and 86\% for 24\,h jobs; four ke
 With a year's slack the 168\,h bonus falls from 42.5 to 34.9\,g per job-hour at 15\,min and to 24.1 at 1\,h, while the
 optimum's blocks fall from 33 to 15 and 6. For short jobs the question is moot: the bonus is 0.8\% of emissions (deferral alone saves 12.7\%), and 15\,min of
 overhead leaves 15\% of it.
+
+\subsection{Evidence for \S\ref{sec:prophet}: Slack Beyond a Day}
+\label{app:ev-prophet}
+123 zones, test years 2021 and 2022, AR(1) trough parameters from the previous year; zones with trough standard deviation
+below 1\,g/kWh (flat hydro and nuclear grids) are dropped, leaving 114 and 115. Arrivals are the first 6{,}601 hours so that every
+window up to 90 days fits in the year. The exact split reproduces the deferral bound of the reproduction code to $4\times10^{-11}$.
+Beyond-day share kept with a perfect 1-day forecast, 2022 (pooled): 37, 41, 48, 54, 59 and 61\% for 2, 3, 7, 14, 30 and 90 days;
+in-sample parameters raise these by 1--3 points, so the gap is not an estimation artefact. Of the total hindsight saving, 89\% (2 days)
+to 76\% (90 days) is reachable. The extreme-value law with AR(1) troughs predicts the beyond-day saving from one-day statistics at
+$R^2=0.96$, 0.95 and 0.87 for 2, 3 and 7 days (Spearman 0.98--0.99). Beyond a week it over-predicts by 19--33\% ($R^2$ 0.55--0.76),
+because real troughs have longer memory than AR(1). Treating days as independent fails ($R^2<0.42$ at every window). On synthetic AR(1)
+troughs the reachable share for a week is 0.80, 0.67, 0.47 and 0.35 at $\rho=0$, 0.5, 0.8 and 0.9; for iid troughs the recursion is Moser's
+and keeps 80\% at a week, so persistence, not the stopping problem itself, causes most of the gap. Policies that see more than one day ahead are
+heuristic (they commit to the best visible trough below the AR(1) threshold for the days beyond the horizon) and so are lower bounds:
+with a perfect 7-day forecast they keep 82, 74 and 70\% at 14, 30 and 90 days.
 
 \end{document}

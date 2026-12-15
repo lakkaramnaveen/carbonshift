@@ -36,6 +36,11 @@ EXTRA = [
     # F53 (pausing is level-crossing)
     "A. Lechowicz, N. Christianson, J. Zuo, N. Bashir, M. Hajiesmaili, A. Wierman, P. Shenoy. The Online Pause and Resume Problem: Optimal Algorithms and An Application to Carbon-Aware Load Shifting. Proc. ACM Meas. Anal. Comput. Syst. (SIGMETRICS) 7(3), 2023.",
     "S. O. Rice. Mathematical Analysis of Random Noise. Bell System Technical Journal 23(3), 282-332, 1944.",
+    # F55 (beyond a day, slack buys a prophet's saving)
+    "L. Moser. On a Problem of Cayley. Scripta Mathematica 22, 289-292, 1956.",
+    "D. Slepian. The One-Sided Barrier Problem for Gaussian Noise. Bell System Technical Journal 41(2), 463-501, 1962.",
+    "U. Krengel, L. Sucheston. Semiamarts and Finite Values. Bulletin of the American Mathematical Society 83(4), 745-747, 1977.",
+    "M. R. Leadbetter, G. Lindgren, H. Rootzen. Extremes and Related Properties of Random Sequences and Processes. Springer, 1983.",
     # F54 (edges and plateaus: ramps of carbon-aware load)
     "North American Electric Reliability Corporation. Characteristics and Risks of Emerging Large Loads. NERC Large Loads Task Force white paper, 2025.",
     "North American Electric Reliability Corporation. Level 2 Alert: Large Load Interconnection, Study, Commissioning, and Operations. NERC alert, 2025.",
