@@ -610,6 +610,33 @@ day from the first day of a better week. Slack beyond a day should therefore be 
 Its value grows with the forecast horizon, not with the slack itself.
 % Numbers: results/prophet_*.csv (F55); tests/test_prophet.py; scripts/prophet_experiments.py.
 
+\subsection{The Signal Is Sometimes a Template}
+\label{sec:forensics}
+Every saving above is an order statistic of the hourly signal. Where Electricity Maps has no measured hourly
+generation it fills the hours with model output~\cite{maps2025methodology}, and attribution choices alone can move a signal
+by large factors~\cite{maji2024the}. Two fingerprints separate model output from measurement: runs of identical
+consecutive values, and mass at the month's maximum, which a continuous measured trace hits about one hour a month.
+\begin{proposition}[Ceiling attribution]\label{prop:forensics}
+Let $C$ be the hours at which the signal equals its monthly maximum. For a 1-hour job with slack $s$, the saving
+$\frac1n\sum_i(c_i-\min_{i\le j\le i+s}c_j)$ splits exactly into arrivals in $C$ and arrivals outside it, and an arrival outside $C$
+gains at most its distance to the window minimum. If the within-day shape is a fixed template plus a daily level, a schedule
+that reads only the month$\times$hour mean keeps all of the daily-trough saving (affine invariance of the order, \S\ref{sec:ordinal}).
+\end{proposition}
+\emph{Evidence.} Over 2020--22, 3 of the 123 zones of~\cite{sukprasert2024on} are \emph{flat} (one value all year) and 3 are \emph{clipped}
+(IL, IN-UP, KR): 50.3--50.9\% of their hours sit at one exact monthly value in 14-hour runs, 88--90\% of them in the local night.
+In the clipped zones \textbf{80--85\%} of the 1-hour/24-hour deferral saving is escaping that ceiling (0.4\% in measured zones),
+and a clock schedule keeps \textbf{99.6--100\%} of the oracle daily saving in 2022 (measured median 72\%, IQR 55--86\%).
+Five of the paper's twelve Asian zones are flat or clipped; without them Asia's deferral reduction is 7.8\%, not 5.4\% (Global 16.5\%, not 15.6\%).
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_forensics.pdf}
+\caption{Signal forensics, 2022. Left: one week of KR (clipped) and DE (measured), de-meaned. Right: share of the oracle daily saving a clock schedule keeps; grey, 117 measured zones; red lines, the three clipped zones.}
+\label{fig:forensics}
+\end{figure}
+Where the signal is a template, a carbon-aware scheduler cannot beat a cron job and its saving cannot be checked against the grid.
+Test a signal for hourly information before reporting a saving on it.
+% Numbers: results/forensics_*.csv (F56); tests/test_signal_forensics.py; scripts/forensics_experiments.py.
+
 \subsection{The Marginal Signal Is an Estimate: Goodhart's Law}
 \label{sec:performative}
 Average signals are accounting identities; marginal ones are regression
@@ -1327,6 +1354,7 @@ then a fall in the allowance price, not in emissions (the waterbed; companion an
 response. \S\ref{sec:verification} shows that at realistic fleet sizes no one-year randomised
 trial could confirm or refute it on the CAISO grid. The models are therefore the claim, and they
 are named in each section.
+\textbf{Signal provenance.} Six of the 123 zones carry no measured hourly signal (\S\ref{sec:forensics}); results pooled over zones include them, as the original paper does, and the Asian regional numbers move most when they are dropped. ML-imputed zones that leave no exact repeats are not detected.
 % Average vs marginal signals; fluid work; perfect forecasts (F11 bounds the error);
 % assumed alpha for speed scaling; constant gas margin in F24.
 \textbf{Long slack is a hindsight bound.} Like the reproduced paper, most numbers here assume a perfect forecast over
@@ -1415,6 +1443,7 @@ Metric (\S\ref{sec:rate}) & fill iff $(1-p_0)c_t<\lambda^*=\mathrm{SCI}$ & repor
 Product (\S\ref{sec:eventhabit}) & relief $=\varphi$ iff rank $>k$; kept $\ge1-\sum_{\mathcal E}S_d/\sum S_d$ & sell events and habit; override at peaks \\
 Ramp (\S\ref{sec:ramp}) & $\Delta E=\delta^2H(A,B)/(4\rho r)$; dither $=$ centred ramp & ramp-limit or dither every switch \\
 Hindsight (\S\ref{sec:prophet}) & beyond-day saving $=\sigma_m G_k(\rho)$; stopping keeps $\approx$ half & report slack beyond a day as a range \\
+Template (\S\ref{sec:forensics}) & saving $=$ ceiling part $+$ rest; clock keeps 1 on a template & test the signal before the saving \\
 \bottomrule
 \end{tabular}
 \end{table}

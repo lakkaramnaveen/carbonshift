@@ -1186,6 +1186,12 @@ Synthetic AR(1) troughs (Monte Carlo, optimal rule): the reachable share is 0.80
 
 Files: `results/prophet_*.csv`, `figures/prophet.png`, `src/carbonshift/prophet.py`, `tests/test_prophet.py`, `scripts/prophet_experiments.py`.
 
+## 5ai. Where the signal is imputed, the saving is the estimator's (F56)
+
+Electricity Maps fills zones without measured hourly generation with model output. Two fingerprints separate such zones from measured ones: runs of identical consecutive values, and mass at the month's maximum (one hour a month in a measured trace). Over 2020-22, three zones are **flat** (HK, ID, US-NW-SCL: one value all year) and three are **clipped** (IL, IN-UP, KR): half of all hours sit at one exact monthly value, in 14-hour runs, and 88-90% of those hours are local night. In the clipped zones 80-85% of the paper's 1-hour/24-hour deferral saving comes from escaping that ceiling (0.4% in measured zones), and a schedule that reads only the clock keeps 99.6-100% of the oracle daily saving (measured median 72%). Five of the paper's twelve Asian zones are flat or clipped; dropping them raises Asia's deferral reduction from 5.4% to 7.8% (2022). Rule: test a signal for hourly information before reporting a saving on it.
+
+`scripts/forensics_experiments.py`, `results/forensics_*.csv`, `figures/forensics.png`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.
