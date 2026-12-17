@@ -1050,6 +1050,66 @@ the trip, sets the cost. Moving a pipeline's deadline from 8\,am to mid-afternoo
 hardware, forecast or extra mean slack. In solar grids it is worth more than doubling the slack.
 % Numbers: results/phase_*.csv (F42); tests/test_phase.py; scripts/phase_experiments.py.
 
+\subsection{Users: Slack Is Counted per Job, Carbon per kWh}
+\label{sec:slowdown}
+The phase law fixes \emph{when} a deadline falls; this subsection fixes its \emph{scale}. Every
+evaluation, the original paper's included, gives a job an \emph{absolute} slack (24\,h, a week)
+whatever its length, and reports savings per job. Queueing theory counts waiting relative to service,
+as \emph{slowdown} (response time over run time), the usual fairness
+measure~\cite{wierman2003classifying}. The two units part where the energy is. In the Microsoft Philly
+GPU trace~\cite{jeon2019analysis} (111{,}846 jobs, 2{,}490 GPUs) 72\% of jobs run under an hour and
+use 0.8\% of the GPU-hours, while jobs over a day are 6\% of jobs and 89\% of the GPU-hours. A 24\,h
+slack is a slowdown bound of about 70 for the median job and about 1.1 for a week-long one.
+\begin{proposition}[Slowdown law]\label{prop:slowdown}
+Uncapped, with perfect foresight, an interruptible job of length $L$ and slack $s$ keeps the cleanest
+$L$ of $L+s$ hours. Write $\kappa=s/L$ and $r_t=c_t-\bar c^{(L+s)}_t$ for the signal minus its moving mean
+over the window. For $L$ much longer than a day the saving per kWh is the lower expected shortfall
+(CVaR~\cite{rockafellar2000optimization}) of $r$ at level $p=1/(1+\kappa)$:
+\[
+  R(L,s)\;\approx\;-\,\mathbb E\big[r\;\big|\;r\le Q_p(r)\big]\big/\bar c ,
+\]
+which depends on $\kappa$ alone. Under an absolute slack $s$ it therefore falls to zero as
+$L\to\infty$, whereas under a slowdown bound $1+\kappa$ it is constant in $L$. A fleet with energy shares
+$e_L$ saves $\sum_L e_L R(L,s_L)$, and its job-weighted average is $\sum_L n_L R(L,s_L)$.
+\end{proposition}
+\emph{Proof sketch.} Within the window, the kept hours are the $p$-quantile lower tail of the
+window's values, and the baseline is the window's first $L$ hours, whose mean is the window mean in
+expectation over arrivals. Pooling windows replaces the in-window distribution with that of $r$.
+\hfill$\square$
+
+\emph{Evidence.} On 123 zones (2022) the closed form matches the exact bound with a median ratio of
+0.97--1.00 for $L\ge48$\,h ($R^2$ 0.98--0.997; Figure~\ref{fig:slowdown}). With the Philly mix and
+interruptible jobs: (i) the per-job headline of a 24\,h slack (median zone 15.5\%) is 3.4$\times$ the
+fleet's energy-weighted saving (4.6\%); (ii) deferring only jobs under an hour by a day, the common
+practice for CI and short batch work, saves 0.13\% of the fleet's emissions while delaying 72\% of
+jobs; (iii) a slowdown bound of 1.25, under which 81\% of jobs never wait and the mean slack is 2.2\,h,
+saves as much as a 24\,h slack for every job (4.5\% against 4.6\%), and a bound of 2 saves 11.4\% with
+a mean slack of 9.6\,h, still less than 24\,h. The ranking turns on the unit of waiting. Per
+GPU-hour, a slowdown bound asks more: the GPU-hour-weighted slack of a bound of 2 is 267\,h, and a
+week of absolute slack (168\,h) saves 13.1\%. Slowdown wins when waiting is counted per job.
+Absolute slack wins when it is counted per GPU-hour.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_slowdown.pdf}
+\caption{Left: Philly jobs by length, share of jobs vs share of GPU-hours. Middle and right:
+fleet saving (median of 123 zones, 2022, interruptible) against mean slack per job and against
+GPU-hour-weighted slack, for absolute slack, slowdown bounds, and deferring short jobs only.}
+\label{fig:slowdown}
+\end{figure}
+So a deadline should be set per job in units of the job's own length, and a saving should be
+reported per kWh of the fleet, not per job. CarbonScaler~\cite{hanafy2024carbonscaler} already treats
+long elastic jobs as the target. The point here is narrower: the \emph{unit} decides which jobs a
+carbon-aware policy touches, and the per-job unit touches the wrong ones. The bound is uncapped and
+per job. Replayed on the real Philly arrival stream in 12 zones, every job picking its own
+cleanest hours, the realised saving is 0.92--1.05 of the pooled bound (correlation 0.95), and the
+peak GPU demand is a median 1.89$\times$ the cluster under a 24\,h slack against 1.16$\times$ under
+a bound of 1.25. That bound exceeds the cluster in 3.8\% of hours against 5.4\%, because long
+windows do not all share one daily trough. Looser bounds herd more: a bound of 2 exceeds the
+cluster in 19\% of hours. For jobs that cannot pause, the ranking at small bounds reverses: 1.25 keeps
+1.5\% against 2.2\% for a 24\,h slack, while a bound of 2 still keeps 4.7\%. The ordering holds in
+2020 and 2021. A bound of 2 beats a 24\,h slack in 120 of 123 zones.
+% Numbers: results/slowdown_*.csv (F57); tests/test_slowdown.py; scripts/slowdown_experiments.py.
+
 \subsection{Hardware: The Battery Has a Standby Load}
 \label{sec:idle}
 Theorem~\ref{thm:battery} prices headroom as if servers were energy proportional. They are not:
@@ -1354,6 +1414,8 @@ then a fall in the allowance price, not in emissions (the waterbed; companion an
 response. \S\ref{sec:verification} shows that at realistic fleet sizes no one-year randomised
 trial could confirm or refute it on the CAISO grid. The models are therefore the claim, and they
 are named in each section.
+\textbf{Job mix.} The job-length mix in \S\ref{sec:slowdown} is one GPU cluster in 2017 (Philly), with GPU-hours as the energy weight (no power per job). Its tail may differ from today's training runs or from CPU batch fleets; the slowdown law itself does not depend on the mix. Jobs are treated as interruptible at hourly resolution and uncapped.
+
 \textbf{Signal provenance.} Six of the 123 zones carry no measured hourly signal (\S\ref{sec:forensics}); results pooled over zones include them, as the original paper does, and the Asian regional numbers move most when they are dropped. ML-imputed zones that leave no exact repeats are not detected.
 % Average vs marginal signals; fluid work; perfect forecasts (F11 bounds the error);
 % assumed alpha for speed scaling; constant gas margin in F24.
@@ -1439,6 +1501,7 @@ Estimate (\S\ref{sec:performative}) & bias $=\sum\tilde F r/\sum(\tilde x+\tilde
 Verification (\S\ref{sec:verification}) & $N^*=4(z_{\alpha}+z_{\beta})^2\sigma^2(1-\rho_1)/\tau^2$ & randomise paired days; call it a model claim \\
 Users (\S\ref{sec:patience}) & $D=\sum B_t/\sum a_t$, $S=\frac1T\sum B_t\Delta^-c_t$ & price delay, don't cap it \\
 Deadline (\S\ref{sec:phase}) & kept $=a/(24-w)$ (reach law) & set the clock after the clean hours \\
+Scale (\S\ref{sec:slowdown}) & $R\approx-\mathbb E[r\mid r\le Q_{1/(1+\kappa)}]/\bar c$ & bound slowdown; report per kWh \\
 Metric (\S\ref{sec:rate}) & fill iff $(1-p_0)c_t<\lambda^*=\mathrm{SCI}$ & report grams next to any rate \\
 Product (\S\ref{sec:eventhabit}) & relief $=\varphi$ iff rank $>k$; kept $\ge1-\sum_{\mathcal E}S_d/\sum S_d$ & sell events and habit; override at peaks \\
 Ramp (\S\ref{sec:ramp}) & $\Delta E=\delta^2H(A,B)/(4\rho r)$; dither $=$ centred ramp & ramp-limit or dither every switch \\

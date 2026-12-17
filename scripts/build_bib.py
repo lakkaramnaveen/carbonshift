@@ -41,6 +41,11 @@ EXTRA = [
     "D. Slepian. The One-Sided Barrier Problem for Gaussian Noise. Bell System Technical Journal 41(2), 463-501, 1962.",
     "U. Krengel, L. Sucheston. Semiamarts and Finite Values. Bulletin of the American Mathematical Society 83(4), 745-747, 1977.",
     "M. R. Leadbetter, G. Lindgren, H. Rootzen. Extremes and Related Properties of Random Sequences and Processes. Springer, 1983.",
+    # F57 (flexibility in the wrong unit: absolute slack vs slowdown)
+    "M. Jeon, S. Venkataraman, A. Phanishayee, J. Qian, W. Xiao, F. Yang. Analysis of Large-Scale Multi-Tenant GPU Clusters for DNN Training Workloads. USENIX ATC, 947-960, 2019.",
+    "A. Wierman, M. Harchol-Balter. Classifying Scheduling Policies with Respect to Unfairness in an M/GI/1. ACM SIGMETRICS, 238-249, 2003.",
+    "R. T. Rockafellar, S. Uryasev. Optimization of Conditional Value-at-Risk. Journal of Risk 2(3), 21-41, 2000.",
+    "W. A. Hanafy, Q. Liang, N. Bashir, D. Irwin, P. Shenoy. CarbonScaler: Leveraging Cloud Workload Elasticity for Optimizing Carbon-Efficiency. Proc. ACM Meas. Anal. Comput. Syst. (SIGMETRICS) 7(3), 2023.",
     # F56 (signal forensics: imputed hourly signals)
     "Electricity Maps. Methodology: Electricity Mix and Derived Signals. Electricity Maps white paper, 2025.",
     # F54 (edges and plateaus: ramps of carbon-aware load)

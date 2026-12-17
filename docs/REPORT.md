@@ -1192,6 +1192,28 @@ Electricity Maps fills zones without measured hourly generation with model outpu
 
 `scripts/forensics_experiments.py`, `results/forensics_*.csv`, `figures/forensics.png`.
 
+## 5aj. Slack is counted per job, carbon per kWh (F57)
+
+Every carbon-aware evaluation, including the reproduced paper, gives each job the same *absolute* slack (24 h, a week) and reports savings per job. Queueing theory counts waiting relative to service time (*slowdown*). On the Microsoft Philly GPU trace (111,846 jobs), 72% of jobs run under an hour and use 0.8% of GPU-hours, while jobs over a day are 6% of jobs and 89% of GPU-hours.
+
+**Slowdown law.** An interruptible job of length L much longer than a day, given slack s = κL, keeps the cleanest 1/(1+κ) of its window. Its saving per kWh is therefore the lower expected shortfall (CVaR) of the de-trended signal at level 1/(1+κ). It depends on κ only, so under absolute slack the saving of long jobs vanishes as L grows. Against the exact bound on 123 zones the law has a median ratio of 0.97-1.00 and R² 0.98-0.997 for L ≥ 48 h.
+
+| Policy (2022, interruptible, median of 123 zones) | Fleet saving (energy-weighted) | Per-job headline | Mean slack per job | Jobs delayed | GPU-hour-weighted slack |
+|---|---|---|---|---|---|
+| 24 h for every job | 4.6% | 15.5% | 24 h | 100% | 24 h |
+| 168 h for every job | 13.1% | 28.0% | 168 h | 100% | 168 h |
+| 24 h for jobs under 1 h only | 0.13% | 11.8% | 17 h | 72% | 0.2 h |
+| slowdown ≤ 1.25 | 4.5% | 0.6% | 2.2 h | 19% | 67 h |
+| slowdown ≤ 2 | 11.4% | 3.1% | 9.6 h | 100% (hourly rounding) | 267 h |
+
+The per-job headline overstates the fleet saving 3.4x. Deferring short jobs, which is common practice, is nearly worthless. Per job, a slowdown bound dominates: bound 2 beats 24 h in 120 of 123 zones. Per GPU-hour, absolute slack is as good or better, so the unit of waiting decides the ranking. For jobs that cannot pause, small bounds lose (1.25: 1.5% vs 2.2%), but bound 2 still wins (4.7%). 2020 and 2021 give the same ordering.
+
+Replaying the real arrival stream in 12 zones is a second code path with real lengths. It realises 0.92-1.05 of the pooled bound. The peak GPU demand is 1.89x the cluster under 24 h and 1.16x under bound 1.25, so the tight bound also herds less, while bound 2 puts demand over the cluster in 19% of hours.
+
+A side test was negative: Google PowerData2019 PDUs within a cell peak together (diversity factor 1.001-1.011). Carbon-aware synchronisation therefore has no oversubscription dividend to destroy.
+
+`src/carbonshift/slowdown.py`, `scripts/slowdown_experiments.py`, `results/slowdown_*.csv`, `figures/slowdown.png`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

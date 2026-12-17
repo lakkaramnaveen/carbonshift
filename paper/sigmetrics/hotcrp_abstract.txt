@@ -1,0 +1,24 @@
+Title: Your Data Centre Is Already a Battery: A Closed-Form Theory of Carbon-Aware Shifting under Power Caps
+
+Abstract (HotCRP registration, about 190 words; draft, not submitted):
+
+Upper bounds on carbon-aware workload shifting assume a data centre can draw any power in any
+hour; reaching them needs the median facility to draw 13x its mean power for an hour. We show
+the capped problem has a closed form. With 24 h slack, flexible work water-fills each day's
+cleanest hours, and the share of the ideal saving kept depends only on headroom per unit of
+flexible load (a homogeneity theorem); for a daily swing A the saving is
+phi*A*sinc(pi*phi/(phi+h)) (R^2 = 0.968 over 4,680 LP solves). Flexible load under a cap is a
+lossless battery of energy s*phi, discharge phi and charge h. This picture explains why UPS
+batteries are negligible, why tight caps plan beyond the slack, and why caps stop carbon-aware
+fleets from herding. It also marks the theory's limits: convex knobs (DVFS) are second order,
+spare servers that stay powered erase the saving at today's idle power, capacity built for
+shifting abates carbon at a median $3,558 per tonne, and grid storage competes the value away
+to (1 - eta) of today's. We report each limit as a closed form with a test on 123 grid zones.
+
+Contribution list (one paragraph, for the submission form):
+
+(1) An exact homogeneity theorem and a water-filling closed form for capped temporal shifting.
+(2) The virtual-battery equivalence, with its consequences for UPS storage, planning horizon and
+herding. (3) A table of boundaries, each a closed form tested on public data: speed scaling,
+standby power, abatement cost, storage competition, signal choice and accounting, deadlines,
+forecasts and verification. All code, data and tests are public in an anonymised artifact.
