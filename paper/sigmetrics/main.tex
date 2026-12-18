@@ -5,6 +5,7 @@
 \documentclass[acmsmall,review,anonymous]{acmart}
 \usepackage{amsmath,amsthm}  % acmart (newtxmath) already provides the AMS symbols
 \usepackage{booktabs}
+\usepackage{tabularx}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -23,28 +24,18 @@
 \affiliation{\institution{Submission for double-blind review}\country{}}
 
 \begin{abstract}
-Upper bounds on carbon-aware workload shifting assume a data centre can draw any power in
-any hour. Achieving them needs the median facility to draw 13$\times$ its mean power in a single
-hour. We show that the capped problem has a closed-form structure. With 24\,h slack, flexible
-work water-fills each day's cleanest hours; the share of the ideal saving kept depends only on
-headroom per unit of flexible load ($h/\varphi$, an exact homogeneity theorem), and the saving is
-$\varphi A \sinc(\pi\varphi/(\varphi+h))$ for daily swing $A$ ($R^2=0.968$ over 4{,}680 LP solves).
-More generally, flexible load under a power cap \emph{is} a lossless battery of energy
-$s\varphi$, discharge power $\varphi$ and charge power $h$. This one picture explains why a UPS is
-negligible, why tight caps plan beyond the slack, and why power caps stop uncoordinated
-carbon-aware fleets from herding. It also marks the boundary of the theory: convex knobs
-(DVFS, GPU power limits) are \emph{not} batteries. Their saving is the gap between the
-arithmetic and a power mean of the carbon signal, second order in its variation:
-0.79\% against 14.6\% for deferral on 123 grid zones. And the battery has a standby load:
-spare servers that stay powered draw idle power, so always-on capacity built for shifting pays
-only below a break-even idle share $v/(v+\bar c)$, a median 10\% at $+42\%$ headroom, and raises
-emissions in 98\% of zones at today's server idle power. Shifting pays only on capacity that sleeps.
-Priced in money, headroom built for shifting abates carbon at a median \$3{,}558 per tonne
-(GPU capacity: \$33{,}000), against a social cost of carbon of \$190, in no zone below it: shifting
-is a by-product of capacity, never a reason to build it. Euler's theorem splits the saving exactly
-between users' flexibility and operators' capacity: capacity produces a median 55\% at $+20\%$
-headroom and 43\% at $+42\%$, more on clock-like grids, so per-job carbon claims overstate what
-the jobs' flexibility did by about $2\times$.
+Upper bounds on carbon-aware workload shifting assume a data centre can draw any power in any
+hour; reaching them needs the median facility to draw 13$\times$ its mean power for an hour. We show
+that the capped problem has a closed form. With 24\,h slack, flexible work water-fills each day's
+cleanest hours, and the share of the ideal saving kept depends only on headroom per unit of flexible
+load (an exact homogeneity theorem); for a daily swing $A$ the saving is
+$\varphi A \sinc(\pi\varphi/(\varphi+h))$ ($R^2=0.968$ over 4{,}680 LP solves). Flexible load under a
+cap \emph{is} a lossless battery of energy $s\varphi$, discharge power $\varphi$ and charge power $h$.
+This picture explains why UPS batteries are negligible, why tight caps plan beyond the slack, and why
+caps stop carbon-aware fleets from herding. It also marks the theory's limits: convex knobs (DVFS)
+are second order, spare servers that stay powered erase the saving at today's idle power, capacity
+built for shifting abates carbon at a median \$3{,}558 per tonne, and grid storage competes the value
+away to $(1-\eta)$ of today's. We report each limit as a closed form with a test on 123 grid zones.
 \end{abstract}
 
 \keywords{carbon-aware computing, workload shifting, power capping, virtual storage, water-filling}
@@ -1110,6 +1101,57 @@ cluster in 19\% of hours. For jobs that cannot pause, the ranking at small bound
 2020 and 2021. A bound of 2 beats a 24\,h slack in 120 of 123 zones.
 % Numbers: results/slowdown_*.csv (F57); tests/test_slowdown.py; scripts/slowdown_experiments.py.
 
+\subsection{Users: Burn In Before You Shift}
+\label{sec:burnin}
+The slowdown law fixes the deadline's scale \emph{across} jobs; this subsection fixes it
+\emph{within} a job. Every model above, the original paper's included, defers a job as a block. But a
+job is not homogeneous in time: its first minutes carry the information (does it run at all?) and its
+remaining hours carry the energy. In the Philly trace a third of all GPU-hours end in failure, and the
+failure hazard falls steeply with age: 2.8 failures per job-hour in the first minute, 0.14 at
+5--10 minutes, 0.004 after a day (right-censored Weibull shape 0.37). Jeon et
+al.~\cite{jeon2019analysis} and Zhang et al.~\cite{zhang2020empirical} report that programming
+and configuration errors dominate and surface early. Reliability engineering's response to a
+decreasing hazard is \emph{burn-in}~\cite{block1997burnin}: run every unit briefly before deployment.
+\begin{proposition}[Burn-in]\label{prop:burnin}
+Run the first $p$ of every job at arrival and defer the remainder with the same slack. Let $N(p)$ be the
+failures revealed by age $p$ and $X(p)=\sum_j\min(L_j,p)$ the job-time spent. Then $dN/dX=h(p)$, the
+failure hazard per unit of exposure at age $p$; if $h$ is non-increasing, $N$ is concave in $X$ and
+the share of failures revealed is at least the share of exposure spent, for every $p$. The carbon kept is
+$1-e_r(p)$ to first order, with $e_r(p)=\sum_j g_j\min(L_j,p)R_j/\sum_j g_jL_jR_j$ the burn-in's share
+of the \emph{saving-weighted} energy ($g_j$ GPUs, $R_j$ the job's per-kWh saving).
+\end{proposition}
+\emph{Proof sketch.} $N(p)=\int_0^p h\,dX$ and $X$ is increasing, so concavity in $X$ follows from
+monotone $h$; the burn-in hours earn no saving and the remainder keeps (to first order) the per-kWh
+saving of its job. \hfill$\square$
+
+\emph{Evidence.} The hazard is not strictly monotone (a bump at 30--60 minutes), but the Lorenz
+inequality holds at every $p$ on the real trace (Figure~\ref{fig:burnin}). A 10-minute burn-in spends
+0.74\% of the GPU energy and reveals 50\% of all failures (5 minutes: 0.40\% and 45\%; an hour: 3.2\%
+and 63\%); an independent integration of the survival curve gives the same energy shares. On 123
+zones (2022, 24\,h slack, interruptible) burn-in-then-defer keeps a median 98.1\% of whole-job
+deferral's saving (worst zone 96.7\%; 2020 and 2021 no worse). The saving-weighted closed form
+(97.8\%) is within 0.7 points of the per-job bound in every zone-year, while the naive energy share
+($1-e=99.3\%$) overstates what is kept, because burn-in hours fall on the short jobs that save most
+per kWh. What burn-in buys is time: under whole-job deferral a failure is seen a mean 13.7\,h later
+than if the job had run at once (median zone); with a 10-minute burn-in 51\% of failures are seen at
+once and the mean falls to 8.0\,h (5.8\,h with an hour). Burn-in does not cut the failed energy:
+most of it is in long jobs that fail late (a 10-minute burn-in reveals 0.09\% of failed GPU-hours).
+That energy is a checkpointing problem, not a scheduling one.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_burnin.pdf}
+\caption{Left: failure hazard of Philly GPU jobs by age (actuarial estimate, failures per job-hour).
+Right: share of failed jobs revealed against share of GPU energy spent by a burn-in of length $p$;
+the dotted line is no information advantage.}
+\label{fig:burnin}
+\end{figure}
+So slack belongs to a job's tail, not to the job. A scheduler should start every job at once, stop at a
+checkpoint after a few minutes, and defer the rest; the user then learns at once whether the job runs,
+and the carbon cost of that knowledge is about two percent of the saving. Limits: one trace (2017),
+GPU-hours as energy, failures taken as given (a scheduler that knew run time would not be needed), and
+the checkpoint at $p$ assumed free (Section~\ref{sec:pause} prices a resume).
+% Numbers: results/burnin_*.csv (F58); tests/test_burnin.py; scripts/burnin_experiments.py.
+
 \subsection{Hardware: The Battery Has a Standby Load}
 \label{sec:idle}
 Theorem~\ref{thm:battery} prices headroom as if servers were energy proportional. They are not:
@@ -1480,7 +1522,7 @@ by-product of capacity a facility already owns, to be used and reported honestly
 \caption{The battery and its boundaries: one rule each.}
 \label{tab:boundaries}
 \small
-\begin{tabular}{@{}lll@{}}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.3\linewidth}@{}}
 \toprule
 Boundary & Closed form & Rule \\
 \midrule
@@ -1507,8 +1549,9 @@ Product (\S\ref{sec:eventhabit}) & relief $=\varphi$ iff rank $>k$; kept $\ge1-\
 Ramp (\S\ref{sec:ramp}) & $\Delta E=\delta^2H(A,B)/(4\rho r)$; dither $=$ centred ramp & ramp-limit or dither every switch \\
 Hindsight (\S\ref{sec:prophet}) & beyond-day saving $=\sigma_m G_k(\rho)$; stopping keeps $\approx$ half & report slack beyond a day as a range \\
 Template (\S\ref{sec:forensics}) & saving $=$ ceiling part $+$ rest; clock keeps 1 on a template & test the signal before the saving \\
+Burn-in (\S\ref{sec:burnin}) & $dN/dX=h(p)$; kept $\approx1-e_r(p)$ & start now, defer the tail \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \appendix

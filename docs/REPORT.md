@@ -1214,6 +1214,39 @@ A side test was negative: Google PowerData2019 PDUs within a cell peak together 
 
 `src/carbonshift/slowdown.py`, `scripts/slowdown_experiments.py`, `results/slowdown_*.csv`, `figures/slowdown.png`.
 
+## 5ak. Burn in before you shift (F58)
+
+Every carbon-aware model defers a job as a block. A job is not homogeneous in time: its first minutes carry the information (does it run at all?), its remaining hours carry the energy. On the Microsoft Philly GPU trace a third of GPU-hours end in failure, and the failure hazard falls steeply with age:
+
+| Job age | Failures per job-hour | Conditional failure probability in band |
+|---|---|---|
+| 0-1 min | 2.77 | 4.4% |
+| 1-5 min | 0.55 | 3.0% |
+| 5-10 min | 0.14 | 1.1% |
+| 1-4 h | 0.041 | 8.0% |
+| 1-7 days | 0.004 | 24% |
+| > 7 days | 0.0016 | 38% |
+
+(right-censored Weibull shape 0.37: infant mortality). Reliability engineering answers a decreasing hazard with *burn-in*.
+
+**Proposition (burn-in).** With N(p) failures revealed by age p and X(p) = Σ min(L_j, p) the exposure spent, dN/dX = h(p). If the hazard is non-increasing, N is concave in X, so the share of failures revealed by a burn-in of length p is at least the share of exposure it spends, for every p. Running the first p at arrival and deferring the remainder keeps ≈ 1 - e_r(p) of the saving, e_r the burn-in's share of *saving-weighted* energy.
+
+| Burn-in p | GPU energy spent | Failures revealed at once | Saving kept (median / worst of 123 zones, 2022) |
+|---|---|---|---|
+| 2 min | 0.18% | 37% | 99.5% / 99.2% |
+| 5 min | 0.40% | 45% | 98.9% / 98.2% |
+| 10 min | 0.74% | 50% | 98.1% / 96.7% |
+| 30 min | 1.9% | 55% | 95.2% / 91.9% |
+| 60 min | 3.2% | 63% | 92.3% / 87.3% |
+
+Under whole-job deferral (24 h slack) a failure is seen a mean 13.7 h later than if the job had run at once (median zone). With a 10-minute burn-in, 51% of failures are seen at once and the mean falls to 8.0 h (5.8 h with an hour). The naive closed form 1 - e(p) (99.3% at 10 min) overstates what is kept; the saving-weighted form is within 0.7 points of the per-job bound in every zone-year, because burn-in hours sit on short jobs, which save most per kWh. The Lorenz inequality holds at every p on the real trace even though the hazard has a bump at 30-60 minutes. 2020 and 2021 give no lower kept shares.
+
+**Negative part.** Burn-in reveals only 0.09% of the *failed GPU-hours*: most wasted energy is in long jobs that fail late. Burn-in buys users time, not energy; the failed energy is a checkpointing problem.
+
+**Rule.** Start every job at once, checkpoint after a few minutes, defer the tail. Slack belongs to the job's tail, not to the job.
+
+`src/carbonshift/burnin.py`, `scripts/burnin_experiments.py`, `results/burnin_*.csv`, `figures/burnin.png`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.
