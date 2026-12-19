@@ -1247,6 +1247,29 @@ Under whole-job deferral (24 h slack) a failure is seen a mean 13.7 h later than
 
 `src/carbonshift/burnin.py`, `scripts/burnin_experiments.py`, `results/burnin_*.csv`, `figures/burnin.png`.
 
+## 5al. The target eats the saving: shifting under a binding clean-energy target (F59)
+
+**Question.** F49 found that where solar is built by free entry, carbon-aware shifting crowds solar *in*, and the long-run saving is 9-16x the short-run one. But most clean capacity is built to meet a quantity target: a renewable portfolio standard (a share of annual load), an integrated resource plan sized to an emissions target (the CPUC's 2023 Preferred System Plan targets 25 MMT for the electric sector in 2035), or a national share (EU RED III). What does a binding target do to the saving?
+
+**Law (target waterbed).** Let the planner build the least solar k (today's profile x (1 + k)) with fossil output gas(k) <= Gamma, Gamma the flat world's output at the mandated build k_m. With load unchanged by shifting, an RPS share and an emissions target are the same constraint. If the target binds with and without the fleet, then LR = gas_f(k_m) - gas_s(k_T) = Gamma - Gamma = 0 exactly. The fleet crowds solar *out*: SR = ∫_{k_T}^{k_m} nu_s(k) SOL dk, so the cancelled solar output is dSOL = SR / nu_bar >= SR, where nu_s is the uncurtailed share of the marginal panel. Each claimed tonne becomes a procurement saving of LCOE / (nu_bar x m_gas).
+
+**Evidence (CAISO 2021-24, F49 net-load-floor model).**
+
+| | today's solar mandated (k_m = 0) | twice today's (k_m = 1) |
+|---|---|---|
+| short-run saving, 1 GW fleet (g / flexible kWh) | 5.6-11.0 | 90-126 |
+| long-run saving | 0 (|LR/SR| < 5e-4) | 0 |
+| solar cancelled per gas MWh avoided | 1.03-1.06 MWh | 2.2-3.9 MWh (up to 4.8 at 0.1 GW) |
+| procurement saving per claimed tonne (LCOE $50) | $105-108 | $223-398 ($489 at 0.1 GW) |
+
+With target and free entry together (today's solar mandated, merchant entry threshold swept over 0.85-1.15 x today's break-even), the long-run multiplier is 9-22x where the last panel is merchant and exactly 0 where it is mandated, and it collapses within 1-3% of the solar cost (`figures/mandate.png`). Two independent derivations agree: the integral of nu_s reproduces SR to 1e-4, and bisection on the daily LP gives the same cancelled build to 1e-5.
+
+**Why it matters.** F40 (merchant storage, about 0.5x), F49 (merchant solar, 9-22x) and F59 (binding target, 0x) together say that the long-run carbon value of a carbon-aware shift is set by the policy instrument that builds the marginal clean MWh, not by the grid's hourly swing or by the choice of signal. Under a target, the honest claim is a cost saving to the planner, which becomes carbon only if the target is tightened in response. No hourly signal, average or marginal, can tell these regimes apart.
+
+**Caveats.** There is one fossil fuel. With several fuels at different rates, the heat-rate part of a shift survives a binding target and only the curtailment part is undone. Real targets bind with a planning lag (CPUC IRP cycles are about two years) and are partly met by merchant entry, so real grids sit between the regimes. Congestion is ignored.
+
+`src/carbonshift/mandate.py`, `scripts/mandate_experiments.py`, `results/mandate_*.csv`, `tests/test_mandate.py`, `figures/mandate.png`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

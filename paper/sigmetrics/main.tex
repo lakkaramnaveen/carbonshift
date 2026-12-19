@@ -106,7 +106,10 @@ theory comes with five limits, each with a closed form and a one-line rule:
   (CAISO median 51--63\%), and the rest is storage nobody builds. Solar moves the other way
   (\S\ref{sec:crowdin}): each flexible kWh makes room for about a third of a kWh of new solar
   output, and where solar is built by entry that, not the hourly swing, is most of the long-run saving:
-  storage out, solar in, and the solar term is an order of magnitude larger.
+  storage out, solar in, and the solar term is an order of magnitude larger. Where solar is built
+  to a binding target instead (\S\ref{sec:mandate}), the long-run saving is exactly zero: the fleet
+  cancels 1.03--4.8\,MWh of planned solar per MWh of gas it avoids, so the instrument that builds
+  the marginal clean MWh, not the grid or the signal, sets whether shifting cuts carbon.
 \item \emph{Hardware} (\S\ref{sec:idle}): spare servers that stay on draw idle power; always-on
   capacity built for shifting raises emissions in 98\% of zones. Shift only onto capacity that sleeps.
 \item \emph{Money} (\S\ref{sec:mac}): headroom built for shifting abates at a median \$3{,}558/t,
@@ -839,19 +842,7 @@ rate in $\mathcal B$, where the shift has added $h$ of load). Without storage th
 has a closed form (water-fill the free room $\max(F_t-G_t-b,0)$ up to the cap), equal to the LP of
 Theorem~\ref{thm:noarb} to $10^{-15}$.
 
-\emph{Evidence (CAISO 2021--24).} The model of Theorem~\ref{thm:noarb} treats every hour with
-any curtailment as fossil-free, but 95--98\% of CAISO solar output falls in such hours (median
-curtailment 0.1--0.2\,GW against 6--12\,GW of thermal plus imports), which would make every new
-panel worthless. We therefore use a net-load floor: thermal plus net imports can be displaced
-down to the year's demonstrated minimum (1st percentile; 0.5\% and 2\% as checks), and observed
-curtailment stays a free surplus. $u^*$ is calibrated so that today's solar is exactly at the
-margin without the fleet ($u^*=0.89$--$0.93$) and swept over 0.6--0.9; fleets of 0.1, 0.3 and
-1\,GW ($\varphi=0.5$, cap $1/0.70$). Each flexible kWh crowds in a median \textbf{0.33}\,kWh of
-solar output (0.27--0.39 over all 165 cases, at every $u^*$, floor and fleet size; the rule
-predicts 0.34--0.36), so the long-run saving is \textbf{136--190\,g} per flexible kWh against a
-short-run 10--18\,g: \textbf{9--16$\times$} at the calibrated margin and 2.3--11$\times$ over the
-sweep (Figure~\ref{fig:crowdin}). The crowd-in scales with headroom as the rule says (0.13,
-0.33, 0.61 at +18\%, +43\%, +82\%). With storage also built by entry (daily LPs, 2022 and 2024, 1\,GW fleet, 4\,h storage with $\eta=0.85$, $N^*=40$), the solar term is 150--152\,g per flexible kWh and the storage crowd-out term is zero at the 2\,GWh grid resolution: $\mathrm{LR}/\mathrm{SR}=10.1$--$10.3$. In the same model with solar held fixed, storage alone gives 0.45--1.0, the F40 direction. The crowd-out of Proposition~\ref{prop:crowd} is real but an order of magnitude smaller than the crowd-in.
+\emph{Evidence (summary).} On CAISO 2021--24 (net-load floor, fleets of 0.1--1\,GW), each flexible kWh crowds in a median \textbf{0.33}\,kWh of solar output (the rule predicts 0.34--0.36), so the long-run saving is \textbf{136--190\,g} per flexible kWh against a short-run 10--18\,g, \textbf{9--16$\times$} at the calibrated margin; with storage also built by entry the storage crowd-out is an order of magnitude smaller than the solar crowd-in (Figure~\ref{fig:crowdin}; full evidence in Appendix~\ref{app:ev-crowdin}).
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_crowd_in.pdf}
@@ -867,6 +858,65 @@ built, it is set by \emph{headroom}, and no operational signal, average or margi
 because it happens in the generation mix, not in the hours the fleet moves. Where solar is
 procured to a fixed target rather than by entry, there is no crowd-in.
 % Numbers: results/crowd_in_*.csv (F49); tests/test_crowd_in.py; scripts/crowd_in_experiments.py.
+
+\subsection{The Mandated Panel: The Target Eats the Saving}
+\label{sec:mandate}
+Most clean capacity is not built by entry. It is built to meet a quantity target: a renewable
+portfolio standard (a share of annual load), an integrated resource plan sized to an emissions
+target (California plans procurement to a 25\,MMT electric-sector target for 2035), or a
+national share. Environmental economics knows what a binding quantity instrument does to a
+voluntary action: it does not add to the outcome, it lowers the cost of
+compliance~\cite{goulder2011interactions}; the same waterbed is known for voluntary green tariffs
+under an RPS, and capacity-expansion studies find that data-centre flexibility lowers the cost
+of a clean-energy target~\cite{riepin2025spatio}. Here the channel is curtailment, the one channel on which marginal-signal critics
+and advocates of carbon-aware computing agree that the saving is real.
+\begin{proposition}[Target]\label{prop:mandate}
+Let the planner build the least solar $k$ with fossil output $\mathrm{gas}(k)\le\Gamma$
+(with load unchanged by shifting, an RPS share and an emissions target are this constraint),
+$\Gamma=\mathrm{gas}_f(k_m)$ the flat world's output at the mandated build. If the target binds
+with and without the fleet, then $\mathrm{LR}=0$ exactly, and the fleet crowds \emph{out} solar:
+\[ \mathrm{SR}=\int_{k^T_s}^{k_m}\nu_s(k)\,\mathrm{SOL}\,dk
+   \quad\Longrightarrow\quad \Delta\mathrm{SOL}=\frac{\mathrm{SR}}{\bar\nu}\ \ge\ \mathrm{SR}, \]
+$\nu_s(k)$ the useful (uncurtailed) share of the marginal panel with the shifted fleet and
+$\bar\nu$ its mean over the cancelled build. The short-run tonne becomes a procurement saving
+of $\mathrm{LCOE}/(\bar\nu\,m_{\mathrm{gas}})$ per tonne. With entry at threshold $u^*$ as well,
+the build is $\max(k^T,k^{\mathrm{free}})$ and Proposition~\ref{prop:crowdin} applies where entry binds.
+\end{proposition}
+$\mathrm{LR}=\mathrm{gas}_f(k_m)-\mathrm{gas}_s(k^T_s)=\Gamma-\Gamma=0$; the integral is the
+fundamental theorem of calculus on $\mathrm{gas}_s$, whose slope is $-\nu_s\mathrm{SOL}$.
+
+\emph{Evidence (CAISO 2021--24, the model of \S\ref{sec:crowdin}).} With today's solar mandated
+($k_m=0$), a 1\,GW fleet's short-run saving of 5.6--11.0\,g per flexible kWh becomes
+\textbf{zero} in the long run ($|\mathrm{LR}/\mathrm{SR}|<5\cdot10^{-4}$ in all 48 cases), and
+the planner skips 6--12\,MW of average solar output: 1.03--1.06\,MWh of solar per MWh of gas
+the fleet avoided, worth \textbf{\$105--108} per claimed tonne at an LCOE of \$50/MWh
+(\$63--68 at \$30, \$168--172 at \$80). The more solar is mandated, the larger both the claim
+and the cancellation: at twice today's solar ($k_m=1$) the short-run saving is 90--131\,g per
+flexible kWh, each gas MWh avoided cancels \textbf{2.2--4.8\,MWh} of solar, and the dividend is
+\$223--489/t. With entry and target together (today's solar mandated, entry threshold swept
+around today's break-even), the long-run multiplier is 9--22$\times$ where the last panel is
+merchant and 0 where it is mandated, and it collapses between the two within 1--3\% of the
+solar cost (Figure~\ref{fig:mandate}). Two independent derivations agree: the integral of the
+marginal useful share reproduces SR to $10^{-4}$, and the same calculation on the daily LPs of
+Theorem~\ref{thm:noarb} gives the same cancelled build to $10^{-5}$ and LR/SR below $5\cdot10^{-4}$.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_mandate.pdf}
+\caption{The target eats the saving (CAISO). Left: long-run over short-run saving of a 1\,GW
+fleet when today's solar is mandated and merchant solar enters at a cost $u^*$ relative to
+today's break-even: F49's crowd-in where the last panel is merchant, exactly zero where the
+target binds. Right: with the target binding, the procurement saving per claimed tonne
+(LCOE \$50/MWh) grows with the mandated solar, because the cancelled panel is curtailed more.}
+\label{fig:mandate}
+\end{figure}
+So the long-run sign and size of a carbon-aware saving is set by the policy instrument that
+builds the \emph{marginal} clean MWh, not by the grid or the signal: about $0.5\times$ when it
+is merchant storage (\S\ref{sec:counterfactual}), 9--22$\times$ when it is merchant solar
+(\S\ref{sec:crowdin}), and $0\times$ under a binding target. Under a target the honest claim is
+a cost saving to the planner (avoided procurement), which turns into carbon only if the target is
+tightened in response. A scheduler, or a Scope 2 report, cannot tell these regimes apart from any
+hourly signal.
+% Numbers: results/mandate_*.csv (F59); tests/test_mandate.py; scripts/mandate_experiments.py.
 
 \section{Boundaries: Knob, Users, Hardware, Money, Metric and Product}
 \label{sec:boundaries}
@@ -1234,22 +1284,7 @@ term $DP_m$; stationarity in $P_m$ equates $D$ with the sum of those constraints
 which are $p\cdot10^{-6}$ times the carbon duals of capacity (envelope theorem). The second claim is
 the case where the subgradient at $P_m=1$ lies below $D\cdot10^{6}/p$.\qed
 
-\emph{Evidence.} 123 zones (2022, $\varphi=0.5$, 24\,h slack, Google-real rating $+43\%$). The
-carbon-only schedule raises the billed peak to the rating in every month, and at $D=\$15$ that
-headroom costs a median \$641 per tonne saved (interquartile \$410--1{,}297); it is under the
-\$190 SCC in 1 zone of 123 (52 at $D=\$5$). An operator that minimises its bill plus carbon at
-the SCC keeps a pooled 72\%, 41\%, 23\% and 6\% of the carbon-only saving at $D=\$5$, 10, 15
-and 25 (zone medians 53\%, 18\%, 7\%, 2\%); at the old \$51 SCC it keeps at most 2\% from
-$D=\$10$ (Figure~\ref{fig:bill}). Check: in the 805 zone-months with an interior peak, the plain
-capped LP's monthly capacity dual at the chosen peak is a median 0.99 of $D\cdot10^6/p$ (69\% within 5\%; the
-rest sit on a kink of the piecewise-linear $v_m$). With the Google PowerData2019 weekly shape
-laid on local time (47 hub zones), the load's own valleys under its natural monthly peak
-($1.039\times$ mean) are \emph{bill-neutral} headroom: they keep a median 22\% of the
-carbon-only saving, and the water-filling law at the same headroom predicts 22\% ($r=0.99$). A
-pure bill minimiser ($p=0$) spends the flexibility on its own peak instead, cutting the billed
-peak to $1.017$ and raising emissions in 35 of 47 zones. The virtual battery also arbitrages
-month lengths: it carries up to $s\varphi$ of backlog over a month boundary and lowers a short
-month's billed peak by $s\varphi/(24\cdot28)$.
+\emph{Evidence (summary).} On 123 zones (2022, rating $+43\%$) the carbon-only schedule raises the billed peak to the rating every month, and at $D=\$15$ that headroom costs a median \textbf{\$641} per tonne saved (under the \$190 SCC in 1 zone of 123); an operator minimising bill plus carbon at the SCC keeps a pooled 72\%, 41\%, 23\% and 6\% of the saving at $D=\$5$, 10, 15 and 25, and the LP's capacity dual matches $D\cdot10^6/p$ at a median 0.99 (Figure~\ref{fig:bill}; full evidence in Appendix~\ref{app:ev-bill}).
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_demand_charge.pdf}
@@ -1473,7 +1508,11 @@ centre can relieve.
 \textbf{Free entry.} Section~\ref{sec:counterfactual} models storage investment as free entry
 against one value stream (displaced fossil output, constant gas margin) and sweeps the threshold
 $N^*$ instead of estimating it; real batteries also earn capacity and ancillary revenue, and
-California procures much of its storage by mandate, which removes the crowding. Storage is 4\,h
+California procures much of its storage by mandate, which removes the crowding. The target model of
+Section~\ref{sec:mandate} has one fossil fuel, so an RPS share and an emissions target coincide;
+with several fossil fuels of different rates, the heat-rate part of a shift survives a binding target
+and only the curtailment part is undone. Real targets bind with a lag (a planning cycle of about two
+years) and are partly met by merchant entry, so the truth lies between the two regimes. Storage is 4\,h
 and cycles daily; solar build-out is held at each year's level in Section~\ref{sec:counterfactual}
 and built by entry in Section~\ref{sec:crowdin}, where new solar copies today's profile, the fossil
 floor is the year's 1st percentile of thermal plus net imports (exports count as displacing
@@ -1532,6 +1571,7 @@ Pause (\S\ref{sec:pause}) & blocks $=q+(W-1)\Pr[X_t>u\ge X_{t+1}]$; $B(\kappa)$ 
 Grid (\S\ref{sec:twobatteries}) & value $\to(1-\eta)\times$ today & storage competes it away \\
 Investment (\S\ref{sec:counterfactual}) & $\mathrm{LR}\ge\mathrm{SR}-N^*\Delta K$ & storage out: report storage avoided \\
 Crowd-in (\S\ref{sec:crowdin}) & $\Delta\mathrm{SOL}\approx\frac{h}{\varphi}\frac{\overline{\mathrm{sol}}}{\overline{\mathrm{sol}}_{\mathcal B}}$ per kWh & value is in what gets built \\
+Target (\S\ref{sec:mandate}) & $\mathrm{LR}=0$, $\Delta\mathrm{SOL}=\mathrm{SR}/\bar\nu$ & under a target, claim dollars, not tonnes \\
 Hardware (\S\ref{sec:idle}) & pays iff $p_0<v/(v+\bar c)$ & shift onto capacity that sleeps \\
 Money (\S\ref{sec:mac}) & MAC $=\kappa/(8.76\cdot10^{-3}v)$ & use the battery, never buy it \\
 Bill (\S\ref{sec:bill}) & $D\cdot10^6/p\in\partial v_m(P_m)$ & bill the peak window, not the max \\
@@ -1951,5 +1991,41 @@ troughs the reachable share for a week is 0.80, 0.67, 0.47 and 0.35 at $\rho=0$,
 and keeps 80\% at a week, so persistence, not the stopping problem itself, causes most of the gap. Policies that see more than one day ahead are
 heuristic (they commit to the best visible trough below the AR(1) threshold for the days beyond the horizon) and so are lower bounds:
 with a perfect 7-day forecast they keep 82, 74 and 70\% at 14, 30 and 90 days.
+
+
+\subsection{Evidence for \S\ref{sec:crowdin}: Crowding In}
+\label{app:ev-crowdin}
+The model of Theorem~\ref{thm:noarb} treats every hour with
+any curtailment as fossil-free, but 95--98\% of CAISO solar output falls in such hours (median
+curtailment 0.1--0.2\,GW against 6--12\,GW of thermal plus imports), which would make every new
+panel worthless. We therefore use a net-load floor: thermal plus net imports can be displaced
+down to the year's demonstrated minimum (1st percentile; 0.5\% and 2\% as checks), and observed
+curtailment stays a free surplus. $u^*$ is calibrated so that today's solar is exactly at the
+margin without the fleet ($u^*=0.89$--$0.93$) and swept over 0.6--0.9; fleets of 0.1, 0.3 and
+1\,GW ($\varphi=0.5$, cap $1/0.70$). Each flexible kWh crowds in a median \textbf{0.33}\,kWh of
+solar output (0.27--0.39 over all 165 cases, at every $u^*$, floor and fleet size; the rule
+predicts 0.34--0.36), so the long-run saving is \textbf{136--190\,g} per flexible kWh against a
+short-run 10--18\,g: \textbf{9--16$\times$} at the calibrated margin and 2.3--11$\times$ over the
+sweep (Figure~\ref{fig:crowdin}). The crowd-in scales with headroom as the rule says (0.13,
+0.33, 0.61 at +18\%, +43\%, +82\%). With storage also built by entry (daily LPs, 2022 and 2024, 1\,GW fleet, 4\,h storage with $\eta=0.85$, $N^*=40$), the solar term is 150--152\,g per flexible kWh and the storage crowd-out term is zero at the 2\,GWh grid resolution: $\mathrm{LR}/\mathrm{SR}=10.1$--$10.3$. In the same model with solar held fixed, storage alone gives 0.45--1.0, the F40 direction. The crowd-out of Proposition~\ref{prop:crowd} is real but an order of magnitude smaller than the crowd-in.
+
+\subsection{Evidence for \S\ref{sec:bill}: The Bill Sets the Cap}
+\label{app:ev-bill}
+123 zones (2022, $\varphi=0.5$, 24\,h slack, Google-real rating $+43\%$). The
+carbon-only schedule raises the billed peak to the rating in every month, and at $D=\$15$ that
+headroom costs a median \$641 per tonne saved (interquartile \$410--1{,}297); it is under the
+\$190 SCC in 1 zone of 123 (52 at $D=\$5$). An operator that minimises its bill plus carbon at
+the SCC keeps a pooled 72\%, 41\%, 23\% and 6\% of the carbon-only saving at $D=\$5$, 10, 15
+and 25 (zone medians 53\%, 18\%, 7\%, 2\%); at the old \$51 SCC it keeps at most 2\% from
+$D=\$10$ (Figure~\ref{fig:bill}). Check: in the 805 zone-months with an interior peak, the plain
+capped LP's monthly capacity dual at the chosen peak is a median 0.99 of $D\cdot10^6/p$ (69\% within 5\%; the
+rest sit on a kink of the piecewise-linear $v_m$). With the Google PowerData2019 weekly shape
+laid on local time (47 hub zones), the load's own valleys under its natural monthly peak
+($1.039\times$ mean) are \emph{bill-neutral} headroom: they keep a median 22\% of the
+carbon-only saving, and the water-filling law at the same headroom predicts 22\% ($r=0.99$). A
+pure bill minimiser ($p=0$) spends the flexibility on its own peak instead, cutting the billed
+peak to $1.017$ and raising emissions in 35 of 47 zones. The virtual battery also arbitrages
+month lengths: it carries up to $s\varphi$ of backlog over a month boundary and lowers a short
+month's billed peak by $s\varphi/(24\cdot28)$.
 
 \end{document}
