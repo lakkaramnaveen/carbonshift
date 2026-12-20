@@ -110,6 +110,9 @@ theory comes with five limits, each with a closed form and a one-line rule:
   to a binding target instead (\S\ref{sec:mandate}), the long-run saving is exactly zero: the fleet
   cancels 1.03--4.8\,MWh of planned solar per MWh of gas it avoids, so the instrument that builds
   the marginal clean MWh, not the grid or the signal, sets whether shifting cuts carbon.
+  And the curtailment itself is mostly out of reach (\S\ref{sec:congestion}): 78--92\% of CAISO's
+  is trapped behind transmission constraints, so a flexible fleet outside the pocket keeps 9--22\%
+  of the curtailment saving it would claim, and an inflexible fleet inside one beats it.
 \item \emph{Hardware} (\S\ref{sec:idle}): spare servers that stay on draw idle power; always-on
   capacity built for shifting raises emissions in 98\% of zones. Shift only onto capacity that sleeps.
 \item \emph{Money} (\S\ref{sec:mac}): headroom built for shifting abates at a median \$3{,}558/t,
@@ -533,25 +536,7 @@ because every hour of the day shares it (\S\ref{sec:forecast}). A rule that spli
 present onto a forecast future gives the present a different level from the future, so the
 forecast's level error, which was free, now decides whether to run now.
 
-\emph{Evidence.} 120 zones, a damped-anomaly forecaster (28-day clock plus the current anomaly
-decayed by a lead-dependent factor fitted on 2020), scored 2021--22, $\varphi=0.5$, $+42\%$, daily
-blocks; the day-ahead plan keeps a median 76\% of the perfect-information saving. Re-planning every
-hour on the re-issued forecast recovers a median 2.2 points of the perfect saving (interquartile
-0.4--6.0) and is worse than never re-planning in 14\% of zones, while executing 6.9\% of the
-flexible energy away from the day-ahead commitment and churning 15\% of it through plan changes.
-Its yield is 4.8\,g per kWh moved against the plan's 32 (a median ratio of 3.1 per zone). The bound holds in every re-plan of every zone,
-and perturbing the truth gives gain $\propto\delta^{1.95}$ and moved energy $\propto\delta^{0.93}$
-(12 zones). The splice with a \emph{perfect} hourly reading does worse than never re-planning:
-$-0.3$ points (worse in 53\% of zones) while moving 14\% of the energy; with the clock as the
-forecast, $-3.3$ points and 30\%. Anchoring the forecast to the same reading turns $-0.3$ into $+2.6$:
-same information, one level. A perfect 6-hour nowcast would recover 15 points: the value of
-intraday information lies in new \emph{shape}, which persistence-type updates do not carry. A
-deadband that adopts a re-plan only above 10\,g/kWh of forecast gain per kWh moved keeps 0.5 of
-the 2.2 points with 1.2\% deviation. Training on 2021 and scoring 2022, or a $+20\%$ cap, changes
-no conclusion; an independent re-implementation of the splice on 30 random zones gives $-0.30$ and
-$+1.98$ points (vs $-0.25$ and $+2.00$). Related work treats forecast stability as a switching
-cost~\cite{genov2025balancing} and re-evaluates start times only on expected gain~\cite{joseph2025litecast};
-the yield bound and the splice effect are, to our knowledge, new.
+\emph{Evidence} (120 zones, 2021--22, $+42\%$; full paragraph in Appendix~\ref{app:ev-replan}). Hourly re-planning recovers a median 2.2 points of the perfect-information saving while executing 6.9\% of the flexible energy off the day-ahead commitment; the bound holds in every re-plan, and splicing a \emph{perfect} reading onto the forecast does worse than never re-planning ($-0.3$ points) until the forecast is anchored to it ($+2.6$).
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_replan.pdf}
@@ -917,6 +902,56 @@ a cost saving to the planner (avoided procurement), which turns into carbon only
 tightened in response. A scheduler, or a Scope 2 report, cannot tell these regimes apart from any
 hourly signal.
 % Numbers: results/mandate_*.csv (F59); tests/test_mandate.py; scripts/mandate_experiments.py.
+
+\subsection{The Located Panel: Curtailment Is a Place, Not a Time}
+\label{sec:congestion}
+Every curtailment result so far (\S\ref{sec:fleets}, \S\ref{sec:twobatteries}--\S\ref{sec:mandate}),
+and the `free energy in clean hours' argument in general, treats curtailed renewable energy as a
+\emph{system} resource that any flexible load reaches by drawing power in the right hour. CAISO
+labels every curtailed five-minute interval with a reason~\cite{caiso2024curtailment}:
+\emph{System} (the balancing area is oversupplied) or \emph{Local} (a transmission constraint
+traps the energy in a pocket of the network). Power-systems economics has priced this since
+nodal spot pricing~\cite{schweppe1988spot}: behind a binding line the value of energy is local.
+\begin{proposition}[Reachability]\label{prop:congestion}
+Let a pocket export over a line at its limit, with curtailment $C^{\mathrm{loc}}_t$ inside it and
+system curtailment $C^{\mathrm{sys}}_t$. One more MWh of load outside the pocket cannot raise the
+flow, so it is met by the marginal unit of the unconstrained remainder; one more MWh inside is met
+by a curtailed unit. The free energy a load at location $k$ can reach in hour $t$ is
+$C^{\mathrm{sys}}_t+\mathbf 1[k\in\text{pocket}]\,C^{\mathrm{loc}}_t$, so outside every pocket the
+curtailment model of \S\ref{sec:fleets} holds with $C_t=C^{\mathrm{sys}}_t$, and timing buys nothing
+in an hour of local-only curtailment.
+\end{proposition}
+\emph{Evidence (CAISO, all labelled months: April--December 2022, 2023, 2024; the F24 model:
+$\varphi=0.5$, cap $1/0.70$, 24\,h slack, gas margin 490\,g/kWh).} \textbf{78\%, 78\% and 92\%}
+of curtailed energy is local (1.30 of 1.67, 2.07 of 2.66 and 3.15 of 3.42\,TWh); the 2024 split
+reproduces CAISO's own year-to-date report (92.1\% local). Only \textbf{48--55\%} of hours with
+any curtailment have curtailment an outside load can reach. From 2023 to 2024 headline curtailment
+rose 29\% while the reachable part \textbf{fell 54\%} (589 to 271\,GWh): batteries took the system
+surplus (\S\ref{sec:twobatteries}), and what grew is the trapped part (+52\%). A new fleet
+outside every pocket keeps \textbf{9--22\%} of the saving it would claim by counting all curtailment
+(15 cases, 0.1--2\,GW), and the part that timing adds keeps 3--25\%: at 1\,GW in 2024 flexibility
+adds 1.3\,g per kWh of load against a claimed 21.9. A herd following a `curtailment now' flag
+realises the same 9--22\% of its claim. Place beats time: an \emph{inflexible} fleet inside a
+pocket that holds only a tenth of local curtailment saves more than the flexible fleet outside in
+\textbf{15 of 15} cases (2024, 1\,GW: 27.9 vs 12.5\,g/kWh; with the whole pocket 95 vs 12.5;
+Figure~\ref{fig:congestion}). Second derivation: the closed-form daily absorption bound
+(\S\ref{sec:fleets}) on reachable and on total curtailment equals the LP to within 0.5\% in every case.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_congestion.pdf}
+\caption{Curtailment is a place (CAISO). Left: curtailed energy by CAISO's reason label
+(*2022: April--December, the labelled months). Right: carbon saved per kWh of a new fleet's load in
+2024: the claim that counts all curtailment, the realised saving of a flexible fleet outside every
+pocket (time), and an inflexible fleet inside a pocket holding a share $s$ of local curtailment (place).}
+\label{fig:congestion}
+\end{figure}
+So the curtailment argument for carbon-aware computing is a siting argument. A scheduler cannot
+reach trapped energy at any hour, a system-wide signal cannot tell trapped from reachable energy,
+and as batteries clear the system surplus the gap widens. The policy that follows is the one
+proposed for California data centres~\cite{next10curtail2026} and, for stranded wind, by the
+Zero-Carbon Cloud~\cite{chien2015zccloud}: put the load behind the constraint, and report
+curtailment claims against the \emph{reachable} (nodal) quantity.
+% Numbers: results/congestion_*.csv (F60); tests/test_congestion.py; scripts/congestion_experiments.py.
 
 \section{Boundaries: Knob, Users, Hardware, Money, Metric and Product}
 \label{sec:boundaries}
@@ -1516,7 +1551,7 @@ years) and are partly met by merchant entry, so the truth lies between the two r
 and cycles daily; solar build-out is held at each year's level in Section~\ref{sec:counterfactual}
 and built by entry in Section~\ref{sec:crowdin}, where new solar copies today's profile, the fossil
 floor is the year's 1st percentile of thermal plus net imports (exports count as displacing
-neighbours' fossil output), and congestion is ignored; the short-run savings of the two models
+neighbours' fossil output), and congestion is ignored there (Section~\ref{sec:congestion} shows that 78--92\% of observed curtailment is local, so those models overstate what a fleet outside a pocket reaches; CAISO's `Local' label does not say where the pocket is, so the in-pocket share $s$ is swept, not measured); the short-run savings of the two models
 differ (the floor model frees only observed curtailment), so ratios should be compared within a
 model, and absolute long-run numbers carry the floor assumption.
 
@@ -1572,6 +1607,7 @@ Grid (\S\ref{sec:twobatteries}) & value $\to(1-\eta)\times$ today & storage comp
 Investment (\S\ref{sec:counterfactual}) & $\mathrm{LR}\ge\mathrm{SR}-N^*\Delta K$ & storage out: report storage avoided \\
 Crowd-in (\S\ref{sec:crowdin}) & $\Delta\mathrm{SOL}\approx\frac{h}{\varphi}\frac{\overline{\mathrm{sol}}}{\overline{\mathrm{sol}}_{\mathcal B}}$ per kWh & value is in what gets built \\
 Target (\S\ref{sec:mandate}) & $\mathrm{LR}=0$, $\Delta\mathrm{SOL}=\mathrm{SR}/\bar\nu$ & under a target, claim dollars, not tonnes \\
+Place (\S\ref{sec:congestion}) & free energy $=C^{\mathrm{sys}}_t+\mathbf 1[k\in\text{pocket}]C^{\mathrm{loc}}_t$ & site behind the constraint; claim nodal \\
 Hardware (\S\ref{sec:idle}) & pays iff $p_0<v/(v+\bar c)$ & shift onto capacity that sleeps \\
 Money (\S\ref{sec:mac}) & MAC $=\kappa/(8.76\cdot10^{-3}v)$ & use the battery, never buy it \\
 Bill (\S\ref{sec:bill}) & $D\cdot10^6/p\in\partial v_m(P_m)$ & bill the peak window, not the max \\
@@ -1992,6 +2028,28 @@ and keeps 80\% at a week, so persistence, not the stopping problem itself, cause
 heuristic (they commit to the best visible trough below the AR(1) threshold for the days beyond the horizon) and so are lower bounds:
 with a perfect 7-day forecast they keep 82, 74 and 70\% at 14, 30 and 90 days.
 
+
+\subsection{Evidence for \S\ref{sec:replan}: Re-planning}
+\label{app:ev-replan}
+120 zones, a damped-anomaly forecaster (28-day clock plus the current anomaly
+decayed by a lead-dependent factor fitted on 2020), scored 2021--22, $\varphi=0.5$, $+42\%$, daily
+blocks; the day-ahead plan keeps a median 76\% of the perfect-information saving. Re-planning every
+hour on the re-issued forecast recovers a median 2.2 points of the perfect saving (interquartile
+0.4--6.0) and is worse than never re-planning in 14\% of zones, while executing 6.9\% of the
+flexible energy away from the day-ahead commitment and churning 15\% of it through plan changes.
+Its yield is 4.8\,g per kWh moved against the plan's 32 (a median ratio of 3.1 per zone). The bound holds in every re-plan of every zone,
+and perturbing the truth gives gain $\propto\delta^{1.95}$ and moved energy $\propto\delta^{0.93}$
+(12 zones). The splice with a \emph{perfect} hourly reading does worse than never re-planning:
+$-0.3$ points (worse in 53\% of zones) while moving 14\% of the energy; with the clock as the
+forecast, $-3.3$ points and 30\%. Anchoring the forecast to the same reading turns $-0.3$ into $+2.6$:
+same information, one level. A perfect 6-hour nowcast would recover 15 points: the value of
+intraday information lies in new \emph{shape}, which persistence-type updates do not carry. A
+deadband that adopts a re-plan only above 10\,g/kWh of forecast gain per kWh moved keeps 0.5 of
+the 2.2 points with 1.2\% deviation. Training on 2021 and scoring 2022, or a $+20\%$ cap, changes
+no conclusion; an independent re-implementation of the splice on 30 random zones gives $-0.30$ and
+$+1.98$ points (vs $-0.25$ and $+2.00$). Related work treats forecast stability as a switching
+cost~\cite{genov2025balancing} and re-evaluates start times only on expected gain~\cite{joseph2025litecast};
+the yield bound and the splice effect are, to our knowledge, new.
 
 \subsection{Evidence for \S\ref{sec:crowdin}: Crowding In}
 \label{app:ev-crowdin}

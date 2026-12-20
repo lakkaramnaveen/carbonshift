@@ -1270,6 +1270,31 @@ With target and free entry together (today's solar mandated, merchant entry thre
 
 `src/carbonshift/mandate.py`, `scripts/mandate_experiments.py`, `results/mandate_*.csv`, `tests/test_mandate.py`, `figures/mandate.png`.
 
+## 5am. Curtailment is a place, not a time (F60)
+
+**Question.** Every curtailment-absorption result here (F24, F32, F40, F49, F59) and the "free energy in clean hours" argument in general treat curtailed renewable energy as a *system* resource that any flexible load reaches by drawing power in the right hour. CAISO labels every curtailed 5-minute interval with a reason: **System** (the balancing area is oversupplied) or **Local** (a transmission constraint traps the energy inside a pocket of the network). How much of the curtailment story survives once only reachable curtailment counts?
+
+**Law (reachability).** With a pocket exporting over a line at its limit, one more MWh of load outside the pocket cannot raise the flow, so it is met by the marginal unit of the unconstrained remainder; one more MWh inside is met by a curtailed unit. Free energy reachable at location k in hour t = C_sys(t) + 1[k in pocket] C_loc(t). Outside every pocket the F24 model holds with C = C_sys, and timing buys nothing in a local-only hour (the nodal-pricing logic of Schweppe et al. 1988).
+
+**Evidence (CAISO, labelled months: Apr-Dec 2022, 2023, 2024; F24 model with phi = 0.5, cap 1/0.70, 24 h slack, gas margin 490 g/kWh).**
+
+| | 2022 (Apr-Dec) | 2023 | 2024 |
+|---|---|---|---|
+| curtailed (TWh) | 1.67 | 2.66 | 3.42 |
+| local share | 78% | 78% | 92% |
+| system (reachable anywhere, GWh) | 363 | 589 | 271 |
+| hours with curtailment that have reachable curtailment | 55% | 48% | 50% |
+| realised / claimed saving, flexible fleet outside pockets (0.1-2 GW) | 19-22% | 17-18% | 9-19% |
+| inflexible fleet in a pocket with 10% of local curtailment beats the flexible fleet outside | 5/5 | 5/5 | 5/5 |
+
+The 2024 split reproduces CAISO's own year-to-date report of 14 Dec 2024 (92.1% local). From 2023 to 2024 headline curtailment rose 29% while the reachable part fell 54%; the trapped part grew 52% (batteries absorb the system surplus, F32). At 1 GW in 2024 the part of the saving that timing adds is 1.3 g per kWh of load against a claimed 21.9; an inflexible fleet inside a pocket saves 27.9 (pocket holding 10% of local curtailment) to 95 g/kWh (all of it), against 12.5 for the flexible fleet outside. A herd following a "curtailment now" flag realises the same share of its claim as the coordinated fleet. Second derivation: the closed-form daily absorption bound (`curtailment.absorbable_daily`) equals the LP to within 0.5% for both reachable and total curtailment in every case.
+
+**Why it matters.** The curtailment argument for carbon-aware computing, the one channel on which critics and advocates of marginal signals agree that the saving is real, is a siting argument, not a scheduling one. A scheduler cannot reach trapped energy at any hour, a system-wide carbon signal cannot tell trapped from reachable energy, and as batteries clear the system surplus the reachable share shrinks while headline curtailment grows. Claims should be made against the reachable (nodal) quantity; the lever is to put load behind the constraint (Next 10, *Curtail to Compute*, 2026; Chien et al.'s Zero-Carbon Cloud, 2015).
+
+**Caveats.** CAISO's "Local" label does not say where the pocket is or how large it is, so the in-pocket share s is swept (1, 0.25, 0.1), not measured, and adding load in a pocket relieves the constraint (an in-pocket fleet's value falls as it grows, as in the s sweep). 2022 Q1 is unlabelled and dropped. The gas margin is constant (F24). Local-only hours are scored as having zero reachable curtailment, the lemma's case of one binding export constraint; meshed networks can make some local curtailment partly reachable from outside.
+
+`src/carbonshift/congestion.py`, `scripts/congestion_experiments.py`, `results/congestion_*.csv`, `tests/test_congestion.py`, `figures/congestion.png`, `data/caiso/caiso_curtail_reason_{2022..2024}.csv.gz`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.
