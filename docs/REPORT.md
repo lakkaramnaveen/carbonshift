@@ -1295,6 +1295,32 @@ The 2024 split reproduces CAISO's own year-to-date report of 14 Dec 2024 (92.1% 
 
 `src/carbonshift/congestion.py`, `scripts/congestion_experiments.py`, `results/congestion_*.csv`, `tests/test_congestion.py`, `figures/congestion.png`, `data/caiso/caiso_curtail_reason_{2022..2024}.csv.gz`.
 
+## 5an. Patience is priced by capacity, not carbon (F61)
+
+**Question.** Every result here takes the users' slack as given. Who buys slack, at what price, and what do they do with it?
+
+**Law (price wedge).** With batch discount δ, compute price P per wall kWh and S grams saved per flexible kWh by 24 h of slack, carbon alone pays for the discount only at p* = δP/S; the wedge δP/(p_C S) factors as (P / electricity price) × (electricity price / carbon value). **Second law (who spends it).** A provider that sells slack for capacity water-fills its own load valleys (minimum Σ draw², any convex cost of load); that is a schedule optimised on the signal I (its own load), so by the F36 correlation law it keeps ≈ ρ(I, c) of the carbon optimum, ρ the within-day correlation of the human clock and the carbon signal.
+
+**Evidence.**
+
+| | 2020 | 2021 | 2022 |
+|---|---|---|---|
+| 24 h slack value, median zone (g per flexible kWh) | 43 | 46 | 48 |
+| carbon value at $190/t (median, $/kWh) | 0.0082 | 0.0088 | 0.0091 |
+| wedge at $3/GPU-h, median (min) | 130 (43) | 122 (29) | 118 (25) |
+| break-even carbon price, median at $3/GPU-h; min at $1.5/GPU-h ($/t) | 24,700; 4,100 | 23,300; 2,800 | 22,300; 2,300 |
+| hub zones where valley filling raises emissions | 30/45 | 35/46 | 36/46 |
+| valley fill: pooled share of the carbon optimum kept | -0.20 | -0.29 | -0.35 |
+| Spearman(kept, ρ); median abs(kept - ρ) | 0.98; 0.11 | 0.97; 0.12 | 0.97; 0.11 |
+
+Model for the second half: inflexible load (1 - φ) I_t, I a raised cosine peaking 15:00 local with trough/peak 0.5, φ = 0.5, flexible work arrives on the same clock, local-day 24 h slack, cap = the carbon-blind peak. Valley filling raises emissions in solar and day-clean grids (CAISO keeps -0.49 to -0.63) and helps only where night is clean (Ontario, MISO, PJM, NZ, GB, IE, ERCOT). Sensitivity (2022): the share of zones raised is 70-78% for clock peaks at 12-17 h, any trough/peak in 0.3-0.8 and φ in {0.25, 0.5}; an evening clock peaking at 19 h flips it (26%). Re-derivation of S with the rolling 24 h LP (`facility.capped_shift`, 20 zones): 54.6 vs 53.1 g/kWh median (3%).
+
+**Why it matters.** Patience is a market good, and carbon cannot buy it: at the social cost of carbon the slack the field assumes is worth well under 1% of the compute price, while the market pays 50% for it. Flexibility will therefore exist only as a by-product of capacity pricing (Steiner 1957; Boiteux 1960), and its carbon sign is decided by whether the provider's load valleys are the grid's clean hours: ρ(I, c), a number any provider can compute from its own load. On most grids they are not, and batch-style valley filling is the data-centre version of off-peak EV charging, which raises emissions wherever the night is dirtier (Weis et al. 2016; Miller et al. 2020).
+
+**Caveats.** The human clock is a raised cosine, not a measured provider load; a global API serves users from many time zones, which flattens I and shrinks ρ toward 0 (and the harm with it). The batch discount may include price discrimination as well as capacity value, so it bounds the provider's value of slack from above only in a revealed-preference sense; the carbon value is the uncapped upper bound, so the wedge is a lower bound. Average (location-based) signal only.
+
+`src/carbonshift/patience_price.py`, `scripts/patience_price_experiments.py`, `results/patience_price_*.csv`, `tests/test_patience_price.py`, `figures/patience_price.png`, `paper/sigmetrics/fig_patience_price.pdf`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

@@ -395,21 +395,7 @@ The second statement is the optimiser's curse~\cite{smith2006the} in regression 
 reported on the signal that chose the schedule is shrunk, on any other signal, by the reliability
 of the daily shape.
 
-\emph{Evidence.} 44 US balancing authorities with a daily shape on both average signals (2022,
-$\varphi=0.5$, 24\,h slack). The two averages agree on \emph{when}: $\rho$ has median 0.90, a
-schedule optimised on one keeps a median 0.87--0.91 of the other's optimum ($+20\%$, $+42\%$,
-uncapped; the sliding-window LP gives 0.90), below one half in only 4 BAs (TIDC, BANC, GVL, JEA).
-They disagree on \emph{how much}: the reported saving in g/kWh differs by more than $1.5\times$ in
-11 of 44 BAs (10--90\%: $0.78$--$2.0\times$, extremes $0.41\times$ PSEI and $3.3\times$ SPA). In
-four hydro BAs (CHPD, DOPD, GCPD, TPWR) the production signal is constant, so shifting saves
-nothing; the flow-traced signal credits it with 2.5--10.5\%. Across all three signals and both
-directions (264 schedule/signal pairs, including average vs marginal, where $\rho\approx0$),
-the realised share regresses on $\rho$ with slope 1.01, intercept 0.002 and $R^2=0.93$; median
-absolute error 0.016 between the two averages and 0.055 against the marginal signal
-(Figure~\ref{fig:provenance}). One number, computable without an optimiser, says how far any
-saving transfers to another signal; it predicts the average-vs-marginal failure (a schedule
-on one keeps about nothing of the other's optimum~\cite{sukprasert2024onb}) as the
-$\rho\approx0$ case.
+\emph{Evidence (summary).} On 44 US balancing authorities (2022) the two average signals agree on \emph{when} (median $\rho=0.90$; a schedule optimised on one keeps 0.87--0.91 of the other's optimum) but not on \emph{how much} (the reported saving differs by more than $1.5\times$ in 11 of 44 BAs); across 264 schedule/signal pairs, including average vs marginal ($\rho\approx0$), the realised share regresses on $\rho$ with slope 1.01 and $R^2=0.93$ (Figure~\ref{fig:provenance}; full evidence in Appendix~\ref{app:ev-signal}). One number, computable without an optimiser, says how far any saving transfers to another signal.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_provenance.pdf}
@@ -1846,6 +1832,24 @@ would have a negative coefficient, a contradiction; hence some filler runs and e
 \section{Extended Evidence}
 \label{app:evidence}
 This appendix keeps the full evidence paragraphs of the body subsections that state only a summary.
+
+\subsection{Evidence for \S\ref{sec:signal}: The Correlation Law}
+\label{app:ev-signal}
+44 US balancing authorities with a daily shape on both average signals (2022,
+$\varphi=0.5$, 24\,h slack). The two averages agree on \emph{when}: $\rho$ has median 0.90, a
+schedule optimised on one keeps a median 0.87--0.91 of the other's optimum ($+20\%$, $+42\%$,
+uncapped; the sliding-window LP gives 0.90), below one half in only 4 BAs (TIDC, BANC, GVL, JEA).
+They disagree on \emph{how much}: the reported saving in g/kWh differs by more than $1.5\times$ in
+11 of 44 BAs (10--90\%: $0.78$--$2.0\times$, extremes $0.41\times$ PSEI and $3.3\times$ SPA). In
+four hydro BAs (CHPD, DOPD, GCPD, TPWR) the production signal is constant, so shifting saves
+nothing; the flow-traced signal credits it with 2.5--10.5\%. Across all three signals and both
+directions (264 schedule/signal pairs, including average vs marginal, where $\rho\approx0$),
+the realised share regresses on $\rho$ with slope 1.01, intercept 0.002 and $R^2=0.93$; median
+absolute error 0.016 between the two averages and 0.055 against the marginal signal
+(Figure~\ref{fig:provenance}). One number, computable without an optimiser, says how far any
+saving transfers to another signal; it predicts the average-vs-marginal failure (a schedule
+on one keeps about nothing of the other's optimum~\cite{sukprasert2024onb}) as the
+$\rho\approx0$ case.
 
 \subsection{Evidence for \S\ref{sec:internal}: The Internal Signal}
 \label{app:ev-internal}

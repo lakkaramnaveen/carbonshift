@@ -1,0 +1,89 @@
+\documentclass[sigconf,review,anonymous]{acmart}
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\acmConference[HotCarbon '27]{Workshop on Sustainable Computer Systems}{2027}{}
+\usepackage{amsmath}
+\newtheorem{proposition}{Proposition}
+
+\begin{document}
+\title{Patience Is Priced by Capacity, Not Carbon}
+\author{Anonymous}
+\begin{abstract}
+Carbon-aware scheduling takes users' slack as given and asks what it saves. Slack already has a
+market price: LLM providers sell inference with a 24-hour completion window at half price. Valued
+at the US social cost of carbon (\$190/t), the same 24 hours of slack is worth a median 0.4\% of
+the compute price across 123 grid zones, so the market pays about 120 times its carbon value and
+carbon alone would pay for the discount only above \$2{,}300/t in every zone (median
+\$22{,}000/t). Flexibility is therefore bought for capacity, the classical peak-load pricing
+argument, and a provider that spends it filling its own load valleys fills the human night. On 46
+data-centre grids in local time, capacity-optimal valley filling \emph{raises} emissions relative
+to running work on arrival in 74\% of zone-years and keeps a pooled $-0.28$ of the carbon optimum.
+A correlation law predicts the outcome from one number a provider can compute from its own load:
+valley filling keeps about $\rho$, the within-day correlation of the provider's load and the
+grid's carbon signal (Spearman 0.97 on the data).
+\end{abstract}
+\maketitle
+
+\section{Slack Has a Price}
+Every carbon-aware bound we know of, from Sukprasert et al.'s temporal-shifting limits to
+deferral and suspend-resume schedulers, treats the users' slack as a free input. But slack is
+sold: OpenAI's Batch API gives a 50\% discount for a 24-hour completion
+window~\cite{openai2026batch}, and Anthropic, Google and AWS match it. A provider offers that
+discount only if 24 hours of slack is worth at least half the price to it. What is the same slack
+worth in carbon, and what does a provider do with slack it bought for another reason?
+
+\section{The Price Wedge}
+Let $S$ be the grams saved per flexible kWh by 24\,h of slack (uncapped daily water-filling, an
+upper bound), $P$ the compute price per wall kWh, $\delta$ the discount and $p_C$ the carbon price.
+\begin{proposition}[Price wedge]
+Carbon alone pays for the discount only at $p^\ast=\delta P/S$, and the wedge $\delta P/(p_C S)$
+factors as $(P/p_E)\cdot(p_E/p_C S)$: the compute-to-energy price ratio times the energy-to-carbon
+value ratio.
+\end{proposition}
+On 123 zones (Electricity Maps, 2020--2022) $S$ has a median of 43--48\,g/kWh, worth \$0.009 per
+kWh at \$190/t~\cite{agency2023report}: about a tenth of an \$0.08/kWh electricity price, which is
+itself a few percent of the price of a GPU-hour (\$3 over 1.4 wall kWh for an H100 share at PUE
+1.1). The wedge has a median of 118--130 (25 in the most favourable zone, 12 at \$1.5 per
+GPU-hour); $p^\ast$ has a median of \$22{,}000--25{,}000/t and is at least \$2{,}300/t everywhere
+(Figure~\ref{fig:pp}a). Carbon at the social cost funds a median 0.4\% discount. Slack is bought
+for capacity, as in peak-load pricing~\cite{steiner1957peak,boiteux1960peakload}: the provider
+fills its own load valleys.
+
+\section{What Capacity Does with Slack}
+Let the inflexible load follow a human clock $I_t$ (raised cosine, peak 15:00 local, trough/peak
+0.5), with flexible share $\varphi=0.5$ arriving on the same clock, slack within the local day and
+the cap at the carbon-blind peak. The capacity-optimal schedule (minimum $\sum_t$ draw$^2$, so any
+convex cost of load) water-fills from below, $y_t=\max(w-b_t,0)$; the carbon-optimal schedule fills
+the cleanest hours. Valley filling is a schedule optimised on the signal $I$, so by the correlation
+law (a schedule optimised on signal $A$ keeps about $\rho(A,B)$ of $B$'s optimum, $\rho$ the
+correlation of within-day deviations) it keeps about $\rho(I,c)$ of the carbon optimum.
+
+On the 46 hub zones in local time (2020--2022), valley filling raises emissions in 74\% of
+zone-years (36 of 46 zones in 2022; 31 in all three years) and keeps a pooled $-0.28$ of the carbon
+optimum (median $-0.45$; California $-0.49$ to $-0.63$). The kept share tracks $\rho$ with Spearman
+0.97 and a median absolute gap of 0.12 (Figure~\ref{fig:pp}b). It helps only where night is clean
+(Ontario, MISO, PJM, New Zealand, Britain, Ireland, ERCOT). The sign holds for clock peaks from 12:00
+to 17:00, trough/peak 0.3--0.8 and $\varphi\in\{0.25,0.5\}$; an evening clock peaking at 19:00 flips
+it. This is the data-centre form of off-peak EV charging, which raises emissions wherever night is
+dirtier~\cite{weis2016consequential,miller2020hourly}.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../sigmetrics/fig_patience_price.pdf}
+\caption{(a) Carbon price at which 24\,h of slack is worth a 50\% discount, 121 zones (2022), three
+GPU-hour prices; dashed: EPA social cost of carbon. (b) Share of the carbon optimum kept by
+capacity-optimal valley filling against $\rho(I,c)$, 46 hub zones (2022); orange raises emissions.}
+\label{fig:pp}
+\end{figure}
+
+\section{Implications and Limits}
+Carbon cannot buy patience, so carbon-aware scheduling exists only as a by-product of capacity
+pricing, and its sign is set by whether the provider's valleys are the grid's clean hours. A
+provider can compute $\rho(I,c)$ per region from its own load; where it is negative, a carbon
+tie-break inside the capacity envelope (minimum peak first, then cleanest hours) is the thing to ask
+for. Limits: the human clock is stylised (a global API mixes time zones, which flattens $I$ and
+shrinks $\rho$ toward zero); the batch discount may include price discrimination; $S$ is an upper
+bound, so the wedge is a lower bound; only the average (location-based) signal is used.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{../sigmetrics/refs}
+\end{document}

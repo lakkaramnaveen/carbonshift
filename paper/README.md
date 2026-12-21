@@ -11,3 +11,5 @@ needs texlive-fonts-extra for the Libertine fonts);
 the compiled draft is `sigmetrics/main.pdf`. Vector figures: `scripts/build_workshop_battery.py --figures-only`,
 `scripts/{storage_competition,idle,abatement,attribution,provenance,patience}_experiments.py --plot-only`.
 Regenerate the bibliography with `python scripts/build_bib.py`.
+
+- `hotcarbon/patience.tex`: two-page `acmart` (sigconf, anonymous review) workshop draft *Patience Is Priced by Capacity, Not Carbon* (F61), sharing `sigmetrics/refs.bib` and `sigmetrics/fig_patience_price.pdf` (from `scripts/patience_price_experiments.py`). Build with `latexmk -pdf patience.tex` inside `paper/hotcarbon/`.
