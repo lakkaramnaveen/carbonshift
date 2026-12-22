@@ -12,4 +12,4 @@ the compiled draft is `sigmetrics/main.pdf`. Vector figures: `scripts/build_work
 `scripts/{storage_competition,idle,abatement,attribution,provenance,patience}_experiments.py --plot-only`.
 Regenerate the bibliography with `python scripts/build_bib.py`.
 
-- `hotcarbon/patience.tex`: two-page `acmart` (sigconf, anonymous review) workshop draft *Patience Is Priced by Capacity, Not Carbon* (F61), sharing `sigmetrics/refs.bib` and `sigmetrics/fig_patience_price.pdf` (from `scripts/patience_price_experiments.py`). Build with `latexmk -pdf patience.tex` inside `paper/hotcarbon/`.
+- `hotcarbon/patience.tex`: `acmart` (sigconf, anonymous review) workshop draft *Who Pays for Patience? Flexibility Is Priced by Capacity, and the Discount Is the Emission* (F61 + F62, two pages plus references), sharing `sigmetrics/refs.bib`, `sigmetrics/fig_patience_price.pdf` (from `scripts/patience_price_experiments.py`) and `sigmetrics/fig_rebound.pdf` (from `scripts/rebound_experiments.py`). Build with `latexmk -pdf patience.tex` inside `paper/hotcarbon/`.

@@ -1321,6 +1321,39 @@ Model for the second half: inflexible load (1 - φ) I_t, I a raised cosine peaki
 
 `src/carbonshift/patience_price.py`, `scripts/patience_price_experiments.py`, `results/patience_price_*.csv`, `tests/test_patience_price.py`, `figures/patience_price.png`, `paper/sigmetrics/fig_patience_price.pdf`.
 
+## 5ao. The discount is the emission: flexibility rewards and the rebound effect (F62)
+
+**Question.** Every result here (and in Sukprasert et al.) holds the amount of work fixed. But slack is bought with a price cut (F61: 50% off for a 24 h window), and demand for compute is price elastic. Does the work induced by the discount emit more than shifting saves?
+
+**Law (break-even elasticity).** Mean load 1, flexible share φ offered discount d, constant-elasticity demand Q = (1 - φd)^(-η), induced work in the same mix. The capped-shifting LP is homogeneous in load (F21), so emissions after the offer are Q times the claimed shifted emissions, and the offer cuts emissions iff
+
+η < η* = ln(1/(1 - s)) / ln(1/(1 - φd)) ≈ s / (φd),
+
+with s the relative saving the scheduler claims. The largest carbon-neutral discount at elasticity η is d_max = (1 - (1 - s)^(1/η))/φ. Classic Jevons backfire needs η > 1 because the price falls by the efficiency gain itself; a flexibility discount is decoupled from the carbon gain (φd = 25% vs s = 4-8%), so backfire starts at η ≈ 0.1-0.3. **Remedy (market design):** a revenue-neutral tariff, rebate d on flexible work and surcharge φd/(1 - φ) on inflexible work, keeps the average price and so first-order demand unchanged while keeping the price gap that buys flexibility.
+
+**Evidence** (123 zones, φ = 0.5, d = 0.5, daily water-filling, proportional demand; batch-only demand in the last rows).
+
+| | 2020 | 2021 | 2022 |
+|---|---|---|---|
+| claimed saving, median: uncapped; +42% headroom | 6.7%; 3.2% | 7.3%; 3.3% | 8.5%; 3.8% |
+| η*, median (max): uncapped | 0.24 (1.10) | 0.27 (0.93) | 0.31 (1.08) |
+| η*, median (max): +42% headroom | 0.11 (0.57) | 0.12 (0.46) | 0.13 (0.51) |
+| zones that backfire at η = 1: uncapped; +42% | 99%; 100% | 100%; 100% | 98%; 100% |
+| net change at η = 1, median: uncapped; +42% scaled; +42% fixed | +4.6%; +29%; +32% | +4.2%; +29%; +32% | +3.6%; +28%; +32% |
+| rebound ratio at η = 1, median: uncapped; +42% scaled | 4.6; 10.1 | 4.2; 9.7 | 3.6; 8.5 |
+| carbon-neutral discount at η = 1, median: uncapped; +42% | 13%; 6.4% | 15%; 6.7% | 17%; 7.6% |
+| batch-only demand: η*, median, uncapped; +42% | 0.21; 0.09 | 0.23; 0.10 | 0.27; 0.11 |
+
+Marginal accounting (48 US BAs with both signals, EIA-930, 2022): a schedule on the average signal saves 0.7% of marginal emissions, η* = 0.02 (98% of BAs below 1); a schedule on the marginal signal saves 23%, η* = 0.84 (half the BAs below 1). Measured LLM-API elasticities: ~1 short run (Demirer et al. 2025), 1.2-5.4 quarterly on OpenRouter.
+
+**Second derivation.** The closed-form η* matches a bisection on the full water-filling schedule to 5e-8 (2022, uncapped and +42%). The claimed saving recomputed with the rolling-window Sukprasert deferral bound (1 h job, 24 h slack) gives a median η* of 0.302 vs 0.308 for day blocks (Spearman 0.998 across zones).
+
+**Why it matters.** The carbon case for flexibility programmes is evaluated at fixed demand; the programmes themselves pay with price cuts several times larger than the carbon they buy. At any elasticity above about a quarter (an eighth with realistic headroom), the discount's induced work outweighs the shifting, so a carbon-aware batch tier sold at half price is, in carbon terms, a demand subsidy. The fix is in the price structure, not the scheduler: reward flexibility without lowering the average price (revenue-neutral tariff), or cap the discount at d_max (~7-17% at η = 1). This also corrects the reading of the AI-Jevons evidence: an elasticity near 1 leaves 'little room for Jevons' for efficiency gains (Demirer et al.), but it is 3-8x above the backfire threshold for flexibility discounts.
+
+**Caveats.** Constant-elasticity demand and a single elasticity for all work; elasticities are from LLM APIs; part of the discounted demand may be diverted from other providers (leakage, which lowers the global rebound) or may displace synchronous use the model already counts; capacity built for induced demand carries embodied carbon not counted here (it would raise the rebound); location-based signal for the headline.
+
+`src/carbonshift/rebound.py`, `scripts/rebound_experiments.py`, `results/rebound_*.csv`, `tests/test_rebound.py`, `figures/rebound.png`, `paper/sigmetrics/fig_rebound.pdf`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

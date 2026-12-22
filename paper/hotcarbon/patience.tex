@@ -6,7 +6,7 @@
 \newtheorem{proposition}{Proposition}
 
 \begin{document}
-\title{Patience Is Priced by Capacity, Not Carbon}
+\title{Who Pays for Patience? Flexibility Is Priced by Capacity, and the Discount Is the Emission}
 \author{Anonymous}
 \begin{abstract}
 Carbon-aware scheduling takes users' slack as given and asks what it saves. Slack already has a
@@ -20,7 +20,13 @@ data-centre grids in local time, capacity-optimal valley filling \emph{raises} e
 to running work on arrival in 74\% of zone-years and keeps a pooled $-0.28$ of the carbon optimum.
 A correlation law predicts the outcome from one number a provider can compute from its own load:
 valley filling keeps about $\rho$, the within-day correlation of the provider's load and the
-grid's carbon signal (Spearman 0.97 on the data).
+grid's carbon signal (Spearman 0.97 on the data). Second, the discount itself emits: it lowers
+the average price of compute by a quarter, several times the 4--8\% carbon saving it buys, so the
+induced demand outweighs the shifting at a price elasticity of only $\eta^\ast\approx s/(\varphi\delta)$,
+a median 0.24--0.31 (0.11--0.13 with realistic headroom), far below Jevons' backfire threshold of
+one. At the measured short-run LLM-demand elasticity of about one, a half-price flexible tier raises
+emissions in 98--100\% of zones. A revenue-neutral tariff, which surcharges inflexible work instead
+of discounting flexible work, removes the first-order rebound.
 \end{abstract}
 \maketitle
 
@@ -75,12 +81,57 @@ capacity-optimal valley filling against $\rho(I,c)$, 46 hub zones (2022); orange
 \label{fig:pp}
 \end{figure}
 
+\section{The Discount Is the Emission}
+Carbon-aware evaluations hold the amount of work fixed. A discount does not: it lowers the average
+price of compute by $\varphi\delta$ (25\% for $\varphi=0.5$, $\delta=0.5$), and demand for compute is
+price elastic. This is the rebound effect of energy
+economics~\cite{jevons1865the,khazzoom1980economic,saunders1992the,gillingham2016the}, recently
+raised for AI efficiency~\cite{luccioni2025from}, with one difference that changes its threshold.
+\begin{proposition}[Break-even elasticity]
+Let demand have constant elasticity $\eta$, $Q=(1-\varphi\delta)^{-\eta}$, with induced work in the
+same mix, and let the scheduler claim a relative saving $s$ at fixed demand. Because the capped
+shifting problem is homogeneous in load, emissions after the offer are $Q(1-s)$ times those before
+it, so the offer cuts emissions iff
+\[\eta<\eta^\ast=\frac{\ln\frac{1}{1-s}}{\ln\frac{1}{1-\varphi\delta}}\approx\frac{s}{\varphi\delta},\]
+and the largest carbon-neutral discount is $\delta_{\max}=(1-(1-s)^{1/\eta})/\varphi$.
+\end{proposition}
+Classic backfire needs $\eta>1$ because the price falls by the efficiency gain itself; here the
+price cut and the carbon gain are decoupled, and the cut is 3--8 times larger. On the 123 zones
+(daily water-filling, $\varphi=0.5$), $s$ is a median 6.7--8.5\% uncapped and 3.2--3.8\% at the
++42\% headroom measured in Google's power domains, so $\eta^\ast$ is a median 0.24--0.31 (maximum
+0.93--1.10) uncapped and 0.11--0.13 (maximum 0.46--0.57) with headroom (Figure~\ref{fig:rb}). The
+short-run elasticity of LLM-API demand is about one~\cite{demirer2025the}. At $\eta=1$ the half-price
+tier raises emissions in 98--100\% of zones: a median +3.6 to +4.6\% uncapped (rebound ratio 3.6--4.6)
+and +28\% to +32\% with headroom; the carbon-neutral discount is a median 13--17\% uncapped and
+6--8\% with headroom. If only flexible demand responds (to its own 50\% cut), $\eta^\ast$ falls further,
+to 0.21--0.27 and 0.09--0.11. Under marginal accounting (48 US balancing authorities) a schedule on
+the average signal saves 0.7\% of marginal emissions, so $\eta^\ast=0.02$. The closed form matches a
+bisection on the full schedule to $5\cdot10^{-8}$, and the rolling-window deferral bound of
+Sukprasert et al.\ gives the same median $\eta^\ast$ (0.302 vs 0.308).
+
+The remedy is in the price structure. A revenue-neutral tariff rebates flexible work $\delta$ and
+surcharges inflexible work $\varphi\delta/(1-\varphi)$: the price gap that buys flexibility is
+unchanged, the average price is not, so to first order no work is induced.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../sigmetrics/fig_rebound.pdf}
+\caption{(a) Emissions after a 50\% flexibility discount relative to no offer, against the price
+elasticity of compute demand, for the 10th, 50th and 90th percentile zone by claimed saving
+(+42\% headroom, 2022); dotted: measured LLM-API elasticities. (b) Median zone: emissions against
+the discount for three elasticities; the zero crossing is the carbon-neutral discount.}
+\label{fig:rb}
+\end{figure}
+
 \section{Implications and Limits}
 Carbon cannot buy patience, so carbon-aware scheduling exists only as a by-product of capacity
 pricing, and its sign is set by whether the provider's valleys are the grid's clean hours. A
 provider can compute $\rho(I,c)$ per region from its own load; where it is negative, a carbon
 tie-break inside the capacity envelope (minimum peak first, then cleanest hours) is the thing to ask
-for. Limits: the human clock is stylised (a global API mixes time zones, which flattens $I$ and
+for. Flexibility should be paid for with a price gap, not a price cut: a revenue-neutral tariff,
+or a discount no larger than $\delta_{\max}$. Limits: demand is constant-elasticity and the
+elasticities come from LLM APIs; part of the discounted demand may be diverted from other providers,
+which lowers the global rebound, while capacity built for induced demand adds embodied carbon, which
+raises it; the human clock is stylised (a global API mixes time zones, which flattens $I$ and
 shrinks $\rho$ toward zero); the batch discount may include price discrimination; $S$ is an upper
 bound, so the wedge is a lower bound; only the average (location-based) signal is used.
 

@@ -53,6 +53,13 @@ EXTRA = [
     "North American Electric Reliability Corporation. Level 2 Alert: Large Load Interconnection, Study, Commissioning, and Operations. NERC alert, 2025.",
     "ENTSO-E (European Network of Transmission System Operators for Electricity). Report on Deterministic Frequency Deviations. ENTSO-E report, 2019.",
     "J. Kruse, B. Schafer, D. Witthaut. Exploring Deterministic Frequency Deviations with Explainable AI. IEEE SmartGridComm, 2021.",
+    # F62 (the discount is the emission: flexibility rewards and rebound)
+    "W. S. Jevons. The Coal Question. Macmillan, London, 1865.",
+    "J. D. Khazzoom. Economic Implications of Mandated Efficiency in Standards for Household Appliances. The Energy Journal 1(4), 21-40, 1980.",
+    "H. D. Saunders. The Khazzoom-Brookes Postulate and Neoclassical Growth. The Energy Journal 13(4), 131-148, 1992.",
+    "K. Gillingham, D. Rapson, G. Wagner. The Rebound Effect and Energy Efficiency Policy. Review of Environmental Economics and Policy 10(1), 68-88, 2016.",
+    "A. S. Luccioni, E. Strubell, K. Crawford. From Efficiency Gains to Rebound Effects: The Problem of Jevons' Paradox in AI's Polarized Environmental Debate. ACM FAccT, 2025.",
+    "M. Demirer, A. Fradkin, N. Tadelis, S. Peng. The Emerging Market for Intelligence: Pricing, Supply, and Demand for LLMs. NBER Working Paper 34608, 2025.",
     # F34 (price of a shifted tonne)
     "U.S. Environmental Protection Agency. Report on the Social Cost of Greenhouse Gases: Estimates Incorporating Recent Scientific Advances. EPA report, 2023.",
     "Bloomberg New Energy Finance. Energy Storage Systems Cost Survey 2025. BNEF report, 2025.",
