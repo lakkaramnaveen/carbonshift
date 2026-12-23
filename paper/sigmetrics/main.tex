@@ -436,23 +436,7 @@ so the loss falls as $4^{-b}$. The intuitive \emph{relative} codes (rank within 
 ``greenest $k$ hours of today'', a percentile in a $\pm24$\,h window) are not monotone across
 days. Their loss does not vanish with resolution.
 
-\emph{Evidence.} 120 zones with a varying signal, 2022 (2020 and 2021 identical to two decimals),
-$\varphi=0.5$, 24\,h rolling slack, random tie-breaks, every schedule scored on the true signal
-(Figure~\ref{fig:ordinal}). The LP on $\log c$, $c^3$ and $\mathrm{rank}(c)$ saves exactly the
-optimum in every zone. Fixed gram bands, set once a year, keep 52, 81, 94, 98 and 99.4\% of the
-$+42\%$ optimum at 1--5 bits (loss ratios 2.5, 3.0, 3.0, 3.4 per bit, tending to 4). Trailing
-relative indices that drift slowly (a 30-day percentile, a 14-day min--max index) behave almost the
-same, 95\% at 3 bits. The within-day rank \emph{plateaus at 83\%} ($+20\%$: 76\%) however many bits
-it has, and its ceiling is the ratio of the daily-block optimum to the rolling one (median gap 0.002, largest 0.02),
-computed independently from order statistics: a day-relative code forfeits exactly the work that
-should move between a windy and a calm day. The $\pm24$\,h percentile plateaus at 92\% (86\%). At one bit the order reverses: a
-day-relative flag keeps 76\% and the window flag 82\%, against 52\% for a single fixed threshold,
-which leaves whole days above or below it. The two families cross between two and three bits. A
-full-precision gram forecast with 10\% independent hourly error keeps 81\%, less than two bits of
-exact order. Uncapped, the work goes to the single cleanest hour of each window. That is an extreme, not an
-interior boundary, so a tie costs the band's width rather than its square: the loss only halves per
-bit (3 bits keep 85\%, 5 bits 97\%), and every code needs more bits. On daily blocks a closed-form expectation of the day-rank code's loss
-agrees with Monte Carlo tie-breaks to 0.004.
+\emph{Evidence} (Appendix~\ref{app:ev-ordinal}). On 120 zones the LP on $\log c$, $c^3$ and $\mathrm{rank}(c)$ saves exactly the optimum; fixed gram bands keep 52, 81, 94, 98 and 99.4\% of the $+42\%$ optimum at 1--5 bits, while the within-day rank plateaus at 83\% however many bits it has.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_ordinal.pdf}
@@ -1612,6 +1596,7 @@ Ramp (\S\ref{sec:ramp}) & $\Delta E=\delta^2H(A,B)/(4\rho r)$; dither $=$ centre
 Hindsight (\S\ref{sec:prophet}) & beyond-day saving $=\sigma_m G_k(\rho)$; stopping keeps $\approx$ half & report slack beyond a day as a range \\
 Template (\S\ref{sec:forensics}) & saving $=$ ceiling part $+$ rest; clock keeps 1 on a template & test the signal before the saving \\
 Burn-in (\S\ref{sec:burnin}) & $dN/dX=h(p)$; kept $\approx1-e_r(p)$ & start now, defer the tail \\
+Speculation (App.~\ref{app:speculation}) & pays iff hit rate $p>k\,\bar c_e/\bar c_\ell$; stock $F_D^{-1}(1-p^\ast)$ & defer, don't prefetch; speculate on curtailment \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1832,6 +1817,66 @@ would have a negative coefficient, a contradiction; hence some filler runs and e
 \section{Extended Evidence}
 \label{app:evidence}
 This appendix keeps the full evidence paragraphs of the body subsections that state only a summary.
+
+\subsection{Evidence for \S\ref{sec:ordinal}: The Signal Is an Ordering}
+\label{app:ev-ordinal}
+120 zones with a varying signal, 2022 (2020 and 2021 identical to two decimals),
+$\varphi=0.5$, 24\,h rolling slack, random tie-breaks, every schedule scored on the true signal
+(Figure~\ref{fig:ordinal}). The LP on $\log c$, $c^3$ and $\mathrm{rank}(c)$ saves exactly the
+optimum in every zone. Fixed gram bands, set once a year, keep 52, 81, 94, 98 and 99.4\% of the
+$+42\%$ optimum at 1--5 bits (loss ratios 2.5, 3.0, 3.0, 3.4 per bit, tending to 4). Trailing
+relative indices that drift slowly (a 30-day percentile, a 14-day min--max index) behave almost the
+same, 95\% at 3 bits. The within-day rank \emph{plateaus at 83\%} ($+20\%$: 76\%) however many bits
+it has, and its ceiling is the ratio of the daily-block optimum to the rolling one (median gap 0.002, largest 0.02),
+computed independently from order statistics: a day-relative code forfeits exactly the work that
+should move between a windy and a calm day. The $\pm24$\,h percentile plateaus at 92\% (86\%). At one bit the order reverses: a
+day-relative flag keeps 76\% and the window flag 82\%, against 52\% for a single fixed threshold,
+which leaves whole days above or below it. The two families cross between two and three bits. A
+full-precision gram forecast with 10\% independent hourly error keeps 81\%, less than two bits of
+exact order. Uncapped, the work goes to the single cleanest hour of each window. That is an extreme, not an
+interior boundary, so a tie costs the band's width rather than its square: the loss only halves per
+bit (3 bits keep 85\%, 5 bits 97\%), and every code needs more bits. On daily blocks a closed-form expectation of the day-rank code's loss
+agrees with Monte Carlo tie-breaks to 0.004.
+
+\subsection{Speculation: An Information Battery's Efficiency Is Its Hit Rate}
+\label{app:speculation}
+Every model in this paper \emph{defers} known work. Work can also be \emph{advanced}:
+precomputed, prefetched or cached in a clean hour in case it is needed, the information
+battery of Switzer and Raghavan~\cite{switzer2021information}. Speculation is a battery whose
+round-trip efficiency is the hit rate $p$: a result prepared at intensity $c_e$ and used with
+probability $p$ costs $c_e/p$ per used result, against $c_\ell$ for computing it on demand.
+\begin{proposition}[Break-even hit rate]\label{prop:speculation}
+Preparing results eagerly emits less than computing them lazily iff
+$p>p^\ast=k\,\mathbb E[c_e]/\mathbb E[c_\ell]$, $k$ the energy of an eager result relative to a
+lazy one. With an uncertain number $D$ of needed results the carbon-optimal stock is the newsvendor
+fractile~\cite{arrow1951optimal,qin2011newsvendor} $q^\ast=F_D^{-1}(1-p^\ast)$, and preparing the mean demand
+emits more than lazy computation once $\mathrm{CV}(D)>(1-p^\ast)\sqrt{2\pi}$ (normal demand).
+\end{proposition}
+\emph{Evidence} (123 zones, 2020--2022, local days, results prepared on day $d-1$ for needs on day
+$d$ that follow a human clock peaking at 15:00). With a causal forecast of the cleanest hour, $p^\ast$
+has a median of 0.94 (10th--90th percentile 0.85--0.99), above a lithium-ion battery's 0.90 in
+69\% of zone-years; with hindsight it is 0.86. The classic overnight slot (03:00) has a median
+$p^\ast$ of 1.03: in 66\% of zone-years it raises emissions even if every result is used. At a 50\% hit
+rate speculation raises emissions in every zone-year (median $+87\%$), at 70\% in 98\%. With demand
+CV 0.5 the carbon-optimal stock in the median zone is 37\% of mean demand, and preparing the mean
+emits 13\% more than lazy computation (Figure~\ref{fig:infobattery}). Only free energy changes the
+picture: on CAISO in 2022, eager work run on the previous day's system-wide curtailment breaks even
+at $p^\ast=0.08$, 0.36 and 0.62 for 10, 100 and 1{,}000\,MWh a day (0.76 on the grid signal), and
+inside a congestion pocket (\S\ref{sec:congestion}) at 0.002--0.16. On the marginal signal (53 US
+balancing authorities) $p^\ast$ has a median of 0.62. A Monte Carlo simulation of hit/miss
+items on every zone's hourly series reproduces the closed form to 0.0015, and the simulated
+newsvendor optimum the critical fractile to 0.005. The rule: the hourly carbon signal pays for at
+most $1-p^\ast\approx6\%$ of wasted work, so speculation must be justified by energy efficiency
+($k<1$, e.g.\ batching) or by curtailment that the load can reach, never by the clock.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_infobattery.pdf}
+\caption{Left: break-even hit rate of speculative precomputation across 123 zones (2022, human need
+clock). Right: emissions of preparing $q$ results eagerly against lazy computation in the median zone;
+dots mark the newsvendor optimum.}
+\label{fig:infobattery}
+\end{figure}
+% Numbers: results/infobattery_*.csv (F63); tests/test_infobattery.py; scripts/infobattery_experiments.py.
 
 \subsection{Evidence for \S\ref{sec:signal}: The Correlation Law}
 \label{app:ev-signal}

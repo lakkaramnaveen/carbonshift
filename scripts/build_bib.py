@@ -212,6 +212,13 @@ def main() -> None:
                   f"  title = {{{{{esc(e['title'])}}}}},",
                   f"  {field} = {{{esc(venue)}}},",
                   f"  year = {{{e['year']}}},", "}", ""]
+    hand = OUT.parent / "refs_hand.bib"   # hand-written entries, appended verbatim
+    if hand.exists():
+        have = {e["key"] for e in entries}
+        for block in re.split(r"\n(?=@)", hand.read_text()):
+            m = re.match(r"\s*@\w+\{([^,]+),", block)
+            if m and m.group(1) not in have:
+                lines += [block.strip(), ""]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("\n".join(lines))
     print(f"{len(entries)} entries -> {OUT.relative_to(ROOT)}")

@@ -1354,6 +1354,20 @@ Marginal accounting (48 US BAs with both signals, EIA-930, 2022): a schedule on 
 
 `src/carbonshift/rebound.py`, `scripts/rebound_experiments.py`, `results/rebound_*.csv`, `tests/test_rebound.py`, `figures/rebound.png`, `paper/sigmetrics/fig_rebound.pdf`.
 
+## 5ap. An information battery's efficiency is its hit rate (F63)
+
+Every model above defers known work. Work can also be *advanced*: precomputed, prefetched or cached in a clean hour in case it is needed later. Switzer and Raghavan call this an information battery. Speculation wastes the results nobody uses, so it is a battery whose round-trip efficiency is the hit rate p. A result prepared at intensity c_e and used with probability p costs c_e/p per used result, against c_l for computing it on demand. Speculation pays iff p > p* = k·E[c_e]/E[c_l], where k is the eager/lazy energy ratio. With an uncertain number D of needed results, the carbon-optimal stock is the newsvendor fractile F_D^{-1}(1 - p*). Preparing the mean backfires once CV(D) > (1 - p*)√(2π).
+
+| 123 zones, 2020-22, human need clock | median p* | 10-90% | share p* > 0.90 (Li-ion) | share p* > 1 |
+|---|---|---|---|---|
+| cleanest hour, hindsight | 0.86 | 0.72-0.96 | 34% | 0% |
+| cleanest hour, causal forecast | 0.94 | 0.85-0.99 | 69% | 2% |
+| overnight 03:00 | 1.03 | 0.90-1.15 | 90% | 66% |
+
+At a 50% hit rate, speculation raises emissions in every zone-year (median +87%). At 70% it raises them in 98%. In the median zone, with demand CV 0.5, the optimal stock is 37% of mean demand and saves 1.8%; preparing the mean emits 13% more than lazy computation. Speculation can pay only where energy is close to free. On CAISO in 2022, eager work run on the previous day's system-wide curtailment breaks even at p* = 0.08, 0.36 and 0.62 for 10, 100 and 1,000 MWh a day (0.76 on the grid signal); inside a congestion pocket (F60) the threshold falls to 0.002-0.16. On the marginal signal (53 US BAs) the median p* is 0.62. A Monte Carlo simulation of hit/miss items reproduces p* to 0.0015 in every zone. Rule: the carbon clock pays for at most about 6% of wasted work, so defer rather than prefetch, and speculate only on curtailment the load can reach or for energy efficiency (k < 1).
+
+Files: `src/carbonshift/infobattery.py`, `scripts/infobattery_experiments.py`, `results/infobattery_*.csv`, `figures/infobattery.png`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.
