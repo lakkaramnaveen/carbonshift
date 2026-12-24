@@ -694,17 +694,9 @@ not the hourly swing. The flexible workload is a \emph{lossless} battery
 (Theorem~\ref{thm:battery}), so it still beats the grid's battery by exactly $1-\eta$, but its
 value has moved from carbon to avoided storage.
 
-\emph{Evidence (CAISO).} We add emission-minimising storage ($\eta=0.85$) on top of the
-fleet already behind the observed curtailment, re-optimised in both the flat and the shifted
-case ($\varphi=0.5$, cap $1/0.70$, 24\,h slack). California's 2025 battery build alone
-(+4.7\,GW / 16.5\,GWh) leaves 41\% (0.1\,GW fleet) and 45\% (1\,GW fleet) of the 2024
-saving, and 24--47\% over 2021--2024. With unlimited storage the saving kept is
-$(1-\eta)+0.035$ or less for $\eta\in[0.7,1]$ (Figure~\ref{fig:twobatteries}). A
-timing-free greedy estimate that needs no LP agrees within 5\% in 2024.
-Prior work notes that storage and other flexibility cannibalise each
-other~\cite{prol2021the}, that storage can raise emissions~\cite{hittinger2015bulk}, and that
-demand response shrinks a data centre's battery~\cite{acun2023carbon}; we state the identity
-for carbon-aware computing and measure it on a real grid.
+\emph{Evidence (CAISO; details in App.~\ref{app:ev-twobatteries}).} California's 2025 battery build alone
+(+4.7\,GW / 16.5\,GWh) leaves 41--45\% of the 2024 saving, and unlimited storage leaves at most
+$(1-\eta)+0.035$ (Figure~\ref{fig:twobatteries}).
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_storage_competition.pdf}
@@ -738,20 +730,9 @@ The identity follows from the definitions and $W_s(K^*_s)\le W_s(K^*_f)$; the pe
 case from the translation of $W$. So the long-run carbon saving of shifting measures how
 \emph{imperfect} a substitute for grid storage the virtual battery is.
 
-\emph{Evidence (CAISO 2021--24, the model of Theorem~\ref{thm:noarb}).} Fleets of 0.1 and
-1\,GW ($\varphi=0.5$, cap $1/0.70$, 24\,h slack), 4\,h storage with $\eta=0.85$,
-$N^*\in\{10,20,40,60\}$ (free-entry builds of 0.5--36\,GWh, the range of California's 2025
-additions), exact daily LPs on a 50--250\,MWh grid of $K$. Excluding the two corner cases where no
-storage enters and six at the grid top, the long-run saving is a median \textbf{63\%} of the
-short-run saving for the 0.1\,GW fleet and \textbf{51\%} for the 1\,GW fleet (range 39--78\%;
-Figure~\ref{fig:crowding}). Each MW of fleet crowds out a median 4.5 and 3.0\,MWh of storage,
-the exchange rate of Figure~\ref{fig:exchange} measured from the investment side. The
-crowded-out batteries' embodied carbon (LFP, 54--69\,kg/kWh over 15 years) returns only part of
-the gap: long-run operational plus avoided embodied carbon is 72--75\% of the short-run claim.
-With lossless grid storage ($\eta=1$) the virtual battery loses its one advantage and keeps a
-median 34--38\%, negative in 3 of 30 cases. The identity gap is a median 3.6\% of SR (never
-negative), and a timing-free greedy model with no LP gives medians of 44--52\% (Spearman with the
-LP 0.61--0.78).
+\emph{Evidence (CAISO 2021--24; details in App.~\ref{app:ev-counterfactual}).} Under free entry of
+4\,h storage the long-run saving is a median \textbf{63\%} (0.1\,GW fleet) and \textbf{51\%} (1\,GW)
+of the short-run saving (range 39--78\%; Figure~\ref{fig:crowding}).
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{fig_crowding.pdf}
@@ -1597,6 +1578,7 @@ Hindsight (\S\ref{sec:prophet}) & beyond-day saving $=\sigma_m G_k(\rho)$; stopp
 Template (\S\ref{sec:forensics}) & saving $=$ ceiling part $+$ rest; clock keeps 1 on a template & test the signal before the saving \\
 Burn-in (\S\ref{sec:burnin}) & $dN/dX=h(p)$; kept $\approx1-e_r(p)$ & start now, defer the tail \\
 Speculation (App.~\ref{app:speculation}) & pays iff hit rate $p>k\,\bar c_e/\bar c_\ell$; stock $F_D^{-1}(1-p^\ast)$ & defer, don't prefetch; speculate on curtailment \\
+Threshold (App.~\ref{app:vacation}) & $\mathbb E[W]=\frac1T\sum_iV_i(V_i+1)/2$ (spell 2nd moment) & deadlines, not thresholds; report p99 wait \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1877,6 +1859,82 @@ dots mark the newsvendor optimum.}
 \label{fig:infobattery}
 \end{figure}
 % Numbers: results/infobattery_*.csv (F63); tests/test_infobattery.py; scripts/infobattery_experiments.py.
+
+\subsection{Thresholds: A Carbon Threshold Is a Server Vacation}
+\label{app:vacation}
+The commonest carbon-aware interface is a threshold: run when the grid is below $X$\,g/kWh
+(single- and double-threshold suspend-resume~\cite{lechowicz2023the}, PCAPS~\cite{lechowicz2025pcaps},
+intensity bands in the carbon-aware KEDA operator~\cite{azure2023kedacarbon}). Under a threshold
+the grid's dirty spells are server vacations, and an arriving job waits out the rest of the
+spell it lands in. Long spells are both longer and more likely to be landed in (the inspection
+paradox), so the wait is a second-moment quantity, as in the vacation decomposition of
+Fuhrmann and Cooper~\cite{fuhrmann1985stochastic}.
+\begin{proposition}[Threshold wait]\label{prop:vacation}
+On a circular hourly series of $T$ hours whose dirty (non-runnable) spells have lengths $V_i$, a
+unit job arriving at the start of a uniformly random hour waits on average
+$\mathbb E[W]=\frac1T\sum_i V_i(V_i+1)/2$ hours ($\frac1T\sum_i V_i^2/2$ for arrivals at uniform
+real times). A clock rule with the same share $q$ of runnable hours in one block a day waits
+$v(v+1)/48$, $v=24(1-q)$. A deadline rule (cleanest hour of the next $D$ hours) waits at most $D-1$.
+\end{proposition}
+\emph{Proof.} An arrival in the $j$-th hour from the end of a spell of length $V$ waits $j$;
+summing $j=1..V$ over spells and dividing by $T$ gives the identity. \hfill$\square$
+
+\emph{Evidence} (120 complete zones, 2020--2022, unit jobs, $q=25\%$). An absolute threshold at
+the year's 25\% quantile makes a random job wait a median 61--72\,h, $9$--$11\times$ the clock
+rule's 7.1\,h (10th--90th percentile of zones $2$--$77\times$), with a median p99 wait of 20--26
+days. The longest 5\% of dirty spells cause 86--88\% of all waiting, and log wait tracks
+$\log(1+\mathrm{CV}^2)$ of spell length at $\rho=0.93$--$0.94$. A 24\,h timeout keeps only
+30--34\% of the threshold's saving (median 18--19\%), so an annual threshold mostly shifts work
+between seasons. With the same hindsight, a deadline at the same mean wait saves
+$1.40$--$1.44\times$ as much and beats the threshold in 92--95\% of zones
+(Figure~\ref{fig:vacation}). Per hour of mean wait the annual threshold is the least efficient
+rule (0.21--0.26\% saving per hour), against 0.57--0.64 for a causal trailing-week threshold and
+0.86--1.05 for the clock rule. On the EIA-930 marginal signal, whose regression MEFs are
+season$\times$hour tables, spells are short and clock-like ($\mathrm{CV}^2=0.53$, mean wait
+4.5\,h). A direct count of every arrival's wait reproduces the identity exactly, and a
+continuous-time Monte Carlo its closed form to 1.4\%. The rule: give flexible work a deadline,
+not a threshold; if a threshold is kept, make it trailing, add a timeout, and report the p99
+wait next to the saving.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_vacation.pdf}
+\caption{Left: mean wait of a random unit job under three rules that make 25\% of hours
+runnable (120 zones, 2022). Right: saving of a deadline rule at the threshold's mean wait
+against the threshold's saving (both with hindsight).}
+\label{fig:vacation}
+\end{figure}
+% Numbers: results/vacation_*.csv (F64); tests/test_vacation.py; scripts/vacation_experiments.py.
+
+\subsection{Evidence for \S\ref{sec:twobatteries}: Two Batteries on One Grid}
+\label{app:ev-twobatteries}
+We add emission-minimising storage ($\eta=0.85$) on top of the
+fleet already behind the observed curtailment, re-optimised in both the flat and the shifted
+case ($\varphi=0.5$, cap $1/0.70$, 24\,h slack). California's 2025 battery build alone
+(+4.7\,GW / 16.5\,GWh) leaves 41\% (0.1\,GW fleet) and 45\% (1\,GW fleet) of the 2024
+saving, and 24--47\% over 2021--2024. With unlimited storage the saving kept is
+$(1-\eta)+0.035$ or less for $\eta\in[0.7,1]$ (Figure~\ref{fig:twobatteries}). A
+timing-free greedy estimate that needs no LP agrees within 5\% in 2024.
+Prior work notes that storage and other flexibility cannibalise each
+other~\cite{prol2021the}, that storage can raise emissions~\cite{hittinger2015bulk}, and that
+demand response shrinks a data centre's battery~\cite{acun2023carbon}; we state the identity
+for carbon-aware computing and measure it on a real grid.
+
+\subsection{Evidence for \S\ref{sec:counterfactual}: The Counterfactual Battery}
+\label{app:ev-counterfactual}
+In the model of Theorem~\ref{thm:noarb} on CAISO 2021--24: Fleets of 0.1 and
+1\,GW ($\varphi=0.5$, cap $1/0.70$, 24\,h slack), 4\,h storage with $\eta=0.85$,
+$N^*\in\{10,20,40,60\}$ (free-entry builds of 0.5--36\,GWh, the range of California's 2025
+additions), exact daily LPs on a 50--250\,MWh grid of $K$. Excluding the two corner cases where no
+storage enters and six at the grid top, the long-run saving is a median \textbf{63\%} of the
+short-run saving for the 0.1\,GW fleet and \textbf{51\%} for the 1\,GW fleet (range 39--78\%;
+Figure~\ref{fig:crowding}). Each MW of fleet crowds out a median 4.5 and 3.0\,MWh of storage,
+the exchange rate of Figure~\ref{fig:exchange} measured from the investment side. The
+crowded-out batteries' embodied carbon (LFP, 54--69\,kg/kWh over 15 years) returns only part of
+the gap: long-run operational plus avoided embodied carbon is 72--75\% of the short-run claim.
+With lossless grid storage ($\eta=1$) the virtual battery loses its one advantage and keeps a
+median 34--38\%, negative in 3 of 30 cases. The identity gap is a median 3.6\% of SR (never
+negative), and a timing-free greedy model with no LP gives medians of 44--52\% (Spearman with the
+LP 0.61--0.78).
 
 \subsection{Evidence for \S\ref{sec:signal}: The Correlation Law}
 \label{app:ev-signal}

@@ -1368,6 +1368,22 @@ At a 50% hit rate, speculation raises emissions in every zone-year (median +87%)
 
 Files: `src/carbonshift/infobattery.py`, `scripts/infobattery_experiments.py`, `results/infobattery_*.csv`, `figures/infobattery.png`.
 
+## 5aq. A carbon threshold is a server vacation (F64)
+
+The commonest carbon-aware interface is a threshold: run when the grid is below X g/kWh. Under a threshold the grid's dirty spells are server vacations. A job arriving at a random hour lands in a spell with probability proportional to the spell's length (the inspection paradox), and waits out the rest of it. On hourly slots the exact mean wait is E[W] = Σ V_i(V_i+1)/2 / T, where V_i are the dirty-spell lengths. It is set by the second moment of the spell lengths, not by the share of clean hours. A clock rule with the same share q of runnable hours has one spell of 24(1-q) hours a day, so it waits 7.1 h at q = 25%.
+
+| 120 zones, 2020-22, q = 25% | median mean wait | median p99 wait | median saving | saving per hour waited |
+|---|---|---|---|---|
+| annual threshold (hindsight quantile) | 61-72 h | 20-26 days | 18-19% | 0.21-0.26% |
+| annual threshold, 24 h timeout | 13 h | 24 h | 5% (30-34% of the threshold's) | 0.36-0.46% |
+| trailing-week threshold (causal) | 18-20 h | 5.4-5.5 days | 10-13% | 0.57-0.64% |
+| 24 h deadline, persistence forecast (causal) | 11.5 h | 23 h | 6-8% | 0.52-0.70% |
+| clock rule (cleanest 6 hours of day) | 7.1 h | 18 h | 6-7% | 0.86-1.05% |
+
+The annual threshold waits 9-11x as long as the clock rule (10-90% of zones: 2-77x). Its p99 wait exceeds a week in 86-88% of zones. The longest 5% of dirty spells cause 86-88% of all waiting, and log wait tracks log(1 + CV² of spell length) at ρ = 0.93-0.94. Two thirds of the threshold's saving is bought with waits beyond a day, so an annual threshold is a seasonal shifter. With the same hindsight, a deadline rule (run in the cleanest hour of the next D hours) at the same mean wait saves 1.40-1.44x as much, beats the threshold in 92-95% of zones, and caps the wait at D - 1 hours. The exception is the EIA-930 marginal signal (48 BAs, 2022). Its regression MEFs are season x hour tables, so it is a clock by construction, and its spells are short (CV² 0.53, mean wait 4.5 h). The second derivation is a direct count of every arrival's wait, which matches the renewal identity exactly. A continuous-time Monte Carlo matches its closed form Σ V²/2T to 1.4%. Rule: give flexible work a deadline, not a threshold. If a threshold is kept, make it trailing (a week, not a year) and add a timeout, and report the p99 wait next to the saving.
+
+Files: `src/carbonshift/vacation.py`, `scripts/vacation_experiments.py`, `results/vacation_*.csv`, `figures/vacation.png`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.
