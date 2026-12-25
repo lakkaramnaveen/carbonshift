@@ -1485,6 +1485,7 @@ are named in each section.
 \textbf{Long slack is a hindsight bound.} Like the reproduced paper, most numbers here assume a perfect forecast over
 the whole slack. Beyond a day, about half of the extra saving is out of reach of any causal scheduler, even one with a perfect
 day-ahead forecast (\S\ref{sec:prophet}); our capped results are protected because the virtual battery's horizon is short.
+\textbf{The fleet is homogeneous.} Every battery result assumes that a unit of compute costs the same energy on every machine. Under efficiency-first dispatch of a mixed-vintage fleet the spare capacity is the oldest hardware, the battery loses the vintage gap, and a gap of 25\% already makes plain water-filling raise emissions in most zones (App.~\ref{app:vintage}); our savings are an upper bound for fleets whose headroom is older than their base.
 \textbf{The grid may already have the battery.} Savings are measured against today's hourly
 swing. Where grid storage is growing fast, the counterfactual saving falls towards the
 round-trip loss (Section~\ref{sec:twobatteries}); our CAISO counterfactual holds each year's
@@ -1579,6 +1580,7 @@ Template (\S\ref{sec:forensics}) & saving $=$ ceiling part $+$ rest; clock keeps
 Burn-in (\S\ref{sec:burnin}) & $dN/dX=h(p)$; kept $\approx1-e_r(p)$ & start now, defer the tail \\
 Speculation (App.~\ref{app:speculation}) & pays iff hit rate $p>k\,\bar c_e/\bar c_\ell$; stock $F_D^{-1}(1-p^\ast)$ & defer, don't prefetch; speculate on curtailment \\
 Threshold (App.~\ref{app:vacation}) & $\mathbb E[W]=\frac1T\sum_iV_i(V_i+1)/2$ (spell 2nd moment) & deadlines, not thresholds; report p99 wait \\
+Vintage (App.~\ref{app:vintage}) & shift pays iff $c_c/c_d<\eta=e(x_d)/e(x_c)$ (two tiers: $1/k$) & keep the spare capacity as new as the base \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1904,6 +1906,59 @@ against the threshold's saving (both with hindsight).}
 \label{fig:vacation}
 \end{figure}
 % Numbers: results/vacation_*.csv (F64); tests/test_vacation.py; scripts/vacation_experiments.py.
+
+\subsection{Vintage: The Headroom Is the Oldest Hardware}
+\label{app:vintage}
+The battery of \S\ref{sec:battery} is lossless because every unit of compute costs the same
+energy wherever it runs. Real fleets mix hardware generations, and an energy-aware operator
+fills its most efficient machines first, as a grid dispatches generators in merit order by heat
+rate~\cite{wood2014power}. Carbon and energy objectives are known to conflict on heterogeneous
+hardware, and EcoLife~\cite{jiang2024ecolife} schedules serverless functions across two
+generations; here the conflict has a closed form. Let $e(x)$ be the energy per unit of work of
+the $x$-th unit of capacity in merit order, so serving load $L$ costs
+$E(L)=\int_0^Le(x)\,dx$, convex. The spare band $(1,1+h]$ that shifting fills is the oldest
+hardware.
+\begin{proposition}[Vintage battery]\label{prop:vintage}
+Under merit-order dispatch, moving one unit of work from hour $d$ (load $x_d$) to hour $c$ (load
+$x_c$) changes emissions by $c_c\,e(x_c)-c_d\,e(x_d)$, so the flexible workload is a battery of
+round-trip efficiency $\eta=e(x_d)/e(x_c)$ and a shift pays iff $c_c/c_d<\eta$. The day's
+optimum equalises $c_t\,e(L_t)$ over hours with interior loads (economic dispatch). For two tiers
+(load up to 1 on a generation with $e=1$, headroom $h$ on one with $e=k$) $\eta=1/k$, and the
+optimal saving over the flat schedule is the monotone pairing of the dirtiest removable units
+(value $c_d$, $\varphi$ per hour) with the cleanest addable ones (cost $k\,c_c$, $h$ per hour)
+while $c_d>k\,c_c$; it is zero on any day with $\max_tc_t\le k\min_tc_t$.
+\end{proposition}
+\emph{Proof.} The day's problem $\min\sum_tc_tE(L_t)$ s.t.\ $\sum_tL_t=24$,
+$1-\varphi\le L_t\le1+h$ is separable and convex piecewise linear, so filling the pieces
+(hour $t$, segment $j$) in increasing order of $c_te_j$ is optimal and its KKT condition is
+$c_te(L_t)=\lambda$. With two tiers, every removable unit has the same value structure and every
+addable unit the same cost structure, so the exchange is a transport between two sorted lists,
+solved by the monotone pairing. \hfill$\square$
+
+\emph{Evidence} (123 zones, 2020--2022, $\varphi=0.5$, day blocks, $h=0.2$). The median day's
+$\max_tc_t/\min_tc_t$ is only 1.31 (IQR 1.17--1.53). With the headroom $k$ times less efficient,
+the vintage-aware optimum keeps a median 54\%, 21\%, 4\% and 0.1\% of the homogeneous saving at
+$k=1.1$, 1.25, 1.5 and 2. The water-filling schedule of \S\ref{sec:waterfill}, run unchanged on the
+mixed fleet, raises emissions in 31\%, 78\%, 96\% and 100\% of zone-years, by up to $12\times$
+the saving it claims at $k=3$ (a GPU-generation gap), and uses 1.4--28\% more energy
+(Figure~\ref{fig:vintage}). With five yearly vintages, each $r$ times less efficient than the
+next, the aware optimum keeps 64\% ($r=1.1$) and 54\% ($r=1.2$), the floor being shifts within
+a vintage band; water-filling raises emissions in 42\% and 82\% of zone-years. Loading every
+machine pro rata makes the fleet homogeneous again but costs more energy than shifting saves
+(88\% of zone-years at $k=1.25$). On the EIA-930 marginal signal, which swings more, the aware
+optimum keeps 46\% at $k=1.25$. The pairing closed form matches the greedy to $2\cdot10^{-13}$\,g
+on every zone and a HiGHS LP matches on 40 real zone-days to $10^{-15}$. The rule: before shifting,
+ask which machines the shifted work will run on, and keep a carbon-aware fleet's spare capacity
+as new as its base.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_vintage.pdf}
+\caption{Share of the homogeneous (lossless-battery) saving kept when the headroom runs on a
+generation $k$ times less efficient (123 zones, 2020--2022, $\varphi=0.5$, $h=0.2$; median and
+IQR). Below zero, the schedule raises emissions.}
+\label{fig:vintage}
+\end{figure}
+% Numbers: results/vintage_*.csv (F65); tests/test_vintage.py; scripts/vintage_experiments.py.
 
 \subsection{Evidence for \S\ref{sec:twobatteries}: Two Batteries on One Grid}
 \label{app:ev-twobatteries}

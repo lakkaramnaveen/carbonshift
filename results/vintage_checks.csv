@@ -1,0 +1,4 @@
+check,max_abs_diff_g,n
+pairing_vs_greedy_two_tier_k1.25_h0.2,1.8388762734744546e-13,123
+uniform_vs_saving_waterfill_h0.2,3.6415315207705135e-13,123
+greedy_vs_highs_lp_ladder5_r1.2_rel,7.657561234742935e-16,40

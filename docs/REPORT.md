@@ -1384,6 +1384,21 @@ The annual threshold waits 9-11x as long as the clock rule (10-90% of zones: 2-7
 
 Files: `src/carbonshift/vacation.py`, `scripts/vacation_experiments.py`, `results/vacation_*.csv`, `figures/vacation.png`.
 
+## 5ar. The headroom is the oldest hardware: a mixed-vintage fleet makes the battery lossy (F65)
+
+F22 treats a capped flexible workload as a lossless battery. That holds only if every unit of compute costs the same energy wherever it runs. Real fleets mix hardware generations, and an energy-aware operator fills its most efficient machines first, as a grid dispatches generators in merit order. The hourly energy E(L) = ∫₀ᴸ e(x)dx is then convex. The spare capacity that carbon-aware shifting fills is the oldest hardware, while the work it removes from dirty hours ran on newer machines. Moving one unit from hour d to hour c saves c_d e(x_d) − c_c e(x_c), so the battery's round-trip efficiency is η = e(x_d)/e(x_c), and a shift pays only if c_c/c_d < η. With two tiers (load up to 1 on the new generation, headroom h on one k times less efficient), η = 1/k. The vintage-aware optimum is economic dispatch: c_t e(L_t) is equal across interior hours.
+
+| 123 zones, 2020-22, φ = 0.5, h = 0.2 | k = 1.1 | k = 1.25 | k = 1.5 | k = 2 | k = 3 |
+|---|---|---|---|---|---|
+| vintage-aware optimum, share of homogeneous saving kept (median) | 54% | 21% | 4% | 0.1% | 0% |
+| F21 water-filling on the mixed fleet, share kept (median) | 36% | −59% | −218% | −536% | −1172% |
+| zone-years where water-filling raises emissions | 31% | 78% | 96% | 100% | 100% |
+| extra energy of water-filling | 1.4% | 3.5% | 7.1% | 14% | 28% |
+
+Five yearly vintages, each r times less efficient than the next newer one: at r = 1.1 the aware optimum keeps 64% and water-filling 16%, which raises emissions in 42% of zone-years; at r = 1.2 the figures are 54% and −85% (82% raise). The aware optimum keeps about half here because shifting within one vintage band stays lossless. The median day's max/min intensity ratio is 1.31 (IQR 1.17-1.53); above that gap, even the aware optimum finds nothing to shift on the median day. Placing load pro rata on every machine makes the fleet homogeneous again, but that costs more energy than shifting saves (worse than the flat efficiency-first schedule in 88% of zone-years at k = 1.25). On the EIA-930 marginal signal (39 BAs, 2022), which swings more, the aware optimum keeps 46% at k = 1.25 and water-filling raises emissions in 56% of BAs. The second derivation is a closed-form pairing of the dirtiest removable units with the cleanest addable ones while c_d > k c_c. It matches the greedy to 1.8e-13 g, and a HiGHS LP matches on 40 real zone-days to 1e-15. Rule: before shifting, ask which machines the shifted work will run on. Shift only when the day's clean/dirty ratio beats the energy gap between the machines emptied and the machines filled. A carbon-aware fleet should keep its spare capacity homogeneous with its base, not old.
+
+Files: `src/carbonshift/vintage.py`, `scripts/vintage_experiments.py`, `results/vintage_*.csv`, `figures/vintage.png`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.
