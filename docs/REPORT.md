@@ -1399,6 +1399,28 @@ Five yearly vintages, each r times less efficient than the next newer one: at r 
 
 Files: `src/carbonshift/vintage.py`, `scripts/vintage_experiments.py`, `results/vintage_*.csv`, `figures/vintage.png`.
 
+## 5as. The carbon signal has a time horizon, and the schedule mostly ignores it (F66)
+
+Every carbon signal prices a kWh with a 100-year metric and an inventory-level methane leakage rate. Over 20 years methane warms 2.8x more per tonne (AR6), and measured US leakage is about three times the inventory (2.95%, Sherwin et al. 2024), so gas moves toward coal. Does the carbon-aware schedule depend on that choice? Emission factors are built from heat rates, combustion CO2, upstream CO2, leaked methane (gas) and coal-mine methane; at GWP100 and 1% leakage gas is 479 g/kWh (IPCC median 490) and coal 1,047; at GWP20 and 2.95%, 781 and 1,115.
+
+**Exchange-ratio lemma.** With clean lifecycle factors set to zero, the intensity is f_gas x (gas share + r x coal share + ...), so any schedule that is linear in the signal depends on the horizon and leakage only through r = f_coal/f_gas. With no coal, they only rescale savings (F15). The OLS marginal signal is linear in the factors (MEF = sum f_f beta_f, beta_f the fuel's share of the margin), so the same holds. Parity r = 1 is at 5.7% leakage (GWP20) and 13% (GWP100).
+
+| 46 US BAs x 2022-24 (138 BA-years), phi = 0.5, h = 0.2 | GWP20, 1% | GWP20, 2.95% (measured) | GWP20, 5.7% (parity) | GWP20, 9.6% (Permian) |
+|---|---|---|---|---|
+| r = f_coal / f_gas | 2.02 | 1.43 | 1.00 | 0.68 |
+| GWP20 optimum kept by the GWP100 schedule, median (average signal) | 100% | 99.4% | 97.3% | 94.3% |
+| same, worst tenth of coal BA-years (coal >= 10%) | 99.9% | 96.1% | 41% | -80% |
+| BA-years where the GWP100 schedule raises 20-year warming | 0 | 0 | 1 | 13 |
+| days whose cleanest hour differs (median) | 3% | 14% | 26% | 35% |
+| saving in g CO2e vs the reference (median ratio) | 1.11 | 1.38 | 1.83 | 2.58 |
+| BA pairs whose annual intensity order flips | 1% | 7-8% | 16-17% | 25-28% |
+
+Why time is robust: within a day the coal-gas term carries a median 3% of the variance of log intensity (the rest is the fossil share, i.e. clean output), while across BAs it carries 18-29%. The 13 reversals are all in five coal-and-gas BAs with almost no wind or solar (JEA, SEC, LGEE, FMPP, SC), where the only within-day signal is which fossil fuel runs. The marginal signal agrees (99.5% kept at measured leakage; 1.46x larger savings). Second derivations: covariance identity vs direct scoring (5e-14 g), linear MEF vs direct regression (1.5e-12 g). The prediction that the schedule flips at measured leakage is rejected.
+
+Takeaway: the controversy over gas methane does not reach *when* to compute; it reaches *how much* a shift is worth (in 20-year terms a third to a half more) and, more strongly, *where*. A scheduler on a grid with no clean output to chase is betting on methane and should not claim a saving.
+
+Files: `src/carbonshift/horizon.py`, `scripts/horizon_experiments.py`, `results/horizon_*.csv`, `figures/horizon.png`, `data/eia930/fuelmix_{2022..2024}.csv.gz`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

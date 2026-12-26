@@ -1485,6 +1485,8 @@ are named in each section.
 \textbf{Long slack is a hindsight bound.} Like the reproduced paper, most numbers here assume a perfect forecast over
 the whole slack. Beyond a day, about half of the extra saving is out of reach of any causal scheduler, even one with a perfect
 day-ahead forecast (\S\ref{sec:prophet}); our capped results are protected because the virtual battery's horizon is short.
+\textbf{The signal's warming metric is fixed.} Every signal prices a kWh over 100 years at inventory methane leakage. Over 20 years and at measured leakage the schedule keeps 99.4\% of its optimum, but savings grow by a third or more and, on coal-and-gas grids with no clean output, the schedule reverses past gas-coal parity (App.~\ref{app:horizon}).
+
 \textbf{The fleet is homogeneous.} Every battery result assumes that a unit of compute costs the same energy on every machine. Under efficiency-first dispatch of a mixed-vintage fleet the spare capacity is the oldest hardware, the battery loses the vintage gap, and a gap of 25\% already makes plain water-filling raise emissions in most zones (App.~\ref{app:vintage}); our savings are an upper bound for fleets whose headroom is older than their base.
 \textbf{The grid may already have the battery.} Savings are measured against today's hourly
 swing. Where grid storage is growing fast, the counterfactual saving falls towards the
@@ -1581,6 +1583,7 @@ Burn-in (\S\ref{sec:burnin}) & $dN/dX=h(p)$; kept $\approx1-e_r(p)$ & start now,
 Speculation (App.~\ref{app:speculation}) & pays iff hit rate $p>k\,\bar c_e/\bar c_\ell$; stock $F_D^{-1}(1-p^\ast)$ & defer, don't prefetch; speculate on curtailment \\
 Threshold (App.~\ref{app:vacation}) & $\mathbb E[W]=\frac1T\sum_iV_i(V_i+1)/2$ (spell 2nd moment) & deadlines, not thresholds; report p99 wait \\
 Vintage (App.~\ref{app:vintage}) & shift pays iff $c_c/c_d<\eta=e(x_d)/e(x_c)$ (two tiers: $1/k$) & keep the spare capacity as new as the base \\
+Horizon (App.~\ref{app:horizon}) & schedule depends on (GWP horizon, leakage) only via $r=f_{\mathrm{coal}}/f_{\mathrm{gas}}$ & claim no saving where nothing clean runs \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1959,6 +1962,60 @@ IQR). Below zero, the schedule raises emissions.}
 \label{fig:vintage}
 \end{figure}
 % Numbers: results/vintage_*.csv (F65); tests/test_vintage.py; scripts/vintage_experiments.py.
+
+\subsection{Horizon: The Carbon Signal Has a Time Horizon}
+\label{app:horizon}
+Every signal in this paper prices a kWh with a 100-year metric and an inventory-level methane
+leakage rate (IPCC 2014 lifecycle factors in~\cite{maps2025methodology}). Over 20 years fossil methane warms
+$2.8\times$ more per tonne (AR6: 82.5 vs 29.8~\cite{forster2021ar6}), and measured US leakage is
+about three times the inventory (2.95\% of production in six basins~\cite{sherwin2024methane}),
+so gas moves toward coal; gas systems leaking more than 4.7\% match coal over 20
+years~\cite{gordon2023gascoal}. Let $f_{\mathrm{gas}}(H,L)=a_g+m_g\frac{L}{1-L}\mathrm{GWP}_H$
+and $f_{\mathrm{coal}}(H)=a_c+m_c\mathrm{GWP}_H$, with $a$ the combustion and upstream CO$_2$,
+$m_g$ the methane burned and $m_c$ the coal-mine methane per kWh (US fleet heat rates). At
+GWP100 and 1\% leakage $f_{\mathrm{gas}}=479$\,g/kWh (the IPCC median is 490) and
+$f_{\mathrm{coal}}=1{,}047$; at GWP20 and 2.95\%, 781 and 1,115.
+\begin{proposition}[Exchange ratio]\label{prop:horizon}
+If zero-carbon sources have zero factors, every schedule that minimises an objective linear in
+the hourly signal (average or OLS-marginal) depends on the horizon $H$ and the leakage $L$ only
+through $r=f_{\mathrm{coal}}/f_{\mathrm{gas}}$ (and the oil ratio). On a grid without coal, $H$
+and $L$ rescale every saving and move no work. Gas and coal are at parity ($r=1$) at
+$L^\ast=x/(1+x)$, $x=(a_c+m_c\mathrm{GWP}_H-a_g)/(m_g\mathrm{GWP}_H)$: 5.7\% for GWP20 and
+13\% for GWP100.
+\end{proposition}
+\emph{Proof.} The average signal is $c_t=\sum_ff_fs_{ft}=f_{\mathrm{gas}}(s_{\mathrm{gas},t}+r\,s_{\mathrm{coal},t}+\dots)$;
+a positive factor does not change the minimiser of a linear objective over a fixed feasible
+set. The OLS marginal factor of a bin is $\sum\Delta e\,\Delta G/\sum\Delta G^2$ with
+$\Delta e=\sum_ff_f\Delta g_f$, hence $\sum_ff_f\beta_f$ with $\beta_f$ the fuel's share of the
+margin, and the same argument applies. Without coal only $f_{\mathrm{gas}}$ changes. Parity solves
+$f_{\mathrm{gas}}=f_{\mathrm{coal}}$ for $L/(1-L)$. \hfill$\square$
+
+\emph{Evidence} (46 US balancing authorities with at least 5\% fossil generation, 2022--2024,
+EIA-930 hourly generation by fuel~\cite{pudl}, 138 BA-years, $\varphi=0.5$, $h=0.2$). The
+schedule planned on GWP100 at 1\% keeps a median 99.4\% (tenth percentile 96.7\%, minimum 90\%)
+of the GWP20 optimum at 2.95\% on the average signal, and 99.5\% on the marginal signal, although the
+day's cleanest hour differs on 14\% of days. The saving itself is $1.38\times$ (average) and
+$1.46\times$ (marginal) larger in g\,CO$_2$e. The reason is where the variance lies: within a day
+the coal-gas term carries a median 3\% of the variance of $\log c_t$, the rest being the fossil
+share (clean output); across BAs it carries 18--29\%, so place is less robust than time (7--8\%
+of BA pairs swap order at measured leakage, 16--17\% at parity). Past parity the schedule becomes a
+bet: at 9.6\% leakage (the worst basin of~\cite{sherwin2024methane}) the worst tenth of coal
+BA-years keeps $-80\%$ and the GWP100 schedule raises 20-year warming in 13 of 138 BA-years, all
+in five coal-and-gas BAs with almost no wind or solar, where the only within-day signal is which
+fossil fuel runs (Figure~\ref{fig:horizon}). The covariance identity matches direct scoring to
+$5\cdot10^{-14}$\,g and the linear MEF a direct regression to $1.5\cdot10^{-12}$\,g. Our hypothesis,
+that the schedule flips at measured leakage, is rejected; what the warming metric changes is how
+much a shift is worth and where to compute, not when.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_horizon.pdf}
+\caption{Left: share of the GWP20 optimum kept by the GWP100 (1\% leakage) schedule as leakage
+rises (median BA and worst tenth of coal BA-years; 46 US BAs, 2022--2024, $\varphi=0.5$, $h=0.2$).
+Dotted: measured US leakage and gas-coal parity ($r=1$). Right: leakage at which half the GWP20
+saving is lost, per BA-year (30\% = never).}
+\label{fig:horizon}
+\end{figure}
+% Numbers: results/horizon_*.csv (F66); tests/test_horizon.py; scripts/horizon_experiments.py.
 
 \subsection{Evidence for \S\ref{sec:twobatteries}: Two Batteries on One Grid}
 \label{app:ev-twobatteries}
