@@ -1421,6 +1421,36 @@ Takeaway: the controversy over gas methane does not reach *when* to compute; it 
 
 Files: `src/carbonshift/horizon.py`, `scripts/horizon_experiments.py`, `results/horizon_*.csv`, `figures/horizon.png`, `data/eia930/fuelmix_{2022..2024}.csv.gz`.
 
+## 5at. Flexible work is not flexible power (F67)
+
+Every model here fixes a flexible share phi (0.5) and treats it as power a scheduler can move. What moves when work is deferred is only the power attributed to that work: servers keep their idle draw (F33) and the inflexible work keeps its cooling. Google's PowerData2019 traces report, per power domain, total power and the power attributed to production work ("estimated with interpolation of cpu utilization and idle / busy machine power"); the remainder is the power of non-production (batch, best-effort) work, an upper bound on the movable share.
+
+| 54 Google power domains, May 2019 | median | IQR |
+|---|---|---|
+| movable share phi (non-production / total power) | 0.132 | 0.111-0.167 (max 0.253) |
+| headroom h = 1/mean utilisation - 1 | 0.41 | 0.36-0.57 |
+| h / phi | 3.2 | min 1.1 |
+| coefficient of variation, batch vs production power | 0.25 vs 0.024 | |
+| hour-of-day correlation of batch with production | +0.55 | > 0 in 72% of domains |
+
+By homogeneity (F21), S(phi, h) = phi S(1, h/phi), so with h/phi near 3 the cap barely binds. Over 123 zones x 2020-22 (daily water-filling at each domain's measured phi and h, 19,440 zone-domain-years):
+
+| | assumed phi = 0.5 | measured phi |
+|---|---|---|
+| saving, share of the phi = 0.5 claim (pooled) | 1 | **0.46** |
+| share of its own uncapped ideal kept | 0.46 | 0.80 |
+| value of +1 kW headroom (kg CO2/yr, median) | 121 | **22** |
+| value of +1 kW flexible work / value of +1 kW headroom | 0.67 | **10.3** |
+| capacity's Euler share of the saving (F35) | 55% | 24% |
+| grid-only headroom repays its embodied carbon within 1 yr (F8) | 88% | 42% |
+| backed headroom payback (median) | 1.2 yr | 6.8 yr |
+
+Every year (2020, 2021, 2022) gives the same numbers to within 0.01. Second derivations: phi as an energy ratio equals the mean ratio; lenient flag handling gives 0.133; the full rolling-window LP at the median domain (20 zones) keeps 38% (day blocks 41%, sinc law 36%) and cuts the LP shadow price of headroom to 13% (day blocks 16%). Negative result on the way: the PDUs in a cell are already synchronised (diversity factor 1.001-1.018), so carbon-aware synchronisation spends no PDU-to-cell oversubscription diversity.
+
+Takeaway: power is not what real carbon-aware shifting is short of; flexible work is. The facility results of F4/F7/F8/F12 hold for a fleet whose movable share is 0.5; in the one fleet that publishes the split, a kW of headroom is worth a fifth of what they say, and the lever is turning production work into deferrable work (re-tiering), not building power.
+
+Files: `src/carbonshift/flexshare.py`, `scripts/flexshare_experiments.py`, `results/flexshare_*.csv`, `figures/flexshare.png`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

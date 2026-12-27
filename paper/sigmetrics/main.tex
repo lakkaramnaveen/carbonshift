@@ -1487,6 +1487,8 @@ the whole slack. Beyond a day, about half of the extra saving is out of reach of
 day-ahead forecast (\S\ref{sec:prophet}); our capped results are protected because the virtual battery's horizon is short.
 \textbf{The signal's warming metric is fixed.} Every signal prices a kWh over 100 years at inventory methane leakage. Over 20 years and at measured leakage the schedule keeps 99.4\% of its optimum, but savings grow by a third or more and, on coal-and-gas grids with no clean output, the schedule reverses past gas-coal parity (App.~\ref{app:horizon}).
 
+\textbf{The flexible share is assumed.} Like the reproduced paper we take $\varphi=0.5$. In the one fleet that publishes a production/non-production power split, the movable share is a median 0.13 (App.~\ref{app:flexshare}); there the saving is 46\% of the $\varphi=0.5$ figure, headroom is worth a fifth as much, and flexible work, not power, is the binding input.
+
 \textbf{The fleet is homogeneous.} Every battery result assumes that a unit of compute costs the same energy on every machine. Under efficiency-first dispatch of a mixed-vintage fleet the spare capacity is the oldest hardware, the battery loses the vintage gap, and a gap of 25\% already makes plain water-filling raise emissions in most zones (App.~\ref{app:vintage}); our savings are an upper bound for fleets whose headroom is older than their base.
 \textbf{The grid may already have the battery.} Savings are measured against today's hourly
 swing. Where grid storage is growing fast, the counterfactual saving falls towards the
@@ -1584,6 +1586,7 @@ Speculation (App.~\ref{app:speculation}) & pays iff hit rate $p>k\,\bar c_e/\bar
 Threshold (App.~\ref{app:vacation}) & $\mathbb E[W]=\frac1T\sum_iV_i(V_i+1)/2$ (spell 2nd moment) & deadlines, not thresholds; report p99 wait \\
 Vintage (App.~\ref{app:vintage}) & shift pays iff $c_c/c_d<\eta=e(x_d)/e(x_c)$ (two tiers: $1/k$) & keep the spare capacity as new as the base \\
 Horizon (App.~\ref{app:horizon}) & schedule depends on (GWP horizon, leakage) only via $r=f_{\mathrm{coal}}/f_{\mathrm{gas}}$ & claim no saving where nothing clean runs \\
+Share (App.~\ref{app:flexshare}) & $S(\varphi,h)=\varphi S(1,h/\varphi)$; measured $\varphi=0.13$, $h/\varphi\approx3$ & measure the movable power; re-tier work before building power \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -2016,6 +2019,48 @@ saving is lost, per BA-year (30\% = never).}
 \label{fig:horizon}
 \end{figure}
 % Numbers: results/horizon_*.csv (F66); tests/test_horizon.py; scripts/horizon_experiments.py.
+
+\subsection{Share: Flexible Work Is Not Flexible Power}
+\label{app:flexshare}
+Every model in this paper, like the reproduced one~\cite{sukprasert2024on}, fixes a flexible
+share $\varphi$; power-system studies assume similar shares (20\% in~\cite{knittel2025flexible}).
+What a scheduler moves when it defers work is only the power attributed to that work: the
+servers keep their idle draw (\S\ref{sec:idle}) and the inflexible work its cooling. Google's
+PowerData2019 traces~\cite{sakalkar2019data,googlepowertrace2024} give, per power domain, total
+power and the power attributed to production work (estimated from CPU utilisation and
+idle/busy machine power); the remainder is non-production power, an upper bound on the
+movable share.
+\begin{proposition}[Binding input]\label{prop:flexshare}
+$S(\varphi,h)=\varphi\,S(1,h/\varphi)$ (Theorem~\ref{thm:homog}), so with Euler's split
+$S=\varphi S_\varphi+hS_h$ (\S\ref{sec:attribution}) the marginal value of headroom $S_h$
+depends only on $h/\varphi$ and falls as $h/\varphi$ grows, while $S_\varphi\to S(1,\infty)$, the
+uncapped saving per unit of flexible work. For a sinusoidal day the share of the uncapped saving
+kept is $\operatorname{sinc}(\pi q)$, $q=\varphi/(\varphi+h)$.
+\end{proposition}
+\emph{Evidence} (54 domains, May 2019; 123 zones, 2020--2022, daily water-filling at each
+domain's measured $\varphi$ and $h$). The movable share is a median 0.132 (IQR 0.111--0.167,
+maximum 0.253) against a headroom of 0.41 (0.36--0.57), so $h/\varphi\approx3.2$. Batch power is
+ten times as variable as production power and rides the same clock (hour-of-day correlation
+$+0.55$; positive in 72\% of domains). At measured $\varphi$ the saving is 46\% of the
+$\varphi=0.5$ figure but 80\% of its own uncapped ideal; the value of a kW of headroom falls
+from a median 121 to 22\,kg\,CO$_2$/yr, a kW of flexible work is worth $10.3\times$ a kW of
+headroom ($0.67\times$ at $\varphi=0.5$), and capacity's Euler share falls from 55\% to 24\%.
+The rolling-window LP at the median domain keeps 38\% (day blocks 41\%, sinc law 36\%) and cuts
+the LP shadow price to 13\% (Figure~\ref{fig:flexshare}). A side result is negative: the PDUs
+of a cell are already synchronised (diversity factor 1.001--1.018), so a common carbon signal
+spends no oversubscription diversity at that level. Production power is an estimate and not
+all non-production work is deferrable, so these figures bound one fleet in 2019. The rule:
+measure the movable power before pricing headroom; on this fleet the lever is turning
+production work into deferrable work, not building power.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_flexshare.pdf}
+\caption{Left: measured movable share and headroom of 54 Google power domains (May 2019); dashed:
+the assumed $\varphi=0.5$. Right: carbon value of one more kW of headroom vs one more kW of
+flexible work (median over 123 zones, 2020--2022), at the assumed and the measured share.}
+\label{fig:flexshare}
+\end{figure}
+% Numbers: results/flexshare_*.csv (F67); tests/test_flexshare.py; scripts/flexshare_experiments.py.
 
 \subsection{Evidence for \S\ref{sec:twobatteries}: Two Batteries on One Grid}
 \label{app:ev-twobatteries}
