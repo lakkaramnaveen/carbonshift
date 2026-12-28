@@ -25,7 +25,8 @@
 
 \begin{abstract}
 Upper bounds on carbon-aware workload shifting assume a data centre can draw any power in any
-hour; reaching them needs the median facility to draw 13$\times$ its mean power for an hour. We show
+hour; reaching them needs the median facility to draw 13$\times$ its mean power for an hour, and on
+the one fleet that publishes the split only 13\% of power is movable. We show
 that the capped problem has a closed form. With 24\,h slack, flexible work water-fills each day's
 cleanest hours, and the share of the ideal saving kept depends only on headroom per unit of flexible
 load (an exact homogeneity theorem); for a daily swing $A$ the saving is
@@ -34,8 +35,9 @@ cap \emph{is} a lossless battery of energy $s\varphi$, discharge power $\varphi$
 This picture explains why UPS batteries are negligible, why tight caps plan beyond the slack, and why
 caps stop carbon-aware fleets from herding. It also marks the theory's limits: convex knobs (DVFS)
 are second order, spare servers that stay powered erase the saving at today's idle power, capacity
-built for shifting abates carbon at a median \$3{,}558 per tonne, and grid storage competes the value
-away to $(1-\eta)$ of today's. We report each limit as a closed form with a test on 123 grid zones.
+built for shifting abates carbon at a median \$3{,}558 per tonne, grid storage competes the value
+away to $(1-\eta)$ of today's, and under a binding clean-energy target only the coal-versus-gas
+part of a shift survives. We report each limit as a closed form with a test on 123 grid zones.
 \end{abstract}
 
 \keywords{carbon-aware computing, workload shifting, power capping, virtual storage, water-filling}
@@ -56,7 +58,9 @@ work~\cite{sukprasert2024on}. Achieving those bounds needs the median grid zone 
 13$\times$ its mean power in a single hour (24\,h slack; 85$\times$ with a week). Real facilities
 cannot: transformers, switchgear and UPS modules are sized for a peak. Google's released power
 traces~\cite{sakalkar2019data} put the median power domain at 70\% of its rating, about +42\%
-headroom, which keeps a median 54\% (44--75\%) of the ideal saving. With the cap in the model,
+headroom, which keeps a median 54\% (44--75\%) of the ideal saving. The same traces split power
+into production and non-production work: only a median 13\% of power is movable, and at that
+share flexible work, not power, is the binding input (App.~\ref{app:flexshare}). With the cap in the model,
 the remaining saving, the value of extra capacity and the right planning horizon are usually
 obtained by solving a year-long linear program for every grid and parameter.
 
@@ -1489,6 +1493,8 @@ day-ahead forecast (\S\ref{sec:prophet}); our capped results are protected becau
 
 \textbf{The flexible share is assumed.} Like the reproduced paper we take $\varphi=0.5$. In the one fleet that publishes a production/non-production power split, the movable share is a median 0.13 (App.~\ref{app:flexshare}); there the saving is 46\% of the $\varphi=0.5$ figure, headroom is worth a fifth as much, and flexible work, not power, is the binding input.
 
+\textbf{The clean build is fixed.} Short-run savings hold the grid's clean capacity fixed. Where a clean-energy target binds, the planner builds to the target, total fossil energy is pinned, and only the coal-versus-gas part of a shift survives: 17\% of the marginal schedule's saving pooled over 46 US BAs, nothing on gas-only grids, and a coin toss for an average-signal schedule (App.~\ref{app:fossilmargin}).
+
 \textbf{The fleet is homogeneous.} Every battery result assumes that a unit of compute costs the same energy on every machine. Under efficiency-first dispatch of a mixed-vintage fleet the spare capacity is the oldest hardware, the battery loses the vintage gap, and a gap of 25\% already makes plain water-filling raise emissions in most zones (App.~\ref{app:vintage}); our savings are an upper bound for fleets whose headroom is older than their base.
 \textbf{The grid may already have the battery.} Savings are measured against today's hourly
 swing. Where grid storage is growing fast, the counterfactual saving falls towards the
@@ -1587,6 +1593,7 @@ Threshold (App.~\ref{app:vacation}) & $\mathbb E[W]=\frac1T\sum_iV_i(V_i+1)/2$ (
 Vintage (App.~\ref{app:vintage}) & shift pays iff $c_c/c_d<\eta=e(x_d)/e(x_c)$ (two tiers: $1/k$) & keep the spare capacity as new as the base \\
 Horizon (App.~\ref{app:horizon}) & schedule depends on (GWP horizon, leakage) only via $r=f_{\mathrm{coal}}/f_{\mathrm{gas}}$ & claim no saving where nothing clean runs \\
 Share (App.~\ref{app:flexshare}) & $S(\varphi,h)=\varphi S(1,h/\varphi)$; measured $\varphi=0.13$, $h/\varphi\approx3$ & measure the movable power; re-tier work before building power \\
+Target (App.~\ref{app:fossilmargin}) & $\Delta E=\sum_t\Delta L_t\sum_{\mathrm{fossil}}(F_f-\bar e)\beta_{ft}$ & under a target, schedule on the fossil margin \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -2061,6 +2068,58 @@ flexible work (median over 123 zones, 2020--2022), at the assumed and the measur
 \label{fig:flexshare}
 \end{figure}
 % Numbers: results/flexshare_*.csv (F67); tests/test_flexshare.py; scripts/flexshare_experiments.py.
+
+\subsection{Target: Under a Clean-Energy Target the Signal Is the Fossil Margin}
+\label{app:fossilmargin}
+Proposition~\ref{prop:mandate} shows that a binding target undoes the clean part of a shift on
+a one-fuel grid. Real grids burn coal and gas, and a target pins how much clean energy is
+delivered, not which fossil fuel burns. Let $\beta_{ft}$ be fuel $f$'s share of the margin in
+hour $t$ (season $\times$ hour bins, as for the marginal signal), $\phi_t=\sum_{\mathrm{fossil}}\beta_{ft}$
+the fossil share of the margin, $\mu_t=\sum_{\mathrm{fossil}}F_f\beta_{ft}/\phi_t$ the intensity of the
+marginal fossil MWh, and $\bar e=\sum_tw_t\mu_t/\sum_tw_t$ the intensity of the fossil displaced by
+the planner's marginal clean resource, whose delivered output is $w_t$.
+\begin{lemma}[Fossil margin]\label{lem:fossilmargin}
+Hold total load fixed ($\sum_t\Delta L_t=0$) and let the planner keep delivered clean energy
+fixed by scaling its marginal clean resource. To first order,
+$\Delta E=\sum_t\Delta L_t\,m^T_t$ with $m^T_t=\sum_{\mathrm{fossil}}(F_f-\bar e)\beta_{ft}=\phi_t(\mu_t-\bar e)$.
+On a grid with one fossil fuel $m^T\equiv0$.
+\end{lemma}
+\emph{Proof.} The shift changes fossil output by $\phi_t\Delta L_t$ in each hour and delivered
+clean energy by $\sum_t(1-\phi_t)\Delta L_t=-\sum_t\phi_t\Delta L_t$. The planner restores the
+target by delivering $\sum_t\phi_t\Delta L_t$ more (or less) clean energy through its marginal
+resource, which displaces fossil at $\bar e$ per MWh. Adding the two terms gives
+$\sum_t\phi_t\Delta L_t\mu_t-\bar e\sum_t\phi_t\Delta L_t$. With one fossil fuel $\mu_t=\bar e$. \hfill$\square$
+
+Total fossil energy is pinned, so the clean-versus-fossil term, which carries most of every
+signal's daily swing (97\% of the within-day variance of $\log c_t$, App.~\ref{app:horizon}),
+drops out; what remains is \emph{which} fossil fuel a shift burns. \emph{Evidence} (the 46 BAs
+and 138 BA-years of App.~\ref{app:horizon}, GWP100 factors, $\varphi=0.5$, $h=0.2$, $\bar e$
+weighted by wind and solar output). The marginal-signal schedule keeps 17\% of its short-run
+saving pooled under a target (23\% where coal is at least 10\% of generation, 4\% on gas-only
+grids; 13\% when the margins are estimated on alternate weeks and scored on the others). The
+average-signal schedule's effect under a target is a coin toss: negative in 59\% of coal-bearing
+BA-years. Within a day the average and target signals are uncorrelated (median $r=-0.02$ in
+coal BAs) and pick the same cleanest hour on 3\% of days, against 4\% by chance. A schedule
+on $m^T$ reaches 31\% of the short-run marginal optimum (25\% out of sample) and nothing on
+gas-only grids (Figure~\ref{fig:fossilmargin}). Second derivations: on 200 synthetic
+merit-order grids with the target re-solved after each shift, the lemma matches the exact change
+to a median relative error of $1.5\cdot10^{-7}$, where the short-run signal gets the sign wrong
+in 21\%; $m^T$ from margin shares equals a direct per-bin regression to $2\cdot10^{-13}$; and
+weighting $\bar e$ by solar, wind or the annual fossil average moves the share of negative
+average-signal schedules only between 45\% and 47\%. Fleet-average factors per fuel miss a
+second fossil switch (peakers vs combined cycles), and whether a target binds is a regime, not a
+measurement. The rule: where a target binds, schedule on the fossil margin, and claim no saving
+on a grid with one fossil fuel.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_fossilmargin.pdf}
+\caption{Left: saving of the marginal-signal schedule without and with a binding clean-energy
+target, per BA-year (red: coal at least 10\% of generation; dotted: no loss). Right: saving
+under a target of the average-signal schedule (dots) and of the fossil-margin schedule
+(crosses) against the coal share (46 US BAs, 2022--2024, $\varphi=0.5$, $h=0.2$).}
+\label{fig:fossilmargin}
+\end{figure}
+% Numbers: results/fossilmargin_*.csv (F68); tests/test_fossilmargin.py; scripts/fossilmargin_experiments.py.
 
 \subsection{Evidence for \S\ref{sec:twobatteries}: Two Batteries on One Grid}
 \label{app:ev-twobatteries}

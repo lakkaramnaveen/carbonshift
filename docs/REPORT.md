@@ -1451,6 +1451,32 @@ Takeaway: power is not what real carbon-aware shifting is short of; flexible wor
 
 Files: `src/carbonshift/flexshare.py`, `scripts/flexshare_experiments.py`, `results/flexshare_*.csv`, `figures/flexshare.png`.
 
+## 5au. Under a clean-energy target, the carbon signal is the fossil margin (F68)
+
+F59 showed that a binding clean-energy target (an RPS or clean-energy standard that a planner builds to) undoes the clean part of a shift on a one-fuel grid: absorbing curtailment lets the planner build less solar. Real grids burn coal and gas, and a target pins how much clean energy is delivered, not which fossil fuel burns.
+
+**Target lemma.** Hold total load fixed (a pure shift dL) and let a planner keep delivered clean energy fixed by scaling its marginal clean resource (output w_t). With beta_f the fuels' shares of the margin (Siler-Evans, season x hour), phi_t the fossil share of the margin, mu_t the intensity of the marginal fossil MWh and e_bar = sum w_t mu_t / sum w_t the intensity of the fossil the compensating clean MWh displaces,
+
+    dE = sum_t dL_t m^T_t,   m^T_t = sum_fossil (F_f - e_bar) beta_ft = phi_t (mu_t - e_bar).
+
+Total fossil energy is pinned, so the 'how much fossil' term, which is most of every signal's daily swing (F66: 97% of within-day log variance), drops out. On a gas-only grid m^T = 0 (F59's theorem).
+
+46 US BAs x 2022-24 (138 BA-years, EIA-930 fuel mix, GWP100 factors, phi = 0.5, h = 0.2):
+
+| | all | coal >= 10% (74) | coal < 10% (64) |
+|---|---|---|---|
+| marginal schedule: saving kept under a target (pooled) | **17%** | 23% | 4% |
+| average schedule: share of BA-years where it *raises* emissions under a target | 47% | **59%** | 33% (all tiny) |
+| best target-aware schedule / short-run marginal optimum (pooled) | 31% | 41% | 10% |
+
+Out of sample (margins estimated on alternate weeks, scored on the others): 13% kept, 48% negative, 25% reachable. Within a day the average and target signals are uncorrelated in coal BAs (median r = -0.02) and choose the same cleanest hour on 3% of days (chance 4%): under a target, the average signal carries no information. Uncapped, the marginal schedule keeps 8%.
+
+Second derivations: the lemma against an explicit merit-order grid with the target re-solved after each shift (200 synthetic grids: median relative error 1.5e-7, p95 3.7e-6; the short-run signal has the wrong sign on 21%); m^T from margin shares vs a direct per-bin regression (2e-13); covariance identity (3e-15); e_bar weighted by solar, wind or the annual fossil average (45-47% negative).
+
+Takeaway: whether carbon-aware shifting saves anything depends on what builds the grid. Where a target binds, the signal to follow is the fossil margin (coal vs gas), not the clean share, and on a one-fossil-fuel grid there is nothing to follow. Threats: fleet-average factors per fuel (peaker vs combined-cycle switching would add to the surviving term), the target is assumed to bind, VRE is the planner's marginal resource.
+
+Files: `src/carbonshift/fossilmargin.py`, `scripts/fossilmargin_experiments.py`, `results/fossilmargin_*.csv`, `figures/fossilmargin.png`, `tests/test_fossilmargin.py`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

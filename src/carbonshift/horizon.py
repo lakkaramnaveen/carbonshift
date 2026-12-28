@@ -149,6 +149,7 @@ def margin_shares(gen: pd.DataFrame) -> pd.DataFrame:
     dg, dt = g.diff(), tot.diff()
     idx = gen.index
     ok = ((pd.Series(idx, index=idx).diff() == pd.Timedelta(hours=1)) & dt.abs().gt(1e-6)).to_numpy()
+    ok = ok & np.isfinite(dg.to_numpy(float)).all(axis=1)  # masked (NaN) hours never enter a slope
     s, h = idx.month.map(SEASON).to_numpy()[ok], idx.hour.to_numpy()[ok]
     x = dt.to_numpy()[ok]
     Y = dg.to_numpy()[ok]
