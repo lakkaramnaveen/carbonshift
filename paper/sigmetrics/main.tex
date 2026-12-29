@@ -942,31 +942,8 @@ data-centre work is \emph{superseding}: a CI build of the branch head, a cache o
 model refresh, a dashboard recompute. A run processes the current state, so it serves every trigger
 pending before it, and slack can also \emph{skip} work. Let a trigger in hour $a$ need a run in
 $[a,a+s]$, and let a run cost $e_0$ (superseding) plus $e_1$ per trigger served.
-\begin{proposition}[Debounce first]\label{prop:coalesce}
-(i) The carbon-optimal run set is a lot-sizing programme in the sense of Wagner and
-Whitin~\cite{wagner1958dynamic} with the grid's intensity as a time-varying setup cost,
-$F(t)=e_0c_t+\min_{t'\in[L(t),t-1]}\{F(t')+e_1c_t(N_t-N_{t'})\}$, where $N$ counts triggers and
-$L(t)$ is the last trigger hour before $t-s$. (ii) The carbon-blind \emph{debounce}, which runs $s$
-hours after the oldest pending trigger, uses the fewest runs (greedy interval stabbing). With Poisson
-triggers at rate $\lambda$ per hour its energy share is $1/(\lambda(s+1/p))$, $p=1-e^{-\lambda}$,
-which tends to $1/(1+\lambda s)$. (iii) For fully superseding work, coalescing beats a timing saving $\tau(s)$ iff
-$\lambda s>\tau/(1-\tau)$.
-\end{proposition}
-\emph{Proof sketch.} (i) Every pending trigger is served by the next run, so a schedule is fixed by
-its run set. Two consecutive runs $t'<t$ are feasible iff no trigger in $(t',t-s)$ is left uncovered,
-which gives the recursion. (ii) Debounce is the earliest-deadline greedy for stabbing intervals
-of equal length. A renewal cycle is a geometric wait for the first trigger hour (mean $1/p$) plus $s$.
-(iii) Debounce keeps $1/(1+\lambda s)$ of the energy, and timing keeps $1-\tau$.\qed
+Proposition~\ref{prop:coalesce} (Appendix~\ref{app:ev-coalesce}) makes the carbon-optimal run set a Wagner--Whitin lot-sizing programme~\cite{wagner1958dynamic} with the grid's intensity as a time-varying setup cost, shows that the carbon-blind \emph{debounce} (run $s$ hours after the oldest pending trigger) uses the fewest runs, keeping $1/(1+\lambda s)$ of the energy for trigger rate $\lambda$, and that coalescing beats a timing saving $\tau$ iff $\lambda s>\tau/(1-\tau)$. With daily triggers and $s=24$\,h timing alone saves 14.8\%, the debounce \textbf{50.3\%} and the optimum 56.1\%; the intuitive carbon-aware coalescer (43.6\%) loses to the debounce in 82\% of zones (123 zones, 2020--22).
 
-\emph{Evidence} (Appendix~\ref{app:ev-coalesce}). With daily triggers and $s=24$\,h, timing alone saves 14.8\%, the carbon-blind debounce \textbf{50.3\%} and the optimum 56.1\% with the debounce's number of runs. The intuitive carbon-aware coalescer saves 43.6\% and loses to the debounce in 82\% of zones (123 zones, 2020--22; DP = MILP to $10^{-15}$).
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{fig_coalesce.pdf}
-\caption{Superseding work, 123 zones (2020--22, medians). Left: emissions saved against
-run-on-arrival as a function of the mean time between triggers, for slack $s=4$ and 24\,h.
-Right: the energy cut by skipped runs against the timing-only saving ($s=24$\,h).}
-\label{fig:coalesce}
-\end{figure}
 For superseding work, debounce first and let the carbon signal choose only among minimum-run
 schedules. Skipped runs are a real cut in energy, not a move, so this dividend escapes both the
 objection that a shifted kWh is only moved onto other consumers and the storage competition of \S\ref{sec:twobatteries}.
@@ -979,31 +956,8 @@ $J$-hour job runs in the $J$ cleanest hours of its window of $W=J+S$ hours. Real
 costs a checkpoint, a restore and a warm-up. Online algorithms with a switching cost exist~\cite{lechowicz2023the}, and
 \cite{hanafy2023the} observe that longer slack means more checkpoints. What has not been measured is how
 many pauses the clairvoyant bound needs, and how much of its bonus over deferral is left once they cost something.
-\begin{proposition}[Pausing is level-crossing]\label{prop:pause}
-(i) With free resumes the optimum is the threshold set $\{t:c_t\le\theta\}$, $\theta$ the $J$-th smallest
-intensity in the window, so its number of blocks is $\mathbf 1[c_0\le\theta]$ plus the number of
-down-crossings of $\theta$. For a stationary Gaussian signal with lag-1 correlation $\rho$ the expected count is
-$q+(W-1)\,\Pr[X_t>u,\,X_{t+1}\le u]$, $q=J/W$, $u=\Phi^{-1}(q)$: the discrete Rice formula~\cite{rice1944mathematical}.
-(ii) Let each resume after the first start cost $\kappa$ hours of the job's power at the resume hour. The optimal
-emissions $C^*(\kappa)$ are a minimum of affine functions of $\kappa$, hence concave, with slope equal to the
-optimum's resume emissions $\sum_{\text{resumes}}c_t$ (envelope theorem). The interruption bonus $B(\kappa)=D-C^*(\kappa)$ over the
-deferral optimum $D$ is therefore convex and decreasing, and the resume emissions never rise with $\kappa$.
-\end{proposition}
-\emph{Proof.} (i) Any $J$ hours of the window are feasible, so the optimum is the $J$ cheapest; a block starts at
-the window's first hour or where the signal falls through $\theta$. The Gaussian count is the stationary
-probability of a down-crossing summed over the $W-1$ transitions. (ii) Each schedule has cost
-$R+\kappa E$ with run emissions $R$ and resume emissions $E$ fixed; the minimum of finitely many affine functions is concave and
-piecewise linear, and its right derivative is $E$ of the minimiser, which is non-increasing.\qed
+Proposition~\ref{prop:pause} (Appendix~\ref{app:ev-pause}): with free resumes the optimum is a threshold set, so it pauses as often as the hourly signal crosses a quantile (a discrete Rice formula~\cite{rice1944mathematical} predicts the count), and with a resume overhead $\kappa$ the interruption bonus is convex and decreasing in $\kappa$. The free optimum runs in a median 3.7 blocks for a day-long job with a day's slack; a 15-minute resume cost removes over half the resumes and keeps 74--80\% of the bonus (123 zones, 2022).
 
-\emph{Evidence} (Appendix~\ref{app:ev-pause}). The free optimum runs in a median 3.7 blocks for a day-long job with a day's slack, and 33 for a week-long job with a year's slack. The Rice formula predicts the count within a median 7--15\%. A 15-minute resume cost removes over half the resumes and keeps 74--80\% of the bonus. The overhead that halves it is 4, 32 and 64\,min for 6, 24 and 168\,h jobs (123 zones, 2022; the paper's 43\,g bonus reproduces as 42.5\,g).
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{fig_pause.pdf}
-\caption{Suspend/resume with a resume overhead, 123 zones, 2022. Left: share of the interruption bonus (over
-the best contiguous block) kept, medians and quartiles. Right: blocks of the free interruptible optimum against the
-discrete Rice prediction from two moments of the signal.}
-\label{fig:pause}
-\end{figure}
 Interruptibility is therefore not a binary property of a job but a \emph{pause budget}. Give jobs up to a day one
 extra block per daily trough, and give jobs of a few hours none. A scheduler that pauses on every dip of the hourly signal
 spends its checkpoints on jitter.
@@ -1493,6 +1447,8 @@ day-ahead forecast (\S\ref{sec:prophet}); our capped results are protected becau
 
 \textbf{The flexible share is assumed.} Like the reproduced paper we take $\varphi=0.5$. In the one fleet that publishes a production/non-production power split, the movable share is a median 0.13 (App.~\ref{app:flexshare}); there the saving is 46\% of the $\varphi=0.5$ figure, headroom is worth a fifth as much, and flexible work, not power, is the binding input.
 
+\textbf{Delay is a fleet mean.} Every wait here is averaged over users. Users submit in their own office hours, so under rolling slack the wait is shared about equally across time zones while the saving it buys differs a median 2.6$\times$, and the region's own users usually gain least (App.~\ref{app:tzfair}); per-user claims need the submission clock.
+
 \textbf{The clean build is fixed.} Short-run savings hold the grid's clean capacity fixed. Where a clean-energy target binds, the planner builds to the target, total fossil energy is pinned, and only the coal-versus-gas part of a shift survives: 17\% of the marginal schedule's saving pooled over 46 US BAs, nothing on gas-only grids, and a coin toss for an average-signal schedule (App.~\ref{app:fossilmargin}).
 
 \textbf{The fleet is homogeneous.} Every battery result assumes that a unit of compute costs the same energy on every machine. Under efficiency-first dispatch of a mixed-vintage fleet the spare capacity is the oldest hardware, the battery loses the vintage gap, and a gap of 25\% already makes plain water-filling raise emissions in most zones (App.~\ref{app:vintage}); our savings are an upper bound for fleets whose headroom is older than their base.
@@ -1594,6 +1550,7 @@ Vintage (App.~\ref{app:vintage}) & shift pays iff $c_c/c_d<\eta=e(x_d)/e(x_c)$ (
 Horizon (App.~\ref{app:horizon}) & schedule depends on (GWP horizon, leakage) only via $r=f_{\mathrm{coal}}/f_{\mathrm{gas}}$ & claim no saving where nothing clean runs \\
 Share (App.~\ref{app:flexshare}) & $S(\varphi,h)=\varphi S(1,h/\varphi)$; measured $\varphi=0.13$, $h/\varphi\approx3$ & measure the movable power; re-tier work before building power \\
 Target (App.~\ref{app:fossilmargin}) & $\Delta E=\sum_t\Delta L_t\sum_{\mathrm{fossil}}(F_f-\bar e)\beta_{ft}$ & under a target, schedule on the fossil margin \\
+Longitude (App.~\ref{app:tzfair}) & saving of group $g$ $=$ mean-day $c$ over its office hours $-\min_t c$; wait $\approx$ half the slack for all & set the window by submission hour; price delay, do not cap it \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -2121,6 +2078,54 @@ under a target of the average-signal schedule (dots) and of the fossil-margin sc
 \end{figure}
 % Numbers: results/fossilmargin_*.csv (F68); tests/test_fossilmargin.py; scripts/fossilmargin_experiments.py.
 
+\subsection{Users: Patience Has a Longitude}
+\label{app:tzfair}
+Every delay in this paper, as in the field, is a fleet mean (half the slack, \S\ref{sec:patience}).
+A provider region serves users in many time zones, and users submit flexible work in their own
+office hours. Under a rolling slack a job's wait and its saving depend only on its submission
+hour relative to the region's clean window, so both are allocated by longitude: an incidence
+question that the mean hides. Model: 24 user groups (09--17 local, offsets $-11..{+12}$\,h from
+the region's mean solar time), rolling 24\,h slack, uncapped (App.~\ref{app:flexshare}: at the
+measured movable share power does not bind). A job submitted at $s$ waits
+$k^\ast(s)=\arg\min_{0\le k\le24}c_{s+k}$. The fair schedule caps every group's mean wait at the
+fleet mean; per group this is a linear programme with one side constraint, solved exactly by the
+Lagrangian wait $\arg\min_k c_{s+k}+\mu k$ mixed between the two minimisers that bracket the
+breakpoint $\mu^\ast$; the price of fairness~\cite{bertsimas2011price} is the saving it loses.
+
+\emph{Evidence} (45 hub zones, 2020--2022, 135 zone-years; medians, IQR in brackets). Every
+group waits about the same: 12.0\,h on average, the longest-waiting group 1.6$\times$ the
+shortest (1.3--2.3). The carbon that the wait buys does not: the best-served group saves
+\textbf{2.6$\times$} as much per kWh as the worst (1.8--3.9; CAISO 6.6$\times$, AU-NSW 4.5$\times$,
+JP-TK 4.4$\times$), and carbon per hour waited differs 3.1$\times$ (1.7--5.6). The worst-served
+group is the region's own time zone in 53\% of zone-years: on a solar grid the region's working
+day \emph{is} its clean window. In CAISO (2022) local users wait 12.5\,h to save 20\,g/kWh while
+users nine hours east wait 7.7\,h and save 134 (Figure~\ref{fig:tzfair}). Equal delay is nearly
+free and nearly useless: capping every group's wait at the fleet mean costs 1\% of the saving
+(0--2\%) and removes 7--8\% of the waiting. A delay price is the efficient fix: one price for all
+groups that keeps 90\% of the saving removes 43\% of all waiting (41--48\%), 67--70\% of the
+worst-served group's and 27--30\% of the best-served group's. Second derivations: the
+Lagrangian schedule equals an explicit HiGHS transport LP to $4\cdot10^{-14}$; the clock law
+(a group's saving is the mean-day signal over its office hours minus the day's minimum, no
+schedule solved) ranks the groups' savings with Spearman 1.00. The clock law for \emph{delay}
+fails (it predicts a 3--20\,h sawtooth; the realised waits are 8--17\,h): day-to-day jitter makes
+every group chase tomorrow's clean window about half the time, so the jitter sets the wait and
+the clock sets the saving. Fairness work in carbon-aware computing splits a carbon cap across
+applications~\cite{carbonshare2026} or asks that delayed users be affected without
+bias~\cite{radovanovic2021carbonaware}; neither measures who waits by time zone. The rule: the
+carbon value of a user's patience is a property of the difference between the user's and the
+region's longitude; set batch windows by submission hour, price delay instead of capping it,
+and do not ask the users whose working day is the clean window to wait.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_tzfair.pdf}
+\caption{Left: mean wait (solid), saving (dashed, 10\,g/kWh) and wait under a delay price that
+keeps 90\% of the saving (dotted) by user time zone minus region time zone (CAISO, DE, GB, 2022;
+office hours 09--17, rolling 24\,h slack). Right: spread across time zones of the saving against
+the spread of the wait (45 zones, 2022).}
+\label{fig:tzfair}
+\end{figure}
+% Numbers: results/tzfair_*.csv (F69); tests/test_tzfair.py; scripts/tzfair_experiments.py.
+
 \subsection{Evidence for \S\ref{sec:twobatteries}: Two Batteries on One Grid}
 \label{app:ev-twobatteries}
 We add emission-minimising storage ($\eta=0.85$) on top of the
@@ -2303,6 +2308,31 @@ threshold scan and a Charnes--Cooper LP~\cite{charnes1962programming} agree to $
 
 \subsection{Evidence for \S\ref{sec:coalesce}: Slack Cuts Work}
 \label{app:ev-coalesce}
+\begin{proposition}[Debounce first]\label{prop:coalesce}
+(i) The carbon-optimal run set is a lot-sizing programme in the sense of Wagner and
+Whitin~\cite{wagner1958dynamic} with the grid's intensity as a time-varying setup cost,
+$F(t)=e_0c_t+\min_{t'\in[L(t),t-1]}\{F(t')+e_1c_t(N_t-N_{t'})\}$, where $N$ counts triggers and
+$L(t)$ is the last trigger hour before $t-s$. (ii) The carbon-blind \emph{debounce}, which runs $s$
+hours after the oldest pending trigger, uses the fewest runs (greedy interval stabbing). With Poisson
+triggers at rate $\lambda$ per hour its energy share is $1/(\lambda(s+1/p))$, $p=1-e^{-\lambda}$,
+which tends to $1/(1+\lambda s)$. (iii) For fully superseding work, coalescing beats a timing saving $\tau(s)$ iff
+$\lambda s>\tau/(1-\tau)$.
+\end{proposition}
+\emph{Proof sketch.} (i) Every pending trigger is served by the next run, so a schedule is fixed by
+its run set. Two consecutive runs $t'<t$ are feasible iff no trigger in $(t',t-s)$ is left uncovered,
+which gives the recursion. (ii) Debounce is the earliest-deadline greedy for stabbing intervals
+of equal length. A renewal cycle is a geometric wait for the first trigger hour (mean $1/p$) plus $s$.
+(iii) Debounce keeps $1/(1+\lambda s)$ of the energy, and timing keeps $1-\tau$.\qed
+
+\emph{Evidence.} With daily triggers and $s=24$\,h, timing alone saves 14.8\%, the carbon-blind debounce \textbf{50.3\%} and the optimum 56.1\% with the debounce's number of runs. The intuitive carbon-aware coalescer saves 43.6\% and loses to the debounce in 82\% of zones (123 zones, 2020--22; DP = MILP to $10^{-15}$).
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_coalesce.pdf}
+\caption{Superseding work, 123 zones (2020--22, medians). Left: emissions saved against
+run-on-arrival as a function of the mean time between triggers, for slack $s=4$ and 24\,h.
+Right: the energy cut by skipped runs against the timing-only saving ($s=24$\,h).}
+\label{fig:coalesce}
+\end{figure}
 123 zones, 2020--22, three seeds, fully superseding work, medians. The DP matches an
 independent MILP to $10^{-15}$, and the renewal law matches 20-year simulations within 1.3\%. With daily
 triggers and $s=24$\,h, timing alone (the standard carbon-aware scheduler) saves 14.8\%. The
@@ -2321,6 +2351,31 @@ two dividends of slack against each other.
 
 \subsection{Evidence for \S\ref{sec:pause}: Pausing Is Level-Crossing}
 \label{app:ev-pause}
+\begin{proposition}[Pausing is level-crossing]\label{prop:pause}
+(i) With free resumes the optimum is the threshold set $\{t:c_t\le\theta\}$, $\theta$ the $J$-th smallest
+intensity in the window, so its number of blocks is $\mathbf 1[c_0\le\theta]$ plus the number of
+down-crossings of $\theta$. For a stationary Gaussian signal with lag-1 correlation $\rho$ the expected count is
+$q+(W-1)\,\Pr[X_t>u,\,X_{t+1}\le u]$, $q=J/W$, $u=\Phi^{-1}(q)$: the discrete Rice formula~\cite{rice1944mathematical}.
+(ii) Let each resume after the first start cost $\kappa$ hours of the job's power at the resume hour. The optimal
+emissions $C^*(\kappa)$ are a minimum of affine functions of $\kappa$, hence concave, with slope equal to the
+optimum's resume emissions $\sum_{\text{resumes}}c_t$ (envelope theorem). The interruption bonus $B(\kappa)=D-C^*(\kappa)$ over the
+deferral optimum $D$ is therefore convex and decreasing, and the resume emissions never rise with $\kappa$.
+\end{proposition}
+\emph{Proof.} (i) Any $J$ hours of the window are feasible, so the optimum is the $J$ cheapest; a block starts at
+the window's first hour or where the signal falls through $\theta$. The Gaussian count is the stationary
+probability of a down-crossing summed over the $W-1$ transitions. (ii) Each schedule has cost
+$R+\kappa E$ with run emissions $R$ and resume emissions $E$ fixed; the minimum of finitely many affine functions is concave and
+piecewise linear, and its right derivative is $E$ of the minimiser, which is non-increasing.\qed
+
+\emph{Evidence.} The free optimum runs in a median 3.7 blocks for a day-long job with a day's slack, and 33 for a week-long job with a year's slack. The Rice formula predicts the count within a median 7--15\%. A 15-minute resume cost removes over half the resumes and keeps 74--80\% of the bonus. The overhead that halves it is 4, 32 and 64\,min for 6, 24 and 168\,h jobs (123 zones, 2022; the paper's 43\,g bonus reproduces as 42.5\,g).
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_pause.pdf}
+\caption{Suspend/resume with a resume overhead, 123 zones, 2022. Left: share of the interruption bonus (over
+the best contiguous block) kept, medians and quartiles. Right: blocks of the free interruptible optimum against the
+discrete Rice prediction from two moments of the signal.}
+\label{fig:pause}
+\end{figure}
 123 zones, 2022, every 7th (13th) arrival hour. An exact DP over (hours done, running) gives the costed optimum.
 Its limits reproduce the interruptible and deferral bounds to $10^{-8}$, it matches a MILP and brute force in the tests, and a finite difference confirms the
 envelope slope (median relative error $10^{-12}$). A backward DP gives all one-year-slack arrivals at once and

@@ -1477,6 +1477,30 @@ Takeaway: whether carbon-aware shifting saves anything depends on what builds th
 
 Files: `src/carbonshift/fossilmargin.py`, `scripts/fossilmargin_experiments.py`, `results/fossilmargin_*.csv`, `figures/fossilmargin.png`, `tests/test_fossilmargin.py`.
 
+## 5av. Patience has a longitude: who waits, and for what, by user time zone (F69)
+
+A provider region serves users in many time zones, and users submit flexible work in their own office hours. Under a rolling slack a job's wait and its saving depend only on its submission hour relative to the region's clean window, so both are allocated by longitude. Model: 24 user groups (09-17 local, offsets -11..+12 h from the region's mean solar time), rolling 24 h slack, uncapped (F67).
+
+45 hub zones x 2020-22 (135 zone-years), medians (IQR):
+
+| | value |
+|---|---|
+| fleet mean wait | 12.0 h |
+| longest / shortest group wait | 1.6x (1.3-2.3) |
+| best / worst group saving per kWh | **2.6x** (1.8-3.9); CAISO 6.6x, AU-NSW 4.5x, JP-TK 4.4x |
+| best / worst carbon per hour waited | 3.1x (1.7-5.6) |
+| worst-served group is the region's own time zone (0/+1 h) | 53% of zone-years |
+| cap every group's wait at the fleet mean: saving lost / waiting removed | 1% / 7-8% |
+| one delay price keeping 90% of the saving: waiting removed (all / worst group / best group) | **43%** / 67-70% / 27-30% |
+
+In CAISO 2022 local users wait 12.5 h to save 20 g/kWh; users 9 h east (Europe) wait 7.7 h and save 134. Delay is a flat tax, carbon a longitude dividend: on a solar grid the region's own working day is its clean window, so its own users have nothing to gain from waiting, yet the schedule makes them chase tomorrow's clean window about half the time.
+
+Second derivations: the delay-capped schedule (Lagrangian with mixing at the breakpoint) equals an explicit HiGHS LP to 4e-14; the clock law (mean-day profile over a group's office hours minus the day's minimum, no schedule) ranks the groups' savings with Spearman 1.00. The clock law for delays fails (3-20 h sawtooth predicted, 8-17 h realised): jitter sets the wait, the clock sets the saving.
+
+Takeaway: the carbon value of a user's patience is a property of (user longitude - region longitude). Set batch windows by submission hour, price delay instead of capping it, and do not ask the users whose working day is the clean window to wait. Threats: office hours and equal group weights assumed; uncapped; mean solar time.
+
+Files: `src/carbonshift/tzfair.py`, `scripts/tzfair_experiments.py`, `results/tzfair_*.csv`, `figures/tzfair.png`, `tests/test_tzfair.py`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.
