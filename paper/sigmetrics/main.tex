@@ -1437,6 +1437,14 @@ trial could confirm or refute it on the CAISO grid. The models are therefore the
 are named in each section.
 \textbf{Job mix.} The job-length mix in \S\ref{sec:slowdown} is one GPU cluster in 2017 (Philly), with GPU-hours as the energy weight (no power per job). Its tail may differ from today's training runs or from CPU batch fleets; the slowdown law itself does not depend on the mix. Jobs are treated as interruptible at hourly resolution and uncapped.
 
+\textbf{The signal has no timescale.} Every signal here is hourly, so every saving prices a
+reshaping of the day. Migration, siting and fleet growth add energy for weeks, and on EIA-930
+(2022--2024) the margin of a multi-week change is 1.27$\times$ the within-day margin on the
+median US balancing authority and about four times the average signal in the hydro Northwest,
+whose reservoirs follow load within the day but not across weeks (companion analysis). The
+spatial numbers reproduced from the original paper's average signal therefore overstate the
+saving of moving work into hydro regions.
+
 \textbf{Signal provenance.} Six of the 123 zones carry no measured hourly signal (\S\ref{sec:forensics}); results pooled over zones include them, as the original paper does, and the Asian regional numbers move most when they are dropped. ML-imputed zones that leave no exact repeats are not detected.
 % Average vs marginal signals; fluid work; perfect forecasts (F11 bounds the error);
 % assumed alpha for speed scaling; constant gas margin in F24.

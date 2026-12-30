@@ -1501,6 +1501,26 @@ Takeaway: the carbon value of a user's patience is a property of (user longitude
 
 Files: `src/carbonshift/tzfair.py`, `scripts/tzfair_experiments.py`, `results/tzfair_*.csv`, `figures/tzfair.png`, `tests/test_tzfair.py`.
 
+## 5aw. The margin has a timescale: a clean region is clean for the load it already has (F70)
+
+Temporal shifting reshapes a day and keeps its energy; spatial migration, siting and fleet growth add energy every day. Both are scored on one hourly signal, which assumes the generator answering a change does not depend on how long the change lasts. An energy-limited reservoir breaks that: it follows load within the day but cannot release extra water across days. Method: EIA-930 (via PUDL) hourly demand and net generation by fuel, 2022-24; net imports = demand - local generation (the reported interchange does not balance for BPAT); linear timescale bands (within the day; 1-7 days; 1-4 weeks; beyond a month); OLS response shares of each fuel and of imports, which sum to 1 exactly; consequential margin = lifecycle factors x shares + imports x the interconnection's margin in the same band.
+
+| Hydro Northwest (10 BAs, hydro 68%, average 100 g/kWh) | < 1 day | 1-7 days | 1-4 weeks | > 1 month |
+|---|---|---|---|---|
+| hydro share of a demand change | 0.59 | 0.45 | 0.28 | 0.16 |
+| net-import share | 0.34 | 0.43 | 0.66 | 0.70 |
+| consequential margin, g/kWh | 131 | 284 | **419** | (772, snowmelt-confounded) |
+| emissions regression (no import pricing) | unidentified | 300 | 445 | |
+| first differences: hydro share | 0.76 | 0.44 | | |
+
+Across 48 load-serving BAs the margin rises from the within-day to the days band in 81% (weeks 79%), median ratio 1.19 (1.27). Western interconnection 264 / 433 / 517 (average 314); Eastern 495 / 541 / 575 (average 382). The drop in hydro's share from the within-day to the weeks band grows with the hydro share of generation (Spearman 0.56). Each year separately the NW weeks margin is 397 / 447 / 525 against averages 85 / 99 / 129.
+
+Consequence for spatial shifting: moving a persistent load from each of 11 large Western fossil BAs into the NW saves a median **78%** (358 g/kWh) on the average signal, 40% (189) on the days margin and **19%** (99) on the weeks margin, and nothing or less for 3 of 11 origins.
+
+Takeaway: a clean region is clean for the load it already has. Score temporal shifting on the within-day margin and migration, siting and growth on a multi-week margin; no carbon API publishes one. Threats: shares are co-movements, not causal responses (weather moves neighbours' demand too); the beyond-a-month band carries snowmelt; 2024's import residual is large even for the whole West, so its levels are less reliable than the gradient, which holds every year; within-interconnection dispersion of the margin is only 10-20% smaller than the average's in the West, so this is a level shift and re-ranking, not a collapse of spatial differences; Canada and the Nordics are not in EIA-930.
+
+Files: `src/carbonshift/timescale.py`, `scripts/timescale_experiments.py`, `results/timescale_*.csv`, `figures/timescale.png`, `tests/test_timescale.py`, `paper/hotcarbon/timescale.tex`.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

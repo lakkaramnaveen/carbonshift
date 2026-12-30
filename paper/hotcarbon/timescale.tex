@@ -1,0 +1,99 @@
+\documentclass[sigconf,review,anonymous]{acmart}
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\acmConference[HotCarbon '27]{Workshop on Sustainable Computer Systems}{2027}{}
+\usepackage{amsmath}
+\newtheorem{lemma}{Lemma}
+
+\begin{document}
+\title{A Clean Region Is Clean for the Load It Already Has: The Carbon Margin Has a Timescale}
+\author{Anonymous}
+\begin{abstract}
+Carbon-aware computing scores temporal shifting and spatial migration on the same hourly carbon
+signal. The two are different kinds of change: a temporal shift reshapes a day and keeps its
+energy, while a migrated workload or a new data centre adds energy every day for years. Which
+generator answers a change depends on how long it lasts. On three years of EIA-930 data for every
+US balancing authority (BA) we split each demand change into timescale bands and measure who
+answers it. In the hydro Northwest (ten BAs, hydro 68\% of generation, average signal
+100\,g/kWh) the reservoirs answer 59\% of a change within the day but only 28\% of a change that
+lasts weeks; imports answer the rest, and the margin rises from 131 to 419\,g/kWh, about four
+times the average signal. A second estimator that prices nothing (interconnection emissions
+regressed on regional demand) gives 300 and 445\,g/kWh over days and weeks. The pattern holds,
+weaker, almost everywhere: the margin rises from the within-day to the days band in 81\% of 48
+BAs. Moving a persistent load from each of eleven large Western fossil BAs into the Northwest
+saves a median 78\% on the average signal and 19\% on the multi-week margin. A clean region is
+clean for reshaping, not for adding: spatial shifting, siting and fleet growth need a multi-week
+margin, and no carbon API publishes one.
+\end{abstract}
+\maketitle
+
+\section{Two Kinds of Change, One Signal}
+Sukprasert et al.~\cite{sukprasert2024on} bound the carbon saving of temporal and spatial
+workload shifting with one hourly signal per zone, and find that migration to the cleanest
+regions beats any amount of waiting. Those regions are mostly hydro and nuclear. A reservoir has
+a fixed amount of water: it can follow load up and down within the day, but across days it can
+release only what has fallen, so an extra day of energy must come from somewhere else. Power
+engineers price this as the water value; practitioners have noted that hydro regions can have
+high marginal rates~\cite{watttime2026hydro}, and locational marginal emissions are used to guide
+siting~\cite{lindberg2021a,cote2025lme}. What is missing is a measurement by timescale, and the
+consequence for carbon-aware computing: the two ways of moving work see two different margins.
+
+\section{Who Answers a Change, by Timescale}
+For a BA with hourly demand $D$ and local generation $G_f$ by fuel, let net imports be the balance
+$M=D-\sum_fG_f$ (EIA-930's reported interchange does not balance for every BA). Split each series
+with linear filters $\mathcal F_B$ into bands: within the day (hour minus its day's mean), days
+(daily mean minus its centred 7-day mean), weeks (7-day minus 28-day mean) and beyond a month.
+\begin{lemma}[Timescale shares]
+With $\beta^B_s=\mathrm{cov}(\mathcal F_Bs,\mathcal F_BD)/\mathrm{var}(\mathcal F_BD)$, the shares
+over fuels and imports sum to one in every band, and $m_B=\sum_f\beta^B_fF_f+\beta^B_Mm^{\mathrm{ext}}_B$
+is the consequential intensity of a change at that timescale ($F_f$: lifecycle factors; imports
+priced at the interconnection's margin in the same band). A reservoir with fixed daily energy that
+follows the within-day shape has $\beta_{\mathrm{hydro}}=1$ within the day and $0$ in every band
+built from daily means.
+\end{lemma}
+The proof is one line: the filters are linear and $D-\sum_fG_f-M\equiv0$. The shares are
+co-movements, as in every regression marginal factor~\cite{silerevans2012marginal}, not causal
+responses; weather moves neighbours' demand too.
+
+\section{Evidence}
+Data: EIA-930 hourly demand and net generation by fuel via PUDL, 2022--2024. In the Northwest
+(Figure~\ref{fig:ts}, left) hydro answers 59\%, 45\%, 28\% and 16\% of a change within the day,
+over days, over weeks and beyond a month, and imports 34\%, 43\%, 66\% and 70\%. First
+differences, Siler-Evans' original estimator, agree (76\% hour-to-hour, 44\% day-to-day). The
+margin rises from 131\,g/kWh within the day to 284 over days and 419 over weeks against an
+average of 100 (397--525 in each year). Regressing Western-interconnection emissions jointly on
+Northwest and rest-of-West demand, which prices no imports, gives 300 (days) and 445 (weeks).
+Outside the Northwest the effect is the same in sign and smaller (Figure~\ref{fig:ts}, right):
+the Western interconnection's margin goes 264, 433, 517\,g/kWh (average 314), the Eastern's 495,
+541, 575 (average 382), and the drop in hydro's share from the within-day to the weeks band grows
+with the BA's hydro share (Spearman 0.56). On the median BA the multi-week margin is 1.27 times
+the within-day margin.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{../sigmetrics/fig_timescale.pdf}
+\caption{Left: share of a demand change in the hydro Northwest met by local hydro, imports and
+local fossil, by timescale. Right: consequential margin by timescale (solid) against the average
+signal (dotted). EIA-930, 2022--2024.}
+\label{fig:ts}
+\end{figure}
+
+\section{What It Means for Moving Work}
+\emph{Temporal shifting} keeps each day's energy, so it lives in the within-day band, where the
+average signal is closest to the margin in hydro regions and where reservoirs absorb the
+reshaping. \emph{Spatial migration} adds energy at the destination for as long as the work stays.
+Moving a persistent load from each of eleven large Western fossil BAs into the Northwest saves a
+median 78\% (358\,g/kWh) on the average signal, 40\% (189) on the days margin and 19\% (99) on the
+weeks margin, and nothing or less for three of the eleven origins. The same holds for siting a
+new data centre and for fleet growth, which add energy for years, beyond any band measured here.
+
+\section{Limits and Next Steps}
+Shares are co-movements; snowmelt confounds the beyond-a-month band, which we do not use for
+claims; 2024's import residual is large even for the whole West, so its levels are less reliable
+than its gradient. Canada and the Nordic countries, the other hydro destinations, are not in
+EIA-930. The rule we propose is simple: publish carbon signals with a timescale, score temporal
+shifting on the within-day margin, and score migration, siting and growth on a multi-week margin.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{../sigmetrics/refs}
+\end{document}
