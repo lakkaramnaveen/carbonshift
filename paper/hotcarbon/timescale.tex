@@ -53,7 +53,8 @@ built from daily means.
 \end{lemma}
 The proof is one line: the filters are linear and $D-\sum_fG_f-M\equiv0$. The shares are
 co-movements, as in every regression marginal factor~\cite{silerevans2012marginal}, not causal
-responses; weather moves neighbours' demand too.
+responses; weather moves neighbours' demand too. For the within-day band a natural experiment
+checks them (Section~\ref{sec:dst}).
 
 \section{Evidence}
 Data: EIA-930 hourly demand and net generation by fuel via PUDL, 2022--2024. In the Northwest
@@ -78,6 +79,25 @@ signal (dotted). EIA-930, 2022--2024.}
 \label{fig:ts}
 \end{figure}
 
+\section{A Natural Experiment: Daylight Saving Time}
+\label{sec:dst}
+Twice a year every clock-bound load moves one hour in UTC, by law and independent of weather;
+Arizona keeps standard time. We compare the UTC-hour profiles of the 7 days before and after
+each of the six 2022--2024 transitions, subtract the same difference at placebo Sundays 2--4
+weeks on both sides (so linear seasonal drift cancels), and project the demand change on the
+one-hour shift of the pre-transition profile. The clock-bound share is a median 0.85 in the 13
+large DST BAs (a second estimator, the lag that best aligns the two profiles, gives 0.84); in
+Arizona 4 of 5 events show $|\kappa|\le0.17$. California's measured load is the least clock-bound
+large BA (0.35), consistent with behind-the-meter solar, which makes measured load partly sun-bound. Using the shift as an
+instrument, fossil plants answer 77\% of the re-timed load (cluster bootstrap 60--91\%) and
+solar, wind and nuclear 9\%, against 78\% from the within-day co-movement shares of the same
+BAs and a 58\% fossil share of generation. The within-day margin passes this test; the average
+mix does not. The re-timing is about 86\,GWh a day, more than the most that every US data centre
+could move (20\,GW, 13\% movable: at most 63\,GWh), yet on the average signal it is worth 5\,g per
+moved kWh, an eighth of what daily water-filling earns per moved kWh, and its claimed effect
+(0.003\% of daily emissions) is about 500 times smaller than the week-to-week noise. Moving
+energy is not moving carbon; the distance moved against the clean window is.
+
 \section{What It Means for Moving Work}
 \emph{Temporal shifting} keeps each day's energy, so it lives in the within-day band, where the
 average signal is closest to the margin in hydro regions and where reservoirs absorb the
@@ -88,7 +108,7 @@ weeks margin, and nothing or less for three of the eleven origins. The same hold
 new data centre and for fleet growth, which add energy for years, beyond any band measured here.
 
 \section{Limits and Next Steps}
-Shares are co-movements; snowmelt confounds the beyond-a-month band, which we do not use for
+Outside the within-day band the shares are co-movements; snowmelt confounds the beyond-a-month band, which we do not use for
 claims; 2024's import residual is large even for the whole West, so its levels are less reliable
 than its gradient. Canada and the Nordic countries, the other hydro destinations, are not in
 EIA-930. The rule we propose is simple: publish carbon signals with a timescale, score temporal

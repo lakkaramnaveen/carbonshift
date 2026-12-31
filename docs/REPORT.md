@@ -1521,6 +1521,26 @@ Takeaway: a clean region is clean for the load it already has. Score temporal sh
 
 Files: `src/carbonshift/timescale.py`, `scripts/timescale_experiments.py`, `results/timescale_*.csv`, `figures/timescale.png`, `tests/test_timescale.py`, `paper/hotcarbon/timescale.tex`.
 
+## 5ax. Daylight saving time is the grid's own carbon-aware shifting experiment (F71)
+
+Every carbon-aware saving is scored with a modelled signal, and no fleet's own shift is large enough to measure (F50). Twice a year, though, every clock-bound load moves one hour in UTC, by law and independent of the weather; Arizona keeps standard time. We compare the UTC-hour profiles of the 7 days before and after each of the six 2022-24 US transitions (EIA-930 via PUDL), subtract the same difference at placebo Sundays 2-4 weeks on both sides (a linear seasonal drift cancels exactly), and project the demand change on the one-hour shift of the pre-transition profile (the clock-bound share kappa). With that shift as the instrument, every source's response share is beta_s = <dG_s, T>/<dD, T>, and the shares sum to one by the balance identity.
+
+| 13 large DST balancing authorities, 2022-24 | value |
+|---|---|
+| clock-bound share kappa (projection; second estimator: aligning lag) | **0.85** (0.84); IQR 0.61-0.98 |
+| Arizona (no DST), 5 events | 4 of 5 with \|kappa\| <= 0.17; AZPS Nov 2024 an outlier |
+| energy re-timed per day, all DST BAs | **86 GWh** (all US data centres could move at most 63) |
+| fossil share of the response: DST instrument (90% CI) | **0.77** (0.60-0.91) |
+| fossil share: within-day co-movement regression (F70 band) | 0.78 |
+| fossil share of generation (what the average signal assumes) | 0.58 |
+| solar + wind + nuclear share of the response | 0.09 |
+| average-signal value of the re-timing, per moved kWh | **4.9 g** (water-filling: 38 g) |
+| claimed effect / placebo SD of measured daily emissions | 0.003% / 5.3% (~500x) |
+
+Takeaways. (1) The daily load shape every carbon-aware study shifts against is mostly a social clock, not the sun; California is the exception (0.35), consistent with behind-the-meter solar. (2) The regression margin, the basis of every marginal signal here, passes its first natural-experiment test; the average mix understates the fossil content of a moved MWh by a quarter. (3) Moving energy is not moving carbon: the largest re-timing in the economy moves more energy than all US data-centre flexibility and is carbon-invisible, because an hour is too short a distance against the clean window. Threats: six events; one-hour, within-day moves only; the hour-specific causal margin (and so the sign of DST's carbon effect) is not identified; EIA-930 hydro may include pumped storage for some BAs.
+
+Files: `src/carbonshift/dst.py`, `scripts/dst_experiments.py`, `results/dst_*.csv`, `figures/dst.png`, `tests/test_dst.py`; `paper/hotcarbon/timescale.tex` (section 'A Natural Experiment').
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.

@@ -965,134 +965,39 @@ spends its checkpoints on jitter.
 
 \subsection{Users: The Price of Patience}
 \label{sec:patience}
-Users grant slack; what they pay is delay. That delay is the known price of carbon-aware
-scheduling~\cite{wiesner2021lets,hanafy2024going}, but evaluations report the slack granted, not
-the delay the optimal schedule imposes or what its last hours buy. The battery of
-Theorem~\ref{thm:battery} answers both, through two identities.
-\begin{proposition}[Delay is charge; waiting earns the down-ramp]\label{prop:patience}
-Let $a_t$ be flexible arrivals and $B_t$ the backlog of Theorem~\ref{thm:battery}, $B_0=B_T=0$.
-\begin{enumerate}
-\item (Little~\cite{little1961a}) Under any service order the mean delay per unit of flexible work is
-  $D=\sum_t B_t/\sum_t a_t$: the users' delay is the battery's mean charge over $\varphi$.
-\item (Abel) The saving against running on arrival is
-  $S=\frac1T\sum_t B_t\,(c_t-c_{t+1})\le\frac1T\sum_t B_t\,(c_t-c_{t+1})^+$.
-\item A waiting cost $w$ per unit of work per hour is equivalent to scheduling on the tilted
-  signal $c_t+wt$; work is held only across stretches where the signal falls faster than $w$.
-\item On a sine day with daily water-filling, $D=12(1-q)$\,h and the price of patience
-  $S/(\varphi D)=A\,\sinc(\pi q)/(12(1-q))$ lies in $[A/12,\,A/3\pi]$.
-\end{enumerate}
-\end{proposition}
-\emph{Evidence (summary).} Exact LP on 123 zones: optimal schedules impose half the slack as mean delay at any cap (11.8\,h of 24), and half that delay keeps 92\% of the saving (Figure~\ref{fig:patience}; full evidence in Appendix~\ref{app:ev-patience}).
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{fig_patience.pdf}
-\caption{Left: carbon-delay frontier traced by a waiting cost $w$ (g/kWh per hour), median zone,
-2022. Right: price of patience against the daily swing, $+42\%$ headroom, with the sine bounds of
-Proposition~\ref{prop:patience}.}
-\label{fig:patience}
-\end{figure}
-The design consequence comes from mechanism design: \emph{price delay, do not cap it}. At equal
-mean delay, a waiting cost beats a hard deadline in all 120 zones. Deadlines of 3, 6 and 12\,h keep
-45, 70 and 88\% of the 24\,h optimum, and the priced schedule with the same mean delay keeps 61, 80
-and 94\%. A deadline forbids the long waits that pay and permits the flat waits that do not; a
-price does the opposite. Carbon-aware schedulers should expose a waiting price (a tilt of the
-forecast), and carbon reports should state mean delay beside grams saved.
+Users grant slack and pay in delay. Little's law makes the users' mean delay the virtual battery's
+mean charge, and Abel summation makes the saving the backlog-weighted hourly fall of the signal
+(Proposition~\ref{prop:patience}, Appendix~\ref{app:ev-patience}). On 123 zones the optimal schedule
+imposes half the slack as mean delay at any cap (11.8\,h of 24), and half that delay keeps 92\% of
+the saving. At equal mean delay a waiting price beats a hard deadline in all 120 zones (3, 6, 12\,h
+deadlines keep 45, 70, 88\% of the optimum; the priced schedule 61, 80, 94\%). \emph{Price delay, do
+not cap it}, and report mean delay beside grams saved.
 % Numbers: results/patience_*.csv (F37); tests/test_patience.py; scripts/patience_experiments.py.
 
 \subsection{Users: Deadlines Are Clocks, Not Durations}
 \label{sec:phase}
-Every evaluation of shifting, including this one so far, gives each job a \emph{relative} slack.
-Real batch deadlines are \emph{anchored}: ``ready by 8\,am''. Under an anchored deadline at local
-hour $D$ every window ends at the same hour; mean slack is 12\,h and the longest window 24\,h
-whatever $D$ is, so $D$ changes only the \emph{phase}.
-\begin{proposition}[Phase law]\label{prop:phase}
-Fix one block $[D, D+24)$ with flexible arrivals $a_t$ and service limit $u_t$.
-\begin{enumerate}
-\item The feasible service vectors form a polymatroid base (nested prefix constraints
-  $\sum_{\tau\le t}y_\tau\le\sum_{\tau\le t}a_\tau$ plus a box), so filling hours in increasing
-  carbon order is optimal~\cite{edmonds1970submodular}.
-\item (Suffix minimum) Uncapped, with flat arrivals, the saving per flexible kWh is
-  $\frac1{24}\sum_t\big(c_t-\min_{t\le\tau<D+24}c_\tau\big)$.
-\item (Reach law) If the day is clean for $w$ consecutive hours beginning $a$ hours after $D$ and
-  equally dirty otherwise, the anchored deadline keeps $a/(24-w)$ of the rolling-24\,h saving.
-\end{enumerate}
-\end{proposition}
-Item 3 is the whole story in one line: an anchored deadline keeps the share of the dirty hours that
-lie \emph{before} the clean window. It keeps everything when the clean window ends at the deadline
-and nothing when the window starts there.
-
-\emph{Evidence (summary).} On 47 hub zones the best deadline phase keeps 88--90\% of the rolling optimum and the worst 31--33\%; the business morning is the worst phase, and an 8\,am deadline under a $+20\%$ cap is beaten by a rolling 6\,h slack in every zone (Figure~\ref{fig:phase}; full evidence in Appendix~\ref{app:ev-phase}).
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{fig_phase.pdf}
-\caption{Share of the rolling-24\,h saving kept by a common deadline at each local hour, six zones,
-2022. Dotted: 8\,am.}
-\label{fig:phase}
-\end{figure}
-Slack is the wrong unit of flexibility; its phase matters as much as its length. This is
-Vickrey's point about bottlenecks~\cite{vickrey1969congestion}: the preferred arrival time, not
-the trip, sets the cost. Moving a pipeline's deadline from 8\,am to mid-afternoon needs no
-hardware, forecast or extra mean slack. In solar grids it is worth more than doubling the slack.
+Real batch deadlines are anchored (``ready by 8\,am''), so all windows end at one hour and the
+deadline's \emph{phase}, not its length, varies. The feasible set is a polymatroid base, and a reach
+law gives the share kept in one line: $a/(24-w)$ for a clean window of $w$ hours starting $a$ hours
+after the deadline (Proposition~\ref{prop:phase}, Appendix~\ref{app:ev-phase}). On 47 hub zones the
+best phase keeps 88--90\% of the rolling-24\,h optimum and the worst 31--33\%. The worst is the
+business morning: under a $+20\%$ cap an 8\,am deadline is beaten by a rolling 6\,h slack in every
+zone. As in Vickrey's bottleneck~\cite{vickrey1969congestion}, the preferred time sets the cost, and
+moving a deadline to mid-afternoon needs no hardware, forecast or extra slack.
 % Numbers: results/phase_*.csv (F42); tests/test_phase.py; scripts/phase_experiments.py.
 
 \subsection{Users: Slack Is Counted per Job, Carbon per kWh}
 \label{sec:slowdown}
-The phase law fixes \emph{when} a deadline falls; this subsection fixes its \emph{scale}. Every
-evaluation, the original paper's included, gives a job an \emph{absolute} slack (24\,h, a week)
-whatever its length, and reports savings per job. Queueing theory counts waiting relative to service,
-as \emph{slowdown} (response time over run time), the usual fairness
-measure~\cite{wierman2003classifying}. The two units part where the energy is. In the Microsoft Philly
-GPU trace~\cite{jeon2019analysis} (111{,}846 jobs, 2{,}490 GPUs) 72\% of jobs run under an hour and
-use 0.8\% of the GPU-hours, while jobs over a day are 6\% of jobs and 89\% of the GPU-hours. A 24\,h
-slack is a slowdown bound of about 70 for the median job and about 1.1 for a week-long one.
-\begin{proposition}[Slowdown law]\label{prop:slowdown}
-Uncapped, with perfect foresight, an interruptible job of length $L$ and slack $s$ keeps the cleanest
-$L$ of $L+s$ hours. Write $\kappa=s/L$ and $r_t=c_t-\bar c^{(L+s)}_t$ for the signal minus its moving mean
-over the window. For $L$ much longer than a day the saving per kWh is the lower expected shortfall
-(CVaR~\cite{rockafellar2000optimization}) of $r$ at level $p=1/(1+\kappa)$:
-\[
-  R(L,s)\;\approx\;-\,\mathbb E\big[r\;\big|\;r\le Q_p(r)\big]\big/\bar c ,
-\]
-which depends on $\kappa$ alone. Under an absolute slack $s$ it therefore falls to zero as
-$L\to\infty$, whereas under a slowdown bound $1+\kappa$ it is constant in $L$. A fleet with energy shares
-$e_L$ saves $\sum_L e_L R(L,s_L)$, and its job-weighted average is $\sum_L n_L R(L,s_L)$.
-\end{proposition}
-\emph{Proof sketch.} Within the window, the kept hours are the $p$-quantile lower tail of the
-window's values, and the baseline is the window's first $L$ hours, whose mean is the window mean in
-expectation over arrivals. Pooling windows replaces the in-window distribution with that of $r$.
-\hfill$\square$
-
-\emph{Evidence.} On 123 zones (2022) the closed form matches the exact bound with a median ratio of
-0.97--1.00 for $L\ge48$\,h ($R^2$ 0.98--0.997; Figure~\ref{fig:slowdown}). With the Philly mix and
-interruptible jobs: (i) the per-job headline of a 24\,h slack (median zone 15.5\%) is 3.4$\times$ the
-fleet's energy-weighted saving (4.6\%); (ii) deferring only jobs under an hour by a day, the common
-practice for CI and short batch work, saves 0.13\% of the fleet's emissions while delaying 72\% of
-jobs; (iii) a slowdown bound of 1.25, under which 81\% of jobs never wait and the mean slack is 2.2\,h,
-saves as much as a 24\,h slack for every job (4.5\% against 4.6\%), and a bound of 2 saves 11.4\% with
-a mean slack of 9.6\,h, still less than 24\,h. The ranking turns on the unit of waiting. Per
-GPU-hour, a slowdown bound asks more: the GPU-hour-weighted slack of a bound of 2 is 267\,h, and a
-week of absolute slack (168\,h) saves 13.1\%. Slowdown wins when waiting is counted per job.
-Absolute slack wins when it is counted per GPU-hour.
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{fig_slowdown.pdf}
-\caption{Left: Philly jobs by length, share of jobs vs share of GPU-hours. Middle and right:
-fleet saving (median of 123 zones, 2022, interruptible) against mean slack per job and against
-GPU-hour-weighted slack, for absolute slack, slowdown bounds, and deferring short jobs only.}
-\label{fig:slowdown}
-\end{figure}
-So a deadline should be set per job in units of the job's own length, and a saving should be
-reported per kWh of the fleet, not per job. CarbonScaler~\cite{hanafy2024carbonscaler} already treats
-long elastic jobs as the target. The point here is narrower: the \emph{unit} decides which jobs a
-carbon-aware policy touches, and the per-job unit touches the wrong ones. The bound is uncapped and
-per job. Replayed on the real Philly arrival stream in 12 zones, every job picking its own
-cleanest hours, the realised saving is 0.92--1.05 of the pooled bound (correlation 0.95), and the
-peak GPU demand is a median 1.89$\times$ the cluster under a 24\,h slack against 1.16$\times$ under
-a bound of 1.25. That bound exceeds the cluster in 3.8\% of hours against 5.4\%, because long
-windows do not all share one daily trough. Looser bounds herd more: a bound of 2 exceeds the
-cluster in 19\% of hours. For jobs that cannot pause, the ranking at small bounds reverses: 1.25 keeps
-1.5\% against 2.2\% for a 24\,h slack, while a bound of 2 still keeps 4.7\%. The ordering holds in
-2020 and 2021. A bound of 2 beats a 24\,h slack in 120 of 123 zones.
+Evaluations give every job the same absolute slack and report savings per job, but the energy is
+in the long jobs: in the Philly GPU trace~\cite{jeon2019analysis} 72\% of jobs run under an hour and
+use 0.8\% of the GPU-hours. A slowdown law (Proposition~\ref{prop:slowdown},
+Appendix~\ref{app:ev-slowdown}: the saving of a long job is the lower expected shortfall of the
+detrended signal at level $1/(1+s/L)$) says an absolute slack's saving vanishes for long jobs while
+a slowdown bound's does not. On 123 zones the per-job headline of a 24\,h slack (15.5\%) is
+3.4$\times$ the fleet's energy-weighted saving (4.6\%), deferring only sub-hour jobs saves 0.13\% of
+emissions while delaying 72\% of jobs, and a slowdown bound of 1.25 (81\% of jobs never wait) saves
+as much as 24\,h for everyone. Set deadlines per job in units of its own length; report savings per
+kWh of the fleet.
 % Numbers: results/slowdown_*.csv (F57); tests/test_slowdown.py; scripts/slowdown_experiments.py.
 
 \subsection{Users: Burn In Before You Shift}
@@ -1444,6 +1349,13 @@ median US balancing authority and about four times the average signal in the hyd
 whose reservoirs follow load within the day but not across weeks (companion analysis). The
 spatial numbers reproduced from the original paper's average signal therefore overstate the
 saving of moving work into hydro regions.
+\textbf{The margin is a regression.} Every marginal number here comes from how generation
+co-moves with demand. Daylight saving time gives one causal check: it re-times the clock-bound
+85\% of the daily load shape by an hour in UTC (Arizona, which keeps standard time, shows no
+shift), about 86\,GWh a day in the US. In 13 large balancing authorities fossil plants answer
+77\% of the re-timed load (90\% interval 60--91\%) and the within-day regression says 78\%,
+against a 58\% fossil share of generation (companion analysis; \cite{kotchen2011dst} use the
+same clock change for energy). The check covers the within-day margin of one-hour moves only.
 
 \textbf{Signal provenance.} Six of the 123 zones carry no measured hourly signal (\S\ref{sec:forensics}); results pooled over zones include them, as the original paper does, and the Asian regional numbers move most when they are dropped. ML-imputed zones that leave no exact repeats are not detected.
 % Average vs marginal signals; fluid work; perfect forecasts (F11 bounds the error);
@@ -2240,6 +2152,40 @@ property.
 
 \subsection{Evidence for \S\ref{sec:patience}: The Price of Patience}
 \label{app:ev-patience}
+Users grant slack; what they pay is delay. That delay is the known price of carbon-aware
+scheduling~\cite{wiesner2021lets,hanafy2024going}, but evaluations report the slack granted, not
+the delay the optimal schedule imposes or what its last hours buy. The battery of
+Theorem~\ref{thm:battery} answers both, through two identities.
+\begin{proposition}[Delay is charge; waiting earns the down-ramp]\label{prop:patience}
+Let $a_t$ be flexible arrivals and $B_t$ the backlog of Theorem~\ref{thm:battery}, $B_0=B_T=0$.
+\begin{enumerate}
+\item (Little~\cite{little1961a}) Under any service order the mean delay per unit of flexible work is
+  $D=\sum_t B_t/\sum_t a_t$: the users' delay is the battery's mean charge over $\varphi$.
+\item (Abel) The saving against running on arrival is
+  $S=\frac1T\sum_t B_t\,(c_t-c_{t+1})\le\frac1T\sum_t B_t\,(c_t-c_{t+1})^+$.
+\item A waiting cost $w$ per unit of work per hour is equivalent to scheduling on the tilted
+  signal $c_t+wt$; work is held only across stretches where the signal falls faster than $w$.
+\item On a sine day with daily water-filling, $D=12(1-q)$\,h and the price of patience
+  $S/(\varphi D)=A\,\sinc(\pi q)/(12(1-q))$ lies in $[A/12,\,A/3\pi]$.
+\end{enumerate}
+\end{proposition}
+Evidence below (Figure~\ref{fig:patience}).
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_patience.pdf}
+\caption{Left: carbon-delay frontier traced by a waiting cost $w$ (g/kWh per hour), median zone,
+2022. Right: price of patience against the daily swing, $+42\%$ headroom, with the sine bounds of
+Proposition~\ref{prop:patience}.}
+\label{fig:patience}
+\end{figure}
+The design consequence comes from mechanism design: \emph{price delay, do not cap it}. At equal
+mean delay, a waiting cost beats a hard deadline in all 120 zones. Deadlines of 3, 6 and 12\,h keep
+45, 70 and 88\% of the 24\,h optimum, and the priced schedule with the same mean delay keeps 61, 80
+and 94\%. A deadline forbids the long waits that pay and permits the flat waits that do not; a
+price does the opposite. Carbon-aware schedulers should expose a waiting price (a tilt of the
+forecast), and carbon reports should state mean delay beside grams saved.
+% Numbers: results/patience_*.csv (F37); tests/test_patience.py; scripts/patience_experiments.py.
+
 Exact LP with a least-delay tie-break (123 zones, 2020--22, $\varphi=0.5$,
 24\,h slack). The cap does not shorten the wait. Optimal schedules impose a median 11.8\,h of mean
 delay at $+20\%$ and at $+42\%$, and 12.0\,h uncapped, twice the sine law's 5.5\,h. Across slacks
@@ -2255,6 +2201,40 @@ swing $A$ (Spearman 0.97).
 
 \subsection{Evidence for \S\ref{sec:phase}: Deadlines Are Clocks}
 \label{app:ev-phase}
+Every evaluation of shifting, including this one so far, gives each job a \emph{relative} slack.
+Real batch deadlines are \emph{anchored}: ``ready by 8\,am''. Under an anchored deadline at local
+hour $D$ every window ends at the same hour; mean slack is 12\,h and the longest window 24\,h
+whatever $D$ is, so $D$ changes only the \emph{phase}.
+\begin{proposition}[Phase law]\label{prop:phase}
+Fix one block $[D, D+24)$ with flexible arrivals $a_t$ and service limit $u_t$.
+\begin{enumerate}
+\item The feasible service vectors form a polymatroid base (nested prefix constraints
+  $\sum_{\tau\le t}y_\tau\le\sum_{\tau\le t}a_\tau$ plus a box), so filling hours in increasing
+  carbon order is optimal~\cite{edmonds1970submodular}.
+\item (Suffix minimum) Uncapped, with flat arrivals, the saving per flexible kWh is
+  $\frac1{24}\sum_t\big(c_t-\min_{t\le\tau<D+24}c_\tau\big)$.
+\item (Reach law) If the day is clean for $w$ consecutive hours beginning $a$ hours after $D$ and
+  equally dirty otherwise, the anchored deadline keeps $a/(24-w)$ of the rolling-24\,h saving.
+\end{enumerate}
+\end{proposition}
+Item 3 is the whole story in one line: an anchored deadline keeps the share of the dirty hours that
+lie \emph{before} the clean window. It keeps everything when the clean window ends at the deadline
+and nothing when the window starts there.
+
+Evidence below (Figure~\ref{fig:phase}).
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_phase.pdf}
+\caption{Share of the rolling-24\,h saving kept by a common deadline at each local hour, six zones,
+2022. Dotted: 8\,am.}
+\label{fig:phase}
+\end{figure}
+Slack is the wrong unit of flexibility; its phase matters as much as its length. This is
+Vickrey's point about bottlenecks~\cite{vickrey1969congestion}: the preferred arrival time, not
+the trip, sets the cost. Moving a pipeline's deadline from 8\,am to mid-afternoon needs no
+hardware, forecast or extra mean slack. In solar grids it is worth more than doubling the slack.
+% Numbers: results/phase_*.csv (F42); tests/test_phase.py; scripts/phase_experiments.py.
+
 47 hub zones, 2020--22, $\varphi=0.5$, solar time; the greedy matches an
 independent per-arrival transport LP to $10^{-9}$. Uncapped, the best phase keeps a median 88--90\%
 of the rolling-24\,h optimum and the worst 31--33\% (ratio 2.4--2.8, up to 10). The best phase beats
@@ -2267,6 +2247,66 @@ rolling 12\,h slack. An 8\,am deadline keeps 30--33\% and is beaten by a rolling
 every zone. The zone's average day predicts the phase curve ($R^2$ 0.86--0.88). Choosing $D$ from
 it loses a median 0.6--1.1\%. The clean phase costs waiting: 8.5\,h mean delay against 3.4\,h at the
 worst phase (Proposition~\ref{prop:patience}).
+
+\subsection{Evidence for \S\ref{sec:slowdown}: Slack Is Counted per Job}
+\label{app:ev-slowdown}
+The phase law fixes \emph{when} a deadline falls; this subsection fixes its \emph{scale}. Every
+evaluation, the original paper's included, gives a job an \emph{absolute} slack (24\,h, a week)
+whatever its length, and reports savings per job. Queueing theory counts waiting relative to service,
+as \emph{slowdown} (response time over run time), the usual fairness
+measure~\cite{wierman2003classifying}. The two units part where the energy is. In the Microsoft Philly
+GPU trace~\cite{jeon2019analysis} (111{,}846 jobs, 2{,}490 GPUs) 72\% of jobs run under an hour and
+use 0.8\% of the GPU-hours, while jobs over a day are 6\% of jobs and 89\% of the GPU-hours. A 24\,h
+slack is a slowdown bound of about 70 for the median job and about 1.1 for a week-long one.
+\begin{proposition}[Slowdown law]\label{prop:slowdown}
+Uncapped, with perfect foresight, an interruptible job of length $L$ and slack $s$ keeps the cleanest
+$L$ of $L+s$ hours. Write $\kappa=s/L$ and $r_t=c_t-\bar c^{(L+s)}_t$ for the signal minus its moving mean
+over the window. For $L$ much longer than a day the saving per kWh is the lower expected shortfall
+(CVaR~\cite{rockafellar2000optimization}) of $r$ at level $p=1/(1+\kappa)$:
+\[
+  R(L,s)\;\approx\;-\,\mathbb E\big[r\;\big|\;r\le Q_p(r)\big]\big/\bar c ,
+\]
+which depends on $\kappa$ alone. Under an absolute slack $s$ it therefore falls to zero as
+$L\to\infty$, whereas under a slowdown bound $1+\kappa$ it is constant in $L$. A fleet with energy shares
+$e_L$ saves $\sum_L e_L R(L,s_L)$, and its job-weighted average is $\sum_L n_L R(L,s_L)$.
+\end{proposition}
+\emph{Proof sketch.} Within the window, the kept hours are the $p$-quantile lower tail of the
+window's values, and the baseline is the window's first $L$ hours, whose mean is the window mean in
+expectation over arrivals. Pooling windows replaces the in-window distribution with that of $r$.
+\hfill$\square$
+
+\emph{Evidence.} On 123 zones (2022) the closed form matches the exact bound with a median ratio of
+0.97--1.00 for $L\ge48$\,h ($R^2$ 0.98--0.997; Figure~\ref{fig:slowdown}). With the Philly mix and
+interruptible jobs: (i) the per-job headline of a 24\,h slack (median zone 15.5\%) is 3.4$\times$ the
+fleet's energy-weighted saving (4.6\%); (ii) deferring only jobs under an hour by a day, the common
+practice for CI and short batch work, saves 0.13\% of the fleet's emissions while delaying 72\% of
+jobs; (iii) a slowdown bound of 1.25, under which 81\% of jobs never wait and the mean slack is 2.2\,h,
+saves as much as a 24\,h slack for every job (4.5\% against 4.6\%), and a bound of 2 saves 11.4\% with
+a mean slack of 9.6\,h, still less than 24\,h. The ranking turns on the unit of waiting. Per
+GPU-hour, a slowdown bound asks more: the GPU-hour-weighted slack of a bound of 2 is 267\,h, and a
+week of absolute slack (168\,h) saves 13.1\%. Slowdown wins when waiting is counted per job.
+Absolute slack wins when it is counted per GPU-hour.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_slowdown.pdf}
+\caption{Left: Philly jobs by length, share of jobs vs share of GPU-hours. Middle and right:
+fleet saving (median of 123 zones, 2022, interruptible) against mean slack per job and against
+GPU-hour-weighted slack, for absolute slack, slowdown bounds, and deferring short jobs only.}
+\label{fig:slowdown}
+\end{figure}
+So a deadline should be set per job in units of the job's own length, and a saving should be
+reported per kWh of the fleet, not per job. CarbonScaler~\cite{hanafy2024carbonscaler} already treats
+long elastic jobs as the target. The point here is narrower: the \emph{unit} decides which jobs a
+carbon-aware policy touches, and the per-job unit touches the wrong ones. The bound is uncapped and
+per job. Replayed on the real Philly arrival stream in 12 zones, every job picking its own
+cleanest hours, the realised saving is 0.92--1.05 of the pooled bound (correlation 0.95), and the
+peak GPU demand is a median 1.89$\times$ the cluster under a 24\,h slack against 1.16$\times$ under
+a bound of 1.25. That bound exceeds the cluster in 3.8\% of hours against 5.4\%, because long
+windows do not all share one daily trough. Looser bounds herd more: a bound of 2 exceeds the
+cluster in 19\% of hours. For jobs that cannot pause, the ranking at small bounds reverses: 1.25 keeps
+1.5\% against 2.2\% for a 24\,h slack, while a bound of 2 still keeps 4.7\%. The ordering holds in
+2020 and 2021. A bound of 2 beats a 24\,h slack in 120 of 123 zones.
+% Numbers: results/slowdown_*.csv (F57); tests/test_slowdown.py; scripts/slowdown_experiments.py.
 
 \subsection{Evidence for \S\ref{sec:idle}: The Battery Has a Standby Load}
 \label{app:ev-idle}
