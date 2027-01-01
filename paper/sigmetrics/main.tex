@@ -1201,41 +1201,12 @@ water-filling a day's saving $S_d$ is proportional to its swing (Section~\ref{se
 so the carbon value is spread over the year as evenly as the swing: the best 15 days carry a
 median 8.6\% of the annual saving (123 zones, average signal; 5.0\% on marginal signals) and
 half of it needs a third of the days. The two products have nearly disjoint time support.
-\begin{proposition}[Stacking and peak relief]\label{prop:eventhabit}
-Let $k=24\varphi/(\varphi+h)$. (a) Water-filling gives hour $t$ of day $d$ the relief
-$1-x_t=\varphi$ if $t$ is not among the $\lceil k\rceil$ cleanest hours of $d$, and $-h$ if it
-is among the $\lfloor k\rfloor$ cleanest. (b) If on each event day no flexible work may run in a
-window $W$ with $|W|\le 24-24\varphi/(\varphi+h)$ whose mean intensity is at least that of the rest of the day,
-the stacked schedule keeps at least $1-\sum_{d\in\mathcal E}S_d/\sum_dS_d$ of the carbon saving.
-\end{proposition}
-\emph{Proof sketch.} (a) is the water-filling solution read hour by hour. (b) Non-event days are
-unchanged; on an event day, spreading the flexible work evenly over the hours outside $W$ is
-feasible and saves $\varphi|W|(\bar c_W-\bar c_{\overline W})\ge0$, so the optimum loses at most $S_d$.\qed
-
-\emph{Evidence (summary).} On CAISO 2021--24 ($\varphi=0.5$, $+20\%$; event days are the 15 days
-with the highest peak net load, a 4\,h window around each peak, energy recovered the same day in
-the cleanest hours) an event programme buys 1.8--2.5\% of the daily carbon saving, and stacking
-it on the carbon habit keeps 99.2--99.4\% (Electricity Maps: 1.7--1.9\% and 98.7--98.8\%). By
-(a), the habit relieves the grid's tightest hours only if the carbon signal ranks them among the
-7 dirtiest of their day. It did in 2021, 2023 and 2024 (76--85\% of the maximum relief over the
-20 tightest net-load hours) but not in the September 2022 heat wave, when every hour was dirty
-and the tightest hours ranked 10th to 23rd cleanest: relief fell to 27\% (CAISO-derived signal)
-and $-7\%$ (Electricity Maps), the scheduler drawing $1+h$ in half of those hours. On the EIA-930
-marginal signal, whose season$\times$hour coefficients rate the evening ramp as clean, the habit
-adds load at the peak ($-40\%$) and the event programme raises marginal emissions (Figure~\ref{fig:eventhabit}).
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.9\linewidth]{fig_event_habit.pdf}
-\caption{Left: share of the annual carbon saving carried by the best days (median over zones;
-$+20\%$). Right: CAISO 2021--24, median over years: carbon bought by an event programme (red),
-carbon kept (blue) and peak relief (green) when events are stacked on the daily habit; dotted:
-peak relief of the habit alone.}
-\label{fig:eventhabit}
-\end{figure}
-The products are complements in time, so a site should sell both: event contracts buy about 2\%
-of its carbon value and cost the habit about 1\%. But the carbon signal ranks hours within a day,
-and on the days the grid most needs relief the whole day is dirty, so ``grid-friendly because
-carbon-aware'' fails exactly when it matters; reliability needs an explicit event override.
+Stacked on the habit, an event programme (15 tightest days, 4\,h windows, CAISO 2021--24)
+buys 1.8--2.5\% of the daily carbon saving and keeps 99.2--99.4\% of it, so a site should sell both
+(Proposition~\ref{prop:eventhabit}, Figure~\ref{fig:eventhabit}). But the carbon signal ranks hours within a
+day, and on the days the grid most needs relief the whole day is dirty: in the September 2022 heat wave
+the habit's peak relief fell to 27\% ($-7\%$ on Electricity Maps), so ``grid-friendly because
+carbon-aware'' fails exactly when it matters and reliability needs an explicit event override.
 % Numbers: results/event_habit_*.csv (F48); tests/test_event_habit.py; scripts/event_habit_experiments.py.
 
 \subsection{Grid: Edges and Plateaus}
@@ -1251,61 +1222,14 @@ synchronised large-load swings as a reliability risk: NERC's 2025 Level~2 alert 
 operational load ramp limits~\cite{corporation2025level,corporation2025characteristics}, and
 Continental Europe's hourly schedule steps already cause deterministic frequency deviations at
 the top of the hour~\cite{electricity2019report,kruse2021exploring}.
-\begin{proposition}[Ramp-cost law and dithering]\label{prop:ramp}
-Let a carbon-optimal hourly schedule step by $\delta$ at a boundary between hours with intensities
-$c_L,c_R$ whose days have water levels $\lambda_L,\lambda_R$, and let $A=|c_L-\lambda_L|$,
-$B=|c_R-\lambda_R|$. (a) Under a ramp limit $\rho r$ per hour the step becomes a ramp of duration
-$\tau=\delta/(\rho r)$; to first order (the ramp fits in its two hours and the day's marginal hour
-absorbs the energy) its optimal placement starts a fraction $B/(A+B)$ of $\tau$ early and costs
-\[
-\Delta E=\frac{\delta\tau}{2}\,\frac{AB}{A+B}=\frac{\delta^2\,H(A,B)}{4\rho r},
-\]
-$H$ the harmonic mean: linear in $\tau$, and zero for steps into the marginal hour. For a smooth
-signal crossing the water level with slope $c'$ the centred ramp costs $\delta c'\tau^2/24$, second order.
-(b) If each facility of a fleet that follows one signal shifts its switch times by an independent
-uniform offset in $[-\tau/2,\tau/2]$, the fleet's aggregate draw is exactly the centred ramp of
-duration $\tau$, and each facility's expected extra emission equals its cost
-$\delta\tau|c_R-c_L|/8\ge\Delta E$.
-\end{proposition}
-\emph{Proof sketch.} (a) A ramp that starts $a\tau$ before the boundary removes
-$\delta a^2\tau/2$ from the left hour and adds $\delta(1-a)^2\tau/2$ to the right one; the day's
-energy is restored in its marginal hour, at cost $A$ (resp.\ $B$) per unit. Minimising
-$a^2A+(1-a)^2B$ gives $a=B/(A+B)$. For a smooth signal $c_L,c_R\to\lambda$ at the crossing and the
-cost is the triangle $\int c'u\,d(u)\,du$. (b) The average of step functions with uniformly
-distributed jump times is the linear ramp; emissions are linear in the draw.\qed
-
-\emph{Evidence.} Exact ramp-limited optima (HiGHS LP, 5-minute grid, one week per month, 123
-zones, 2022, $\varphi=0.5$, $+20\%$) lose a median 0.39\% of the saving when a full swing must take
-15 minutes (90th percentile 0.65\%), 0.93\% for 30 minutes, 2.0\% for one hour (p90 3.2\%), 4.5\% for
-two and 10.8\% for four hours; on a smooth (interpolated) signal the loss is 0.11 / 0.35 / 1.1 /
-3.4 / 9.7\%, and $+50\%$ headroom gives the same picture (0.41\% at 15 minutes, 1.8\% at an hour).
-The closed form tracks the LP (median law/LP 1.08, 0.93 and 0.87 for 15, 30 and 60 minutes;
-Spearman 0.86--1.00) and under-predicts once ramps overlap their neighbours (0.65 at four hours).
-The grid side does not average out. A fleet spread evenly over the 26 Continental European zones
-moves 61\% of its whole flexible range in a single hour (62\% in 2020, 65\% in 2021; 99th percentile
-34\%), a fleet in the three hub zones DE, NL and FR 100\%, and one spread over 22 Eastern
-Interconnection BAs 50\%: zones share the sun. At $\varphi=0.5$ and $+20\%$, a Continental European
-carbon-aware fleet of 7.0\,GW mean load (4.3\,GW in the hubs) makes a top-of-hour step equal to
-the 3\,GW reference incident, the order of the EU's whole data-centre load
-(about 70\,TWh, i.e.\ 8\,GW, in 2024). Dithering is the cheap fix: 4,000 simulated facilities with
-uniform $\pm30$-minute offsets reproduce the centred one-hour ramp within 2.4\% of the range, cut
-the largest one-minute aggregate change from 100\% to 2.2\% of the range, and cost
-$0.262\pm0.003$ g per hour of mean load against $0.265$ for the centred ramp and $0.266$ from the
-closed form (Figure~\ref{fig:ramp}).
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.9\linewidth]{fig_ramp.pdf}
-\caption{Left: share of the carbon saving lost when a full on/off swing of the flexible load must
-take $\tau$ minutes (exact LP on the hourly step signal and on a smooth signal, medians and 90th
-percentiles over 123 zones; dotted: closed-form law). Right: the largest top-of-hour step of a
-carbon-aware fleet, as a share of its flexible range (2022, $+20\%$).}
-\label{fig:ramp}
-\end{figure}
-The carbon is in the plateaus and the grid risk is in the edges, so the two can be separated almost
-for free: a ramp limit of a quarter of an hour costs under half a percent of the saving and an hour
-about two percent, and a published signal should come with randomised switch minutes, the fleet-level
-twin of a ramp limit (and of the random tie-breaks of Section~\ref{sec:fleets}). A carbon-aware
-scheduler without one is an unpriced frequency event.
+The cost of fixing the edges is second order in the ramp (Proposition~\ref{prop:ramp}): exact
+ramp-limited optima (HiGHS LP, 5-minute grid, 123 zones, 2022) lose a median 0.39\% of the saving when a
+full swing must take 15 minutes and 2.0\% for an hour, while an evenly spread Continental European fleet
+moves 61\% of its flexible range in one hour, so a 7\,GW carbon-aware fleet makes a top-of-hour step the
+size of the 3\,GW reference incident. Uniform $\pm30$-minute switch offsets cut the largest one-minute
+aggregate change from 100\% to 2.2\% of the range at the ramp's cost (Figure~\ref{fig:ramp}). A published
+signal should come with randomised switch minutes; a carbon-aware scheduler without one is an unpriced
+frequency event.
 % Numbers: results/ramp_*.csv (F54); tests/test_ramp.py; scripts/ramp_experiments.py.
 
 \section{Related Work}
@@ -1356,6 +1280,15 @@ shift), about 86\,GWh a day in the US. In 13 large balancing authorities fossil 
 77\% of the re-timed load (90\% interval 60--91\%) and the within-day regression says 78\%,
 against a 58\% fossil share of generation (companion analysis; \cite{kotchen2011dst} use the
 same clock change for energy). The check covers the within-day margin of one-hour moves only.
+\textbf{Signals price the generator, not the meter.} Resistive losses are quadratic in load, so the
+marginal loss rate is twice the average and follows load, the basis of the efficiency literature's
+off-peak dividend~\cite{lazar2011lines}. Scored with losses (44--45 US BAs, EIA-930 2022--24,
+2--3.5\% variable losses), the wires add 3.5--6\% to every saving, all of it a uniform rescaling that
+leaves schedules unchanged (a loss-aware plan gains under 0.4\%); the timing part is below 0.5\% and
+of the wrong sign in 63\% of BA-years, because marginally clean hours are not the low-load hours, and a
+loss-minimising valley filler raises marginal emissions~\cite{graffzivin2014spatial}. Losses bite only
+through a fleet's own $I^2R$ under the uncapped ideal: 11--19\% of the saving for a fleet a quarter of
+its BA's load, against 1--1.6\% at $+20\%$ headroom (companion analysis).
 
 \textbf{Signal provenance.} Six of the 123 zones carry no measured hourly signal (\S\ref{sec:forensics}); results pooled over zones include them, as the original paper does, and the Asian regional numbers move most when they are dropped. ML-imputed zones that leave no exact repeats are not detected.
 % Average vs marginal signals; fluid work; perfect forecasts (F11 bounds the error);
@@ -2492,6 +2425,102 @@ predicts 0.34--0.36), so the long-run saving is \textbf{136--190\,g} per flexibl
 short-run 10--18\,g: \textbf{9--16$\times$} at the calibrated margin and 2.3--11$\times$ over the
 sweep (Figure~\ref{fig:crowdin}). The crowd-in scales with headroom as the rule says (0.13,
 0.33, 0.61 at +18\%, +43\%, +82\%). With storage also built by entry (daily LPs, 2022 and 2024, 1\,GW fleet, 4\,h storage with $\eta=0.85$, $N^*=40$), the solar term is 150--152\,g per flexible kWh and the storage crowd-out term is zero at the 2\,GWh grid resolution: $\mathrm{LR}/\mathrm{SR}=10.1$--$10.3$. In the same model with solar held fixed, storage alone gives 0.45--1.0, the F40 direction. The crowd-out of Proposition~\ref{prop:crowd} is real but an order of magnitude smaller than the crowd-in.
+
+\subsection{Evidence for \S\ref{sec:eventhabit}: One kW, Two Products}
+\begin{proposition}[Stacking and peak relief]\label{prop:eventhabit}
+Let $k=24\varphi/(\varphi+h)$. (a) Water-filling gives hour $t$ of day $d$ the relief
+$1-x_t=\varphi$ if $t$ is not among the $\lceil k\rceil$ cleanest hours of $d$, and $-h$ if it
+is among the $\lfloor k\rfloor$ cleanest. (b) If on each event day no flexible work may run in a
+window $W$ with $|W|\le 24-24\varphi/(\varphi+h)$ whose mean intensity is at least that of the rest of the day,
+the stacked schedule keeps at least $1-\sum_{d\in\mathcal E}S_d/\sum_dS_d$ of the carbon saving.
+\end{proposition}
+\emph{Proof sketch.} (a) is the water-filling solution read hour by hour. (b) Non-event days are
+unchanged; on an event day, spreading the flexible work evenly over the hours outside $W$ is
+feasible and saves $\varphi|W|(\bar c_W-\bar c_{\overline W})\ge0$, so the optimum loses at most $S_d$.\qed
+
+\emph{Evidence (summary).} On CAISO 2021--24 ($\varphi=0.5$, $+20\%$; event days are the 15 days
+with the highest peak net load, a 4\,h window around each peak, energy recovered the same day in
+the cleanest hours) an event programme buys 1.8--2.5\% of the daily carbon saving, and stacking
+it on the carbon habit keeps 99.2--99.4\% (Electricity Maps: 1.7--1.9\% and 98.7--98.8\%). By
+(a), the habit relieves the grid's tightest hours only if the carbon signal ranks them among the
+7 dirtiest of their day. It did in 2021, 2023 and 2024 (76--85\% of the maximum relief over the
+20 tightest net-load hours) but not in the September 2022 heat wave, when every hour was dirty
+and the tightest hours ranked 10th to 23rd cleanest: relief fell to 27\% (CAISO-derived signal)
+and $-7\%$ (Electricity Maps), the scheduler drawing $1+h$ in half of those hours. On the EIA-930
+marginal signal, whose season$\times$hour coefficients rate the evening ramp as clean, the habit
+adds load at the peak ($-40\%$) and the event programme raises marginal emissions (Figure~\ref{fig:eventhabit}).
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{fig_event_habit.pdf}
+\caption{Left: share of the annual carbon saving carried by the best days (median over zones;
+$+20\%$). Right: CAISO 2021--24, median over years: carbon bought by an event programme (red),
+carbon kept (blue) and peak relief (green) when events are stacked on the daily habit; dotted:
+peak relief of the habit alone.}
+\label{fig:eventhabit}
+\end{figure}
+The products are complements in time, so a site should sell both: event contracts buy about 2\%
+of its carbon value and cost the habit about 1\%. But the carbon signal ranks hours within a day,
+and on the days the grid most needs relief the whole day is dirty, so ``grid-friendly because
+carbon-aware'' fails exactly when it matters; reliability needs an explicit event override.
+
+
+\subsection{Evidence for \S\ref{sec:ramp}: Edges and Plateaus}
+\begin{proposition}[Ramp-cost law and dithering]\label{prop:ramp}
+Let a carbon-optimal hourly schedule step by $\delta$ at a boundary between hours with intensities
+$c_L,c_R$ whose days have water levels $\lambda_L,\lambda_R$, and let $A=|c_L-\lambda_L|$,
+$B=|c_R-\lambda_R|$. (a) Under a ramp limit $\rho r$ per hour the step becomes a ramp of duration
+$\tau=\delta/(\rho r)$; to first order (the ramp fits in its two hours and the day's marginal hour
+absorbs the energy) its optimal placement starts a fraction $B/(A+B)$ of $\tau$ early and costs
+\[
+\Delta E=\frac{\delta\tau}{2}\,\frac{AB}{A+B}=\frac{\delta^2\,H(A,B)}{4\rho r},
+\]
+$H$ the harmonic mean: linear in $\tau$, and zero for steps into the marginal hour. For a smooth
+signal crossing the water level with slope $c'$ the centred ramp costs $\delta c'\tau^2/24$, second order.
+(b) If each facility of a fleet that follows one signal shifts its switch times by an independent
+uniform offset in $[-\tau/2,\tau/2]$, the fleet's aggregate draw is exactly the centred ramp of
+duration $\tau$, and each facility's expected extra emission equals its cost
+$\delta\tau|c_R-c_L|/8\ge\Delta E$.
+\end{proposition}
+\emph{Proof sketch.} (a) A ramp that starts $a\tau$ before the boundary removes
+$\delta a^2\tau/2$ from the left hour and adds $\delta(1-a)^2\tau/2$ to the right one; the day's
+energy is restored in its marginal hour, at cost $A$ (resp.\ $B$) per unit. Minimising
+$a^2A+(1-a)^2B$ gives $a=B/(A+B)$. For a smooth signal $c_L,c_R\to\lambda$ at the crossing and the
+cost is the triangle $\int c'u\,d(u)\,du$. (b) The average of step functions with uniformly
+distributed jump times is the linear ramp; emissions are linear in the draw.\qed
+
+\emph{Evidence.} Exact ramp-limited optima (HiGHS LP, 5-minute grid, one week per month, 123
+zones, 2022, $\varphi=0.5$, $+20\%$) lose a median 0.39\% of the saving when a full swing must take
+15 minutes (90th percentile 0.65\%), 0.93\% for 30 minutes, 2.0\% for one hour (p90 3.2\%), 4.5\% for
+two and 10.8\% for four hours; on a smooth (interpolated) signal the loss is 0.11 / 0.35 / 1.1 /
+3.4 / 9.7\%, and $+50\%$ headroom gives the same picture (0.41\% at 15 minutes, 1.8\% at an hour).
+The closed form tracks the LP (median law/LP 1.08, 0.93 and 0.87 for 15, 30 and 60 minutes;
+Spearman 0.86--1.00) and under-predicts once ramps overlap their neighbours (0.65 at four hours).
+The grid side does not average out. A fleet spread evenly over the 26 Continental European zones
+moves 61\% of its whole flexible range in a single hour (62\% in 2020, 65\% in 2021; 99th percentile
+34\%), a fleet in the three hub zones DE, NL and FR 100\%, and one spread over 22 Eastern
+Interconnection BAs 50\%: zones share the sun. At $\varphi=0.5$ and $+20\%$, a Continental European
+carbon-aware fleet of 7.0\,GW mean load (4.3\,GW in the hubs) makes a top-of-hour step equal to
+the 3\,GW reference incident, the order of the EU's whole data-centre load
+(about 70\,TWh, i.e.\ 8\,GW, in 2024). Dithering is the cheap fix: 4,000 simulated facilities with
+uniform $\pm30$-minute offsets reproduce the centred one-hour ramp within 2.4\% of the range, cut
+the largest one-minute aggregate change from 100\% to 2.2\% of the range, and cost
+$0.262\pm0.003$ g per hour of mean load against $0.265$ for the centred ramp and $0.266$ from the
+closed form (Figure~\ref{fig:ramp}).
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\linewidth]{fig_ramp.pdf}
+\caption{Left: share of the carbon saving lost when a full on/off swing of the flexible load must
+take $\tau$ minutes (exact LP on the hourly step signal and on a smooth signal, medians and 90th
+percentiles over 123 zones; dotted: closed-form law). Right: the largest top-of-hour step of a
+carbon-aware fleet, as a share of its flexible range (2022, $+20\%$).}
+\label{fig:ramp}
+\end{figure}
+The carbon is in the plateaus and the grid risk is in the edges, so the two can be separated almost
+for free: a ramp limit of a quarter of an hour costs under half a percent of the saving and an hour
+about two percent, and a published signal should come with randomised switch minutes, the fleet-level
+twin of a ramp limit (and of the random tie-breaks of Section~\ref{sec:fleets}). A carbon-aware
+scheduler without one is an unpriced frequency event.
+
 
 \subsection{Evidence for \S\ref{sec:bill}: The Bill Sets the Cap}
 \label{app:ev-bill}

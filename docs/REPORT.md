@@ -1541,6 +1541,30 @@ Takeaways. (1) The daily load shape every carbon-aware study shifts against is m
 
 Files: `src/carbonshift/dst.py`, `scripts/dst_experiments.py`, `results/dst_*.csv`, `figures/dst.png`, `tests/test_dst.py`; `paper/hotcarbon/timescale.tex` (section 'A Natural Experiment').
 
+## 5ay. The wires are not a carbon signal (F72, negative result)
+
+**Question.** Carbon signals price a kWh at the generator; schedulers count kWh at the meter. Resistive losses are quadratic in load, so the marginal loss rate is about twice the average and follows load: the energy-efficiency literature's reason to shift load off-peak (Lazar & Baldwin 2011). Does scoring carbon-aware schedules with marginal losses change their value, their ranking of hours, or their fate under a clean-energy target?
+
+**Model.** Variable losses l = a D², calibrated so they are lam_v of energy (2% for transmission-connected data centres, 3.5% for the full T&D system net of no-load losses). One more kWh at hour t costs 1 + mu_t kWh of generation, mu_t = 2 a D_t. The consequential saving splits exactly into the signal term, a *scale* term (mu_bar × signal saving: every kWh costs the average loss, so the schedule does not change) and a *timing* term mean m_t (mu_t − mu_bar)(1 − x_t), the only part that is a signal. A fleet of size F adds its own I²R, a F mean(x² − 1) ≥ 0.
+
+**Evidence.** EIA-930 (PUDL) demand and fuel mix, 44-45 US BAs with ≥5% fossil, 2022-24 (133 BA-years), F68 signals, φ = 0.5, +20% headroom (`scripts/wires_experiments.py`, `results/wires_*.csv`):
+
+| | transmission (2%) | T&D (3.5%) |
+|---|---|---|
+| wires share of the marginal-plan saving (pooled) | 3.5% | 5.9% |
+| of which scale (average losses) | 106% | 106% |
+| timing share of the saving (pooled) | −0.2% | −0.35% |
+| BA-years where timing is negative | 63% | 63% |
+| gain from a loss-aware plan | +0.16% | +0.39% |
+| valley filler (schedule on demand): saving vs marginal plan | −11% | −9% |
+| kept under a sales-based target: with wires / without | 17.6% / 17.8% | 17.5% / 17.8% |
+| fleet's own I²R, uncapped ideal, fleet = 25% of BA load | 11% of saving | 19% of saving |
+| same at +20% headroom | 1.0% | 1.6% |
+
+Within a day the marginal signal and demand are weakly *negatively* correlated (median −0.14): the margin is cleanest, in these signals, when load is higher, so chasing the clean margin slightly raises losses (61% of BA-years), and the loss-minimising valley filler raises emissions (the night-time coal margin of Graff Zivin, Kotchen & Mansur 2014). Net load instead of demand as the flow proxy gives the same picture. Second derivations: the covariance identity (2e-12) and the exact quadratic loss change of a small fleet (median 0.4%).
+
+**Takeaway.** The off-peak line-loss dividend does not carry over to carbon-aware computing. Losses scale all savings by the average loss rate and almost never re-rank hours; they matter only through a large fleet's own I²R when it concentrates its draw, i.e. in the uncapped ideal that F3 already rules out. Nodal loss factors (LMP loss components) are the open check.
+
 ## 6. Takeaways
 
 1. The EuroSys'24 temporal upper bounds are also **power** upper bounds: reaching them assumes a facility can draw many times its average load. A useful practical bound is the **saving-vs-headroom curve**, which depends on the electrical design.
